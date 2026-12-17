@@ -1,5 +1,6 @@
 import { fontRoot } from 'sceneweaver';
 import { describe, expect, it } from 'vitest';
+import { player } from '../../player.ts';
 import { andiGame } from '../../game.ts';
 import { buildGame } from 'sceneweaver/compiler/node';
 import { enterScene } from 'sceneweaver/game/flow';
@@ -22,7 +23,9 @@ describe('the Andi game', () => {
     expect(build.diagnostics.filter((diagnostic) => diagnostic.severity === 'error')).toEqual([]);
     expect(build.story).not.toBeNull();
     expect(Object.keys(story.scenes)).toHaveLength(139);
-    expect(build.assets).toHaveLength(84);
+    const additions = [player.icons, player.allies, player.sounds].flatMap(group => Object.values(group ?? {}));
+    expect(build.assets).toEqual(expect.arrayContaining(additions));
+    expect(build.assets).toHaveLength(84 + new Set(additions).size);
   });
 
   it('has no story warnings', () => {
