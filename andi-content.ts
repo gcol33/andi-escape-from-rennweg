@@ -4,7 +4,7 @@ import values from './content.json' with { type: 'json' };
 
 export function andiContent(): GameContent {
   const texts: StoryText[] = [];
-  const assets = [values.cardBack, ...Object.values(player.sounds ?? {})];
+  const assets = [values.cardBack, ...[player.sounds, player.icons, player.allies].flatMap(group => Object.values(group ?? {}))];
   const label = (text: string, slot = 'log') =>
     texts.push({ text, slot, role: 'ui', file: 'content.json', scene: null, line: 0, paged: false, what: 'module text' });
   for (const card of values.tarotCards as { image: string; name: string; flavor: string; hint: string }[]) {

@@ -26,7 +26,7 @@ export function present(screen: Screen) {
     clock.step(10000);
     if (screen === 'files') {
       game.saveTo('1');
-      click('hud-menu');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     }
     return;
   }

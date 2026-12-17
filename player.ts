@@ -13,6 +13,11 @@ export const player: PlayerOptions = {
   },
   theme: 'manga',
   wakePrefix: 'Your eyes open. ',
+  icons: Object.fromEntries(Object.entries({
+    items: ['Beer', 'Birkenstock', 'Break Room Snacks', 'Charcoal', 'Flora Book', 'Lighter', 'Magnifying Glass', 'PI Pin'],
+    skills: ['Floristic Knowledge', 'Rooftop Discovery', 'Smile'],
+  }).flatMap(([kind, names]) => names.map(name => [name, 'assets/icons/' + kind + '/' + name.toLowerCase().replaceAll(' ', '_') + '.svg']))),
+  allies: { office_intern: 'assets/sprites/intern.svg', sentient_keyboard: 'assets/sprites/keyboard.svg' },
   sounds: {
     obtain: 'assets/music/item_obtain.mp3',
     attack: 'assets/sfx/attack_physical.ogg',
