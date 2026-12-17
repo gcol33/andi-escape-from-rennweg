@@ -19,7 +19,7 @@ test('three invalid codes lock the six fields before the game starts', async ({ 
 
 test('inventory, theme persistence, deletion and reset confirmation', async ({ page }) => {
   await openGame(page);
-  const tab = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  const tab = (name: string) => page.locator('dialog').getByRole('button', { name, exact: true }).click();
   await page.locator('[data-slot="hud-save"]').click();
   await page.locator('[data-slot="hud-menu"]').click();
   await expect(page.locator('dialog')).toContainText('Key Items');
