@@ -1,23 +1,5 @@
-/**
- * Choice Editor Component
- * Shared choice editing UI for scene editors
- *
- * Usage:
- *   const choiceEditor = new ChoiceEditor({
- *       container: document.getElementById('choices-container'),
- *       onModified: () => { ... },
- *       getSceneIds: () => Object.keys(scenes),  // For autocomplete
- *       currentSceneId: () => currentSceneId     // Exclude from autocomplete
- *   });
- *
- *   choiceEditor.loadChoices(scene.choices);
- *   choiceEditor.getChoices();  // Returns array of choice objects
- */
-
-(function(global) {
-'use strict';
-
-const Config = global.EditorConfig;
+import { EditorConfig as Config } from './editor-config.js';
+import { AutocompleteHelper } from './editor-utils.js';
 
 class ChoiceEditor {
     /**
@@ -33,21 +15,15 @@ class ChoiceEditor {
         this.onModified = options.onModified || (() => {});
         this.getSceneIds = options.getSceneIds || (() => []);
         this.getCurrentSceneId = options.currentSceneId || (() => null);
-        this.showBattleActions = options.showBattleActions || false;
 
         // Get config
         this.sfxList = Config?.assets?.sfx || [];
 
-        // Use shared AutocompleteHelper if available
-        if (global.AutocompleteHelper) {
-            this.autocomplete = new global.AutocompleteHelper({
-                getSceneIds: this.getSceneIds,
-                getCurrentSceneId: this.getCurrentSceneId,
-                onSelect: () => this.onModified()
-            });
-        } else {
-            this.autocomplete = null;
-        }
+        this.autocomplete = new AutocompleteHelper({
+            getSceneIds: this.getSceneIds,
+            getCurrentSceneId: this.getCurrentSceneId,
+            onSelect: () => this.onModified()
+        });
     }
 
     /**
@@ -84,7 +60,7 @@ class ChoiceEditor {
 
             // Battle-specific fields
             const battleAction = item.querySelector('.choice-battle-action')?.value || '';
-            const heals = item.querySelector('.choice-heals')?.value || '';
+            const skills = item.querySelector('.choice-skills').value.trim();
             const usesItem = item.querySelector('.choice-uses-item')?.value.trim() || '';
             const requireItems = item.querySelector('.choice-require-items')?.value.trim() || '';
 
@@ -103,7 +79,7 @@ class ChoiceEditor {
                     choice.set_flags = setsStr.split(',').map(f => f.trim()).filter(f => f);
                 }
                 if (battleAction) choice.battle = battleAction;
-                if (heals) choice.heals = parseInt(heals, 10);
+                if (skills) choice.require_skills = skills;
                 if (usesItem) choice.uses = usesItem;
                 if (requireItems) choice.require_items = requireItems;
 
@@ -211,10 +187,7 @@ class ChoiceEditor {
         inputs.appendChild(flagsRow);
 
         // Battle-specific options
-        if (this.showBattleActions) {
-            const battleRow = this._createBattleOptions(choice);
-            inputs.appendChild(battleRow);
-        }
+        inputs.appendChild(this._createBattleOptions(choice));
 
         choiceDiv.appendChild(header);
         choiceDiv.appendChild(inputs);
@@ -296,12 +269,9 @@ class ChoiceEditor {
         actionSelect.addEventListener('change', () => this.onModified());
         actionGroup.appendChild(actionSelect);
 
-        // Heals input
-        const healsGroup = this._createInputGroup('Heals HP:', 'number', 'choice-heals', {
-            value: choice?.heals || '',
-            placeholder: '0'
+        const skillsGroup = this._createInputGroup('Requires skills:', 'text', 'choice-skills', {
+            value: choice?.require_skills || ''
         }, true);
-        healsGroup.querySelector('input').min = 0;
 
         // Uses item
         const usesGroup = this._createInputGroup('Uses item:', 'text', 'choice-uses-item', {
@@ -316,7 +286,7 @@ class ChoiceEditor {
         }, true);
 
         battleRow.appendChild(actionGroup);
-        battleRow.appendChild(healsGroup);
+        battleRow.appendChild(skillsGroup);
         battleRow.appendChild(usesGroup);
         battleRow.appendChild(requireItemsGroup);
 
@@ -342,11 +312,4 @@ class ChoiceEditor {
     }
 }
 
-// Export
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = ChoiceEditor;
-} else {
-    global.ChoiceEditor = ChoiceEditor;
-}
-
-})(typeof window !== 'undefined' ? window : global);
+export { ChoiceEditor };

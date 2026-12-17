@@ -1,24 +1,6 @@
-/**
- * Node Editor - Story Graph Visualization
- *
- * Architecture:
- * - GraphModel: Uses shared GraphModule for graph building
- * - GraphRenderer: SVG rendering (DOM-dependent)
- * - NodeEditorController: Coordinates model, renderer, and UI
- *
- * Dependencies (loaded via script tags):
- * - EditorConfig: Shared configuration
- * - EditorStorage: Shared localStorage operations
- * - GraphModule: Shared graph logic (GraphData, SceneGraphBuilder)
- */
-
-(function() {
-'use strict';
-
-// Get shared modules (loaded via script tags)
-const { GraphData, SceneGraphBuilder, ChainCompressor } = window.GraphModule || {};
-const Storage = window.EditorStorage;
-const Config = window.EditorConfig;
+import { EditorStorage as Storage } from './editor-storage.js';
+import { GraphData, ChainCompressor } from './graph-logic.js';
+import { EditorConfig as Config } from './editor-config.js';
 
 // Storage keys for chain compression state
 const STORAGE_KEYS = {
@@ -106,7 +88,7 @@ class GraphModel {
         if (!this.nodes.has(id)) return false;
 
         this.nodes.delete(id);
-        delete this.scenes[id];
+        Reflect.deleteProperty(this.scenes, id);
 
         // Remove connected edges
         const edges = this.graphData.edges;
@@ -258,7 +240,7 @@ class GraphRenderer {
     /**
      * Render compressed graph with chain nodes
      */
-    renderCompressed(displayData, viewState, chainState) {
+    renderCompressed(displayData, viewState) {
         const { zoom, panX, panY, selectedNode, selectedEdge } = viewState;
         const { nodes, edges } = displayData;
 
@@ -404,7 +386,7 @@ class GraphRenderer {
 // NodeEditorController - Coordinates everything
 // ============================================
 class NodeEditorController {
-    constructor(options = {}) {
+    constructor() {
         this.model = new GraphModel();
         this.renderer = null;
 
@@ -589,48 +571,20 @@ class NodeEditorController {
     }
 
     async loadData() {
-        // Use shared EditorStorage for loading (same as main editor)
-        if (Storage) {
-            const scenes = await Storage.autoLoad();
-            if (scenes) {
-                this.model.loadScenes(scenes);
-                this.model.autoLayout();
-                return;
-            }
-        }
-
-        // Fallback if EditorStorage not available
-        if (typeof story !== 'undefined' && story) {
-            this.model.loadScenes(story);
-            this.model.autoLayout();
-            this.save();
-        }
+        this.model.loadScenes(Storage.autoLoad());
+        this.model.autoLayout();
     }
 
     save() {
-        // Use shared EditorStorage for saving (same as main editor)
-        if (Storage) {
-            if (Storage.saveScenes(this.model.scenes)) {
-                this.showToast('Saved', 'success');
-            } else {
-                this.showToast('Failed to save', 'error');
-            }
-        } else {
-            // Fallback
-            try {
-                localStorage.setItem('andi_editor_scenes', JSON.stringify(this.model.scenes));
-                this.showToast('Saved', 'success');
-            } catch (e) {
-                this.showToast('Failed to save', 'error');
-            }
-        }
+        if (Storage.saveScenes(this.model.scenes)) this.showToast('Saved', 'success');
+        else this.showToast('Failed to save', 'error');
     }
 
     render() {
         // Apply chain compression if enabled
-        if (this.chainState.compressChains && ChainCompressor) {
+        if (this.chainState.compressChains) {
             const displayData = this.getCompressedDisplayData();
-            this.renderer.renderCompressed(displayData, this.viewState, this.chainState);
+            this.renderer.renderCompressed(displayData, this.viewState);
         } else {
             this.renderer.render(this.model, this.viewState);
         }
@@ -1119,7 +1073,7 @@ class NodeEditorController {
         this.saveChainPreferences();
 
         // Check if there are any chains to compress
-        const displayData = this.getCompressedDisplayData();
+        this.getCompressedDisplayData();
         const chainCount = Object.keys(this.chainState.chains).length;
 
         this.render();
@@ -1234,7 +1188,7 @@ class NodeEditorController {
         // If compression is enabled and node is part of a chain, we can't collapse via double-click
         // (chains are already collapsed when compressChains is true)
         // If compression is disabled, offer to enable it and collapse
-        if (!this.chainState.compressChains && ChainCompressor) {
+        if (!this.chainState.compressChains) {
             // Build chains to check if this node is part of one
             const nodes = {};
             for (const [id, n] of this.model.nodes) {
@@ -1264,28 +1218,5 @@ class NodeEditorController {
 }
 
 // ============================================
-// Initialize on DOM ready
-// ============================================
-document.addEventListener('DOMContentLoaded', async () => {
-    // Prevent FOUC - mark as loaded
-    document.documentElement.classList.add('loaded');
 
-    // Initialize theme selector if ThemeUtils is available
-    const themeSelect = document.getElementById('theme-select');
-    if (typeof ThemeUtils !== 'undefined' && themeSelect) {
-        ThemeUtils.initThemeSelector(themeSelect);
-    }
-
-    const controller = new NodeEditorController();
-    await controller.init();
-
-    // Expose for debugging
-    window.nodeEditor = controller;
-});
-
-// Export for testing (CommonJS/ES modules)
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { GraphModel, GraphRenderer, NodeEditorController };
-}
-
-})();
+export { GraphModel, NodeEditorController };

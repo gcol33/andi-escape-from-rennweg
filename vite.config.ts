@@ -4,5 +4,5 @@ import { andiGame } from './game.ts';
 
 export default defineConfig({
   ...gameConfig(andiGame),
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  test: { include: ['tests/unit/**/*.test.{ts,js}'] },
 });

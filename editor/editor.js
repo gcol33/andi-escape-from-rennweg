@@ -1,68 +1,11 @@
-/**
- * Andi VN - Scene Editor
- *
- * A visual editor for creating and editing VN scenes.
- * Generates .md files compatible with build_story_from_md.py
- *
- * Dependencies (loaded via script tags):
- * - EditorConfig: Shared configuration (assets, paths, defaults)
- * - EditorStorage: Shared localStorage operations
- * - GraphModule: Shared graph logic
- */
+import { EditorStorage as Storage } from './editor-storage.js';
+import { GraphData, ChainCompressor } from './graph-logic.js';
+import { initThemeSelector } from './data.ts';
+import { ChoiceEditor } from './choice-editor.js';
+import { EditorConfig as config } from './editor-config.js';
+import { connections, retarget, parseMarkdownScene, generateMarkdown, metadataFields } from './markdown.ts';
 
 const Editor = (function() {
-    'use strict';
-
-    // Get shared modules (loaded via script tags)
-    const SharedConfig = window.EditorConfig || {};
-    const Storage = window.EditorStorage;
-    const { SPECIAL_TARGETS, ChainCompressor } = window.GraphModule || {};
-
-    // === Configuration ===
-    // Merge shared config with editor-specific settings
-    const config = {
-        // Use shared config values
-        assetPaths: SharedConfig.assetPaths || {
-            bg: '../assets/bg/',
-            char: '../assets/char/',
-            music: '../assets/music/',
-            sfx: '../assets/sfx/'
-        },
-        sprite: SharedConfig.sprite || {
-            defaultX: 50,
-            defaultY: 50,
-            defaultScale: 1,
-            minX: 5,
-            maxX: 95,
-            minY: 5,
-            maxY: 65,
-            ySnapPositions: [10, 25, 45, 65],
-            ySnapThresholds: [15, 35, 55],
-            scaleDragFactor: 100,
-            spacing: 25
-        },
-        graph: SharedConfig.graph || {
-            nodeWidth: 180,
-            nodeHeight: 80,
-            defaultZoom: 1,
-            zoomStep: 1.2
-        },
-        dice: SharedConfig.dice || {
-            defaultType: 'd20',
-            defaultThreshold: 10,
-            maxThreshold: 100
-        },
-        assets: SharedConfig.assets || {
-            backgrounds: [],
-            sprites: [],
-            music: [],
-            sfx: []
-        },
-        // Editor-specific UI timing
-        autocompleteDelay: (SharedConfig.ui && SharedConfig.ui.autocompleteDelay) || 150,
-        maxAutocompleteItems: (SharedConfig.ui && SharedConfig.ui.maxAutocompleteItems) || 10
-    };
-
     // === State ===
     const state = {
         scenes: {},           // All loaded scenes by ID
@@ -117,14 +60,6 @@ const Editor = (function() {
 
     // === Shared Component Instances ===
     let choiceEditor = null;
-    let actionEditor = null;
-    let tagManagers = {
-        setFlags: null,
-        requireFlags: null,
-        addItems: null,
-        removeItems: null
-    };
-
     // === Initialization ===
     function init() {
         cacheElements();
@@ -132,164 +67,26 @@ const Editor = (function() {
         setupEventListeners();
         populateAssetSelectors();
         populateSpriteGallery();
-        initThemeSelector();
+        initThemeSelector(elements.themeSelect);
 
         // Auto-load scenes on startup
         autoLoadScenes();
     }
 
-    /**
-     * Initialize shared UI components (ChoiceEditor, ActionEditor, TagManager)
-     */
     function initSharedComponents() {
-        // Helper functions for shared components
-        const getSceneIds = () => Object.keys(state.scenes);
-        const getCurrentSceneId = () => state.currentSceneId;
-
-        // Initialize ChoiceEditor if available
-        if (window.ChoiceEditor) {
-            choiceEditor = new window.ChoiceEditor({
-                container: elements.choicesContainer,
-                onModified: onSceneModified,
-                getSceneIds: getSceneIds,
-                currentSceneId: getCurrentSceneId
-            });
-        }
-
-        // Initialize ActionEditor if available
-        if (window.ActionEditor) {
-            actionEditor = new window.ActionEditor({
-                container: elements.actionsContainer,
-                onModified: onSceneModified,
-                getSceneIds: getSceneIds,
-                currentSceneId: getCurrentSceneId
-            });
-        }
-
-        // Initialize TagManagers if available
-        if (window.TagManager) {
-            tagManagers.setFlags = new window.TagManager({ onModified: onSceneModified });
-            tagManagers.requireFlags = new window.TagManager({ onModified: onSceneModified });
-            tagManagers.addItems = new window.TagManager({ onModified: onSceneModified, tagClass: 'flag-tag item-tag' });
-            tagManagers.removeItems = new window.TagManager({ onModified: onSceneModified, tagClass: 'flag-tag item-tag' });
-
-            // Set up tag input handlers
-            tagManagers.setFlags.setupInput(elements.newSetFlag, elements.setFlagsContainer, elements.addSetFlagBtn);
-            tagManagers.requireFlags.setupInput(elements.newRequireFlag, elements.requireFlagsContainer, elements.addRequireFlagBtn);
-            tagManagers.addItems.setupInput(elements.newAddItem, elements.addItemsContainer, elements.addAddItemBtn);
-            tagManagers.removeItems.setupInput(elements.newRemoveItem, elements.removeItemsContainer, elements.addRemoveItemBtn);
-        }
-    }
-
-    /**
-     * Initialize theme selector dropdown using ThemeUtils
-     */
-    function initThemeSelector() {
-        const select = elements.themeSelect;
-        if (!select) return;
-
-        // Use ThemeUtils if available
-        if (typeof ThemeUtils !== 'undefined') {
-            ThemeUtils.initThemeSelector(select, (themeName) => {
-                log.info('Theme changed to: ' + themeName);
-            });
-            return;
-        }
-
-        // Fallback for backwards compatibility
-        const themes = (typeof themeConfig !== 'undefined' && themeConfig.available)
-            ? themeConfig.available
-            : ['prototype'];
-
-        themes.forEach(theme => {
-            const option = document.createElement('option');
-            option.value = theme;
-            option.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
-            select.appendChild(option);
-        });
-
-        const currentTheme = getCurrentTheme();
-        select.value = currentTheme;
-
-        select.addEventListener('change', () => {
-            setTheme(select.value);
+        choiceEditor = new ChoiceEditor({
+            container: elements.choicesContainer,
+            onModified: onSceneModified,
+            getSceneIds: () => Object.keys(state.scenes),
+            currentSceneId: () => state.currentSceneId
         });
     }
 
-    /**
-     * Get the current theme from localStorage or themeConfig
-     */
-    function getCurrentTheme() {
-        if (typeof ThemeUtils !== 'undefined') {
-            return ThemeUtils.getCurrentTheme();
-        }
-        const savedTheme = localStorage.getItem('andi_vn_theme');
-        if (savedTheme && typeof themeConfig !== 'undefined' &&
-            themeConfig.available && themeConfig.available.includes(savedTheme)) {
-            return savedTheme;
-        }
-        return (typeof themeConfig !== 'undefined') ? themeConfig.selected : 'prototype';
-    }
-
-    /**
-     * Set the theme - updates editor via body class and saves to localStorage for the game
-     */
-    function setTheme(themeName) {
-        if (typeof ThemeUtils !== 'undefined') {
-            ThemeUtils.setTheme(themeName);
-            log.info('Theme changed to: ' + themeName);
-            return;
-        }
-        // Fallback
-        const body = document.body;
-        const themeClasses = Array.from(body.classList).filter(c => c.startsWith('theme-'));
-        themeClasses.forEach(c => body.classList.remove(c));
-        body.classList.add('theme-' + themeName);
-        localStorage.setItem('andi_vn_theme', themeName);
-        log.info('Theme changed to: ' + themeName);
-    }
-
-    async function autoLoadScenes() {
-        // Use shared EditorStorage for loading (same fallback chain as node editor)
-        if (Storage) {
-            const scenes = await Storage.autoLoad();
-            if (scenes) {
-                state.scenes = scenes;
-                log.info('Loaded ' + Object.keys(scenes).length + ' scenes via EditorStorage');
-                renderSceneList();
-                restoreCurrentScene();
-                return;
-            }
-        }
-
-        // Fallback if EditorStorage not available
-        log.warn('EditorStorage not available, using legacy loading');
-
-        // Try localStorage directly
-        try {
-            const saved = localStorage.getItem('andi_editor_scenes');
-            if (saved) {
-                const savedScenes = JSON.parse(saved);
-                if (Object.keys(savedScenes).length > 0) {
-                    state.scenes = savedScenes;
-                    log.info('Loaded ' + Object.keys(savedScenes).length + ' scenes from localStorage');
-                    renderSceneList();
-                    restoreCurrentScene();
-                    return;
-                }
-            }
-        } catch (e) {
-            log.warn('Could not load from localStorage: ' + e.message);
-        }
-
-        // Try global story object
-        if (typeof story !== 'undefined' && story) {
-            state.scenes = { ...story };
-            log.info('Auto-loaded ' + Object.keys(story).length + ' scenes from global story object');
-            renderSceneList();
-            saveScenesToStorage();
-            restoreCurrentScene();
-        }
+    function autoLoadScenes() {
+        state.scenes = Storage.autoLoad();
+        renderSceneList();
+        const id = new URLSearchParams(location.search).get('scene') ?? Storage.getCurrentScene();
+        loadScene(Object.hasOwn(state.scenes, id) ? id : 'start');
     }
 
     function cacheElements() {
@@ -332,26 +129,7 @@ const Editor = (function() {
             textAddBtn: document.getElementById('text-add-btn'),
             textDeleteBtn: document.getElementById('text-delete-btn'),
 
-            // Flags
-            setFlagsContainer: document.getElementById('set-flags-container'),
-            requireFlagsContainer: document.getElementById('require-flags-container'),
-            newSetFlag: document.getElementById('new-set-flag'),
-            newRequireFlag: document.getElementById('new-require-flag'),
-            addSetFlagBtn: document.getElementById('add-set-flag-btn'),
-            addRequireFlagBtn: document.getElementById('add-require-flag-btn'),
-
-            // Items
-            addItemsContainer: document.getElementById('add-items-container'),
-            removeItemsContainer: document.getElementById('remove-items-container'),
-            newAddItem: document.getElementById('new-add-item'),
-            newRemoveItem: document.getElementById('new-remove-item'),
-            addAddItemBtn: document.getElementById('add-add-item-btn'),
-            addRemoveItemBtn: document.getElementById('add-remove-item-btn'),
-
-            // Actions
-            actionsContainer: document.getElementById('actions-container'),
-            addActionBtn: document.getElementById('add-action-btn'),
-            addBattleBtn: document.getElementById('add-battle-btn'),
+            metadata: document.getElementById('metadata'),
 
             // Incoming (sidebar)
             incomingScenes: document.getElementById('incoming-scenes'),
@@ -415,53 +193,8 @@ const Editor = (function() {
         elements.textDeleteBtn.addEventListener('click', deleteCurrentTextBlock);
         elements.previewTextarea.addEventListener('input', onTextBlockInput);
 
-        // Choices - use shared ChoiceEditor if available
-        elements.addChoiceBtn.addEventListener('click', () => {
-            if (choiceEditor) {
-                choiceEditor.addChoice();
-            } else {
-                addChoice();
-            }
-        });
-
-        // Flags - only set up legacy handlers if TagManager not available
-        // (TagManager sets up its own handlers in initSharedComponents)
-        if (!window.TagManager) {
-            elements.addSetFlagBtn.addEventListener('click', () => addFlag('set'));
-            elements.addRequireFlagBtn.addEventListener('click', () => addFlag('require'));
-            elements.newSetFlag.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') addFlag('set');
-            });
-            elements.newRequireFlag.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') addFlag('require');
-            });
-
-            // Items
-            elements.addAddItemBtn.addEventListener('click', () => addItem('add'));
-            elements.addRemoveItemBtn.addEventListener('click', () => addItem('remove'));
-            elements.newAddItem.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') addItem('add');
-            });
-            elements.newRemoveItem.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') addItem('remove');
-            });
-        }
-
-        // Actions - use shared ActionEditor if available
-        elements.addActionBtn.addEventListener('click', () => {
-            if (actionEditor) {
-                actionEditor.addDiceRoll();
-            } else {
-                addAction();
-            }
-        });
-        elements.addBattleBtn.addEventListener('click', () => {
-            if (actionEditor) {
-                actionEditor.addBattle();
-            } else {
-                addBattle();
-            }
-        });
+        elements.addChoiceBtn.addEventListener('click', () => choiceEditor.addChoice());
+        elements.metadata.addEventListener('input', onSceneModified);
 
         // Delete
         elements.deleteSceneBtn.addEventListener('click', showDeleteModal);
@@ -620,7 +353,7 @@ const Editor = (function() {
         document.addEventListener('mouseup', onSpriteMouseUp);
     }
 
-    function addSpriteToCanvas(spriteFile, x, y, scale, autoSelect) {
+    function addSpriteToCanvas(spriteFile, x, y, scale, autoSelect, source = null) {
         // Use config defaults if not provided
         x = x !== undefined ? x : config.sprite.defaultX;
         y = y !== undefined ? y : config.sprite.defaultY;
@@ -629,6 +362,8 @@ const Editor = (function() {
         const sprite = document.createElement('div');
         sprite.className = 'sprite';
         sprite.dataset.file = spriteFile;
+        sprite.dataset.source = JSON.stringify(source);
+        sprite.dataset.initial = JSON.stringify({ file: spriteFile, x, y, ...(scale !== 1 ? { scale } : {}) });
         sprite.dataset.x = x;
         sprite.dataset.y = y;
         sprite.dataset.scale = scale;
@@ -636,8 +371,8 @@ const Editor = (function() {
         // Position: x/y are center of sprite
         sprite.style.left = x + '%';
         sprite.style.top = y + '%';
-        sprite.style.transform = `translate(-50%, -50%) scale(${scale})`;
-        sprite.style.transformOrigin = 'center center';
+        sprite.style.transform = `translate(-50%, -100%) scale(${scale})`;
+        sprite.style.transformOrigin = 'bottom center';
 
         const img = document.createElement('img');
         img.src = config.assetPaths.char + spriteFile;
@@ -730,7 +465,7 @@ const Editor = (function() {
             newScale = Math.max(0.2, Math.min(3, newScale));
 
             state.resizingSprite.dataset.scale = newScale;
-            state.resizingSprite.style.transform = `translate(-50%, -50%) scale(${newScale})`;
+            state.resizingSprite.style.transform = `translate(-50%, -100%) scale(${newScale})`;
         }
     }
 
@@ -778,8 +513,7 @@ const Editor = (function() {
     }
 
     function handleBackgroundDrop(file) {
-        // For now, we just show a message that custom backgrounds need to be added to assets/bg
-        alert(`To use "${file.name}" as a background:\n\n1. Copy it to the assets/bg/ folder\n2. Add it to the backgrounds list in editor.js\n3. Refresh the editor\n\nFor now, please select from the existing backgrounds.`);
+        alert('Copy ' + file.name + ' to assets/bg/ and set bg: ' + file.name + ' in the scene Markdown. Then reload the editor.');
     }
 
     // === Scene Management ===
@@ -820,9 +554,7 @@ const Editor = (function() {
         state.modified = false;
 
         // Save current scene ID so it persists on refresh
-        if (Storage) {
-            Storage.setCurrentScene(sceneId);
-        }
+        Storage.setCurrentScene(sceneId);
 
         loadSceneIntoEditor(scene);
         highlightCurrentScene();
@@ -852,10 +584,10 @@ const Editor = (function() {
                 if (typeof char === 'string') {
                     // Old format: distribute evenly, vertically centered
                     const x = config.sprite.defaultX + (index - (scene.chars.length - 1) / 2) * config.sprite.spacing;
-                    addSpriteToCanvas(char, x, config.sprite.defaultY, config.sprite.defaultScale, false);
+                    addSpriteToCanvas(char, x, config.sprite.defaultY, config.sprite.defaultScale, false, char);
                 } else {
                     // New format with position and optional scale
-                    addSpriteToCanvas(char.file, char.x || config.sprite.defaultX, char.y || config.sprite.defaultY, char.scale || config.sprite.defaultScale, false);
+                    addSpriteToCanvas(char.file, char.x === undefined ? config.sprite.defaultX : char.x * 100, char.y === undefined ? config.sprite.defaultY : char.y * 100, Number(char.scale ?? 1), false, char);
                 }
             });
         }
@@ -867,37 +599,8 @@ const Editor = (function() {
         state.currentTextBlockIndex = 0;
         updateTextBlockDisplay();
 
-        // Choices - use shared ChoiceEditor if available
-        if (choiceEditor) {
-            choiceEditor.loadChoices(scene.choices || []);
-        } else {
-            renderChoices(scene.choices || []);
-        }
-
-        // Flags - use shared TagManager if available
-        if (tagManagers.setFlags) {
-            tagManagers.setFlags.renderTags(elements.setFlagsContainer, scene.set_flags || []);
-            tagManagers.requireFlags.renderTags(elements.requireFlagsContainer, scene.require_flags || []);
-        } else {
-            renderFlags('set', scene.set_flags || []);
-            renderFlags('require', scene.require_flags || []);
-        }
-
-        // Items - use shared TagManager if available
-        if (tagManagers.addItems) {
-            tagManagers.addItems.renderTags(elements.addItemsContainer, scene.add_items || []);
-            tagManagers.removeItems.renderTags(elements.removeItemsContainer, scene.remove_items || []);
-        } else {
-            renderItems('add', scene.add_items || []);
-            renderItems('remove', scene.remove_items || []);
-        }
-
-        // Actions - use shared ActionEditor if available
-        if (actionEditor) {
-            actionEditor.loadActions(scene.actions || []);
-        } else {
-            renderActions(scene.actions || []);
-        }
+        choiceEditor.loadChoices(scene.choices);
+        elements.metadata.value = scene.metadata ?? '';
 
         // Incoming references (sidebar)
         updateIncomingScenes(scene.id);
@@ -995,714 +698,6 @@ const Editor = (function() {
         return state.textBlocks.filter(b => b.trim());
     }
 
-    // === Choices ===
-    function renderChoices(choices) {
-        elements.choicesContainer.innerHTML = '';
-        choices.forEach((choice, index) => {
-            addChoiceElement(choice, index);
-        });
-    }
-
-    function addChoiceElement(choice = null, index = null) {
-        const choiceDiv = document.createElement('div');
-        choiceDiv.className = 'choice-item';
-
-        const header = document.createElement('div');
-        header.className = 'choice-item-header';
-
-        const label = document.createElement('span');
-        const choiceIndex = index !== null ? index : elements.choicesContainer.children.length;
-        label.textContent = `Choice ${choiceIndex + 1}`;
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn-icon';
-        deleteBtn.textContent = '×';
-        deleteBtn.addEventListener('click', () => {
-            choiceDiv.remove();
-            renumberChoices();
-            onSceneModified();
-        });
-
-        header.appendChild(label);
-        header.appendChild(deleteBtn);
-
-        const inputs = document.createElement('div');
-        inputs.className = 'choice-inputs';
-
-        // Label input
-        const labelGroup = document.createElement('label');
-        labelGroup.textContent = 'Button text';
-        const labelInput = document.createElement('input');
-        labelInput.type = 'text';
-        labelInput.className = 'choice-label';
-        labelInput.value = choice ? choice.label : '';
-        labelInput.placeholder = 'Choice text shown to player';
-        labelInput.addEventListener('input', onSceneModified);
-        labelGroup.appendChild(labelInput);
-
-        // Target input with autocomplete
-        const targetGroup = document.createElement('label');
-        targetGroup.textContent = 'Goes to scene';
-        const targetRow = document.createElement('div');
-        targetRow.className = 'choice-target-row';
-
-        const arrow = document.createElement('span');
-        arrow.className = 'arrow';
-        arrow.textContent = '→';
-
-        const targetInput = document.createElement('input');
-        targetInput.type = 'text';
-        targetInput.className = 'choice-target';
-        targetInput.value = choice ? choice.target : '';
-        targetInput.placeholder = 'target_scene_id';
-        targetInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(targetInput);
-
-        targetRow.appendChild(arrow);
-        targetRow.appendChild(targetInput);
-        targetGroup.appendChild(targetRow);
-
-        // SFX dropdown
-        const sfxGroup = document.createElement('label');
-        sfxGroup.textContent = 'Sound effect';
-        const sfxSelect = document.createElement('select');
-        sfxSelect.className = 'choice-sfx';
-
-        // Add "None" option
-        const noneOption = document.createElement('option');
-        noneOption.value = '';
-        noneOption.textContent = '(none)';
-        sfxSelect.appendChild(noneOption);
-
-        // Add all SFX options
-        config.assets.sfx.forEach(sfxFile => {
-            const option = document.createElement('option');
-            option.value = sfxFile;
-            option.textContent = sfxFile.replace('.ogg', '');
-            sfxSelect.appendChild(option);
-        });
-
-        sfxSelect.value = choice && choice.sfx ? choice.sfx : '';
-        sfxSelect.addEventListener('change', onSceneModified);
-        sfxGroup.appendChild(sfxSelect);
-
-        // Optional flags
-        const flagsRow = document.createElement('div');
-        flagsRow.className = 'choice-flags';
-
-        const requireLabel = document.createElement('label');
-        requireLabel.textContent = 'Requires:';
-        const requireInput = document.createElement('input');
-        requireInput.type = 'text';
-        requireInput.className = 'choice-require';
-        requireInput.value = choice && choice.require_flags ? choice.require_flags.join(', ') : '';
-        requireInput.placeholder = 'flag1, flag2';
-        requireInput.addEventListener('input', onSceneModified);
-        requireLabel.appendChild(requireInput);
-
-        const setsLabel = document.createElement('label');
-        setsLabel.textContent = 'Sets:';
-        const setsInput = document.createElement('input');
-        setsInput.type = 'text';
-        setsInput.className = 'choice-sets';
-        setsInput.value = choice && choice.set_flags ? choice.set_flags.join(', ') : '';
-        setsInput.placeholder = 'flag1, flag2';
-        setsInput.addEventListener('input', onSceneModified);
-        setsLabel.appendChild(setsInput);
-
-        flagsRow.appendChild(requireLabel);
-        flagsRow.appendChild(setsLabel);
-
-        inputs.appendChild(labelGroup);
-        inputs.appendChild(targetGroup);
-        inputs.appendChild(sfxGroup);
-        inputs.appendChild(flagsRow);
-
-        choiceDiv.appendChild(header);
-        choiceDiv.appendChild(inputs);
-        elements.choicesContainer.appendChild(choiceDiv);
-    }
-
-    function addChoice() {
-        addChoiceElement();
-        onSceneModified();
-    }
-
-    function renumberChoices() {
-        const choices = elements.choicesContainer.querySelectorAll('.choice-item');
-        choices.forEach((choice, index) => {
-            const label = choice.querySelector('.choice-item-header span');
-            label.textContent = `Choice ${index + 1}`;
-        });
-    }
-
-    function getChoicesFromEditor() {
-        // Use shared ChoiceEditor if available
-        if (choiceEditor) {
-            return choiceEditor.getChoices();
-        }
-
-        // Legacy implementation
-        const choices = [];
-        elements.choicesContainer.querySelectorAll('.choice-item').forEach(item => {
-            const label = item.querySelector('.choice-label').value.trim();
-            const target = item.querySelector('.choice-target').value.trim();
-            const sfx = item.querySelector('.choice-sfx').value;
-            const requireStr = item.querySelector('.choice-require').value.trim();
-            const setsStr = item.querySelector('.choice-sets').value.trim();
-
-            if (label && target) {
-                const choice = {
-                    label: label,
-                    target: target,
-                    sfx: sfx || null,
-                    require_flags: requireStr ? requireStr.split(',').map(f => f.trim()).filter(f => f) : [],
-                    set_flags: setsStr ? setsStr.split(',').map(f => f.trim()).filter(f => f) : []
-                };
-                choices.push(choice);
-            }
-        });
-        return choices;
-    }
-
-    // === Autocomplete ===
-    function setupAutocomplete(input) {
-        let dropdown = null;
-
-        input.addEventListener('focus', () => showAutocomplete(input));
-        input.addEventListener('input', () => showAutocomplete(input));
-        input.addEventListener('blur', () => {
-            // Delay to allow click on dropdown
-            setTimeout(() => hideAutocomplete(), config.autocompleteDelay);
-        });
-
-        function showAutocomplete(input) {
-            hideAutocomplete();
-
-            const value = input.value.toLowerCase();
-            const matches = Object.keys(state.scenes)
-                .filter(id => id.toLowerCase().includes(value) && id !== state.currentSceneId)
-                .slice(0, config.maxAutocompleteItems);
-
-            if (matches.length === 0) return;
-
-            dropdown = document.createElement('div');
-            dropdown.className = 'autocomplete-dropdown';
-
-            matches.forEach(id => {
-                const item = document.createElement('div');
-                item.className = 'autocomplete-item';
-                item.textContent = id;
-                item.addEventListener('mousedown', () => {
-                    input.value = id;
-                    onSceneModified();
-                    hideAutocomplete();
-                });
-                dropdown.appendChild(item);
-            });
-
-            const rect = input.getBoundingClientRect();
-            dropdown.style.position = 'fixed';
-            dropdown.style.top = rect.bottom + 'px';
-            dropdown.style.left = rect.left + 'px';
-            dropdown.style.width = rect.width + 'px';
-
-            document.body.appendChild(dropdown);
-        }
-
-        function hideAutocomplete() {
-            if (dropdown) {
-                dropdown.remove();
-                dropdown = null;
-            }
-        }
-    }
-
-    // === Flags ===
-    function renderFlags(type, flags) {
-        const container = type === 'set' ? elements.setFlagsContainer : elements.requireFlagsContainer;
-        container.innerHTML = '';
-
-        flags.forEach(flag => {
-            addFlagTag(container, flag, type);
-        });
-    }
-
-    function addFlagTag(container, flag) {
-        const tag = document.createElement('span');
-        tag.className = 'flag-tag';
-        tag.textContent = flag;
-
-        const removeBtn = document.createElement('button');
-        removeBtn.textContent = '×';
-        removeBtn.addEventListener('click', () => {
-            tag.remove();
-            onSceneModified();
-        });
-
-        tag.appendChild(removeBtn);
-        container.appendChild(tag);
-    }
-
-    function addFlag(type) {
-        const input = type === 'set' ? elements.newSetFlag : elements.newRequireFlag;
-        const container = type === 'set' ? elements.setFlagsContainer : elements.requireFlagsContainer;
-
-        const flag = input.value.trim().toLowerCase().replace(/\s+/g, '_');
-        if (flag) {
-            addFlagTag(container, flag, type);
-            input.value = '';
-            onSceneModified();
-        }
-    }
-
-    function getFlagsFromEditor(type) {
-        // Use shared TagManager if available
-        if (type === 'set' && tagManagers.setFlags) {
-            return tagManagers.setFlags.getValues(elements.setFlagsContainer);
-        }
-        if (type === 'require' && tagManagers.requireFlags) {
-            return tagManagers.requireFlags.getValues(elements.requireFlagsContainer);
-        }
-
-        // Legacy implementation
-        const container = type === 'set' ? elements.setFlagsContainer : elements.requireFlagsContainer;
-        const flags = [];
-        container.querySelectorAll('.flag-tag').forEach(tag => {
-            // Get text content without the × button
-            const text = tag.firstChild.textContent.trim();
-            if (text) flags.push(text);
-        });
-        return flags;
-    }
-
-    // === Items ===
-    function renderItems(type, items) {
-        const container = type === 'add' ? elements.addItemsContainer : elements.removeItemsContainer;
-        container.innerHTML = '';
-
-        items.forEach(item => {
-            addItemTag(container, item);
-        });
-    }
-
-    function addItemTag(container, item) {
-        const tag = document.createElement('span');
-        tag.className = 'flag-tag item-tag';
-        tag.textContent = item;
-
-        const removeBtn = document.createElement('button');
-        removeBtn.textContent = '×';
-        removeBtn.addEventListener('click', () => {
-            tag.remove();
-            onSceneModified();
-        });
-
-        tag.appendChild(removeBtn);
-        container.appendChild(tag);
-    }
-
-    function addItem(type) {
-        const input = type === 'add' ? elements.newAddItem : elements.newRemoveItem;
-        const container = type === 'add' ? elements.addItemsContainer : elements.removeItemsContainer;
-
-        const item = input.value.trim();
-        if (item) {
-            addItemTag(container, item);
-            input.value = '';
-            onSceneModified();
-        }
-    }
-
-    function getItemsFromEditor(type) {
-        // Use shared TagManager if available
-        if (type === 'add' && tagManagers.addItems) {
-            return tagManagers.addItems.getValues(elements.addItemsContainer);
-        }
-        if (type === 'remove' && tagManagers.removeItems) {
-            return tagManagers.removeItems.getValues(elements.removeItemsContainer);
-        }
-
-        // Legacy implementation
-        const container = type === 'add' ? elements.addItemsContainer : elements.removeItemsContainer;
-        const items = [];
-        container.querySelectorAll('.flag-tag').forEach(tag => {
-            // Get text content without the × button
-            const text = tag.firstChild.textContent.trim();
-            if (text) items.push(text);
-        });
-        return items;
-    }
-
-    // === Actions ===
-    function renderActions(actions) {
-        elements.actionsContainer.innerHTML = '';
-        actions.forEach((action) => {
-            if (action.type === 'roll_dice') {
-                addActionElement(action);
-            } else if (action.type === 'start_battle') {
-                addBattleElement(action);
-            }
-        });
-    }
-
-    function addActionElement(action = null) {
-        const actionDiv = document.createElement('div');
-        actionDiv.className = 'action-item';
-
-        const header = document.createElement('div');
-        header.className = 'action-item-header';
-
-        const label = document.createElement('span');
-        label.textContent = 'Dice Roll';
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn-icon';
-        deleteBtn.textContent = '×';
-        deleteBtn.addEventListener('click', () => {
-            actionDiv.remove();
-            onSceneModified();
-        });
-
-        header.appendChild(label);
-        header.appendChild(deleteBtn);
-
-        const inputs = document.createElement('div');
-        inputs.className = 'action-inputs';
-
-        // Dice type
-        const diceLabel = document.createElement('label');
-        diceLabel.textContent = 'Dice';
-        const diceSelect = document.createElement('select');
-        diceSelect.className = 'action-dice';
-        ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].forEach(d => {
-            const opt = document.createElement('option');
-            opt.value = d;
-            opt.textContent = d.toUpperCase();
-            diceSelect.appendChild(opt);
-        });
-        diceSelect.value = action ? action.dice : 'd20';
-        diceSelect.addEventListener('change', onSceneModified);
-        diceLabel.appendChild(diceSelect);
-
-        // Threshold
-        const thresholdLabel = document.createElement('label');
-        thresholdLabel.textContent = 'Success ≤';
-        const thresholdInput = document.createElement('input');
-        thresholdInput.type = 'number';
-        thresholdInput.className = 'action-threshold';
-        thresholdInput.min = 1;
-        thresholdInput.max = 100;
-        thresholdInput.value = action ? action.threshold : 10;
-        thresholdInput.addEventListener('input', onSceneModified);
-        thresholdLabel.appendChild(thresholdInput);
-
-        // Modifier (advantage/disadvantage)
-        const modifierLabel = document.createElement('label');
-        modifierLabel.textContent = 'Modifier';
-        const modifierSelect = document.createElement('select');
-        modifierSelect.className = 'action-modifier';
-        [
-            { value: '', text: 'None' },
-            { value: 'advantage', text: 'Advantage (2d20 high)' },
-            { value: 'disadvantage', text: 'Disadvantage (2d20 low)' }
-        ].forEach(opt => {
-            const option = document.createElement('option');
-            option.value = opt.value;
-            option.textContent = opt.text;
-            modifierSelect.appendChild(option);
-        });
-        modifierSelect.value = action && action.modifier ? action.modifier : '';
-        modifierSelect.addEventListener('change', onSceneModified);
-        modifierLabel.appendChild(modifierSelect);
-
-        // Skill name (optional)
-        const skillLabel = document.createElement('label');
-        skillLabel.textContent = 'Skill';
-        const skillInput = document.createElement('input');
-        skillInput.type = 'text';
-        skillInput.className = 'action-skill';
-        skillInput.value = action && action.skill ? action.skill : '';
-        skillInput.placeholder = 'e.g. Stealth';
-        skillInput.addEventListener('input', onSceneModified);
-        skillLabel.appendChild(skillInput);
-
-        // Success target
-        const successLabel = document.createElement('label');
-        successLabel.textContent = 'On success →';
-        const successInput = document.createElement('input');
-        successInput.type = 'text';
-        successInput.className = 'action-success';
-        successInput.value = action ? action.success_target : '';
-        successInput.placeholder = 'success_scene_id';
-        successInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(successInput);
-        successLabel.appendChild(successInput);
-
-        // Failure target
-        const failureLabel = document.createElement('label');
-        failureLabel.textContent = 'On failure →';
-        const failureInput = document.createElement('input');
-        failureInput.type = 'text';
-        failureInput.className = 'action-failure';
-        failureInput.value = action ? action.failure_target : '';
-        failureInput.placeholder = 'failure_scene_id';
-        failureInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(failureInput);
-        failureLabel.appendChild(failureInput);
-
-        // Crit text (optional)
-        const critLabel = document.createElement('label');
-        critLabel.textContent = 'Crit (nat 20)';
-        const critInput = document.createElement('input');
-        critInput.type = 'text';
-        critInput.className = 'action-crit';
-        critInput.value = action && action.crit_text ? action.crit_text : '';
-        critInput.placeholder = 'Special message on nat 20';
-        critInput.addEventListener('input', onSceneModified);
-        critLabel.appendChild(critInput);
-
-        // Fumble text (optional)
-        const fumbleLabel = document.createElement('label');
-        fumbleLabel.textContent = 'Fumble (nat 1)';
-        const fumbleInput = document.createElement('input');
-        fumbleInput.type = 'text';
-        fumbleInput.className = 'action-fumble';
-        fumbleInput.value = action && action.fumble_text ? action.fumble_text : '';
-        fumbleInput.placeholder = 'Special message on nat 1';
-        fumbleInput.addEventListener('input', onSceneModified);
-        fumbleLabel.appendChild(fumbleInput);
-
-        inputs.appendChild(diceLabel);
-        inputs.appendChild(thresholdLabel);
-        inputs.appendChild(modifierLabel);
-        inputs.appendChild(skillLabel);
-        inputs.appendChild(successLabel);
-        inputs.appendChild(failureLabel);
-        inputs.appendChild(critLabel);
-        inputs.appendChild(fumbleLabel);
-
-        actionDiv.appendChild(header);
-        actionDiv.appendChild(inputs);
-        elements.actionsContainer.appendChild(actionDiv);
-    }
-
-    function addAction() {
-        addActionElement();
-        onSceneModified();
-    }
-
-    function addBattleElement(action = null) {
-        const actionDiv = document.createElement('div');
-        actionDiv.className = 'action-item battle-item';
-
-        const header = document.createElement('div');
-        header.className = 'action-item-header';
-
-        const label = document.createElement('span');
-        label.textContent = '⚔️ Battle';
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn-icon';
-        deleteBtn.textContent = '×';
-        deleteBtn.addEventListener('click', () => {
-            actionDiv.remove();
-            onSceneModified();
-        });
-
-        header.appendChild(label);
-        header.appendChild(deleteBtn);
-
-        const inputs = document.createElement('div');
-        inputs.className = 'action-inputs battle-inputs';
-
-        // Enemy name
-        const enemyNameLabel = document.createElement('label');
-        enemyNameLabel.textContent = 'Enemy Name';
-        const enemyNameInput = document.createElement('input');
-        enemyNameInput.type = 'text';
-        enemyNameInput.className = 'battle-enemy-name';
-        enemyNameInput.value = action && action.enemy_name ? action.enemy_name : '';
-        enemyNameInput.placeholder = 'e.g. Agnes';
-        enemyNameInput.addEventListener('input', onSceneModified);
-        enemyNameLabel.appendChild(enemyNameInput);
-
-        // Enemy HP
-        const enemyHPLabel = document.createElement('label');
-        enemyHPLabel.textContent = 'Enemy HP';
-        const enemyHPInput = document.createElement('input');
-        enemyHPInput.type = 'number';
-        enemyHPInput.className = 'battle-enemy-hp';
-        enemyHPInput.min = 1;
-        enemyHPInput.value = action && action.enemy_hp ? action.enemy_hp : 20;
-        enemyHPInput.addEventListener('input', onSceneModified);
-        enemyHPLabel.appendChild(enemyHPInput);
-
-        // Enemy Attack
-        const enemyAtkLabel = document.createElement('label');
-        enemyAtkLabel.textContent = 'Enemy Atk';
-        const enemyAtkInput = document.createElement('input');
-        enemyAtkInput.type = 'number';
-        enemyAtkInput.className = 'battle-enemy-attack';
-        enemyAtkInput.value = action && action.enemy_attack ? action.enemy_attack : 4;
-        enemyAtkInput.addEventListener('input', onSceneModified);
-        enemyAtkLabel.appendChild(enemyAtkInput);
-
-        // Enemy Defense
-        const enemyDefLabel = document.createElement('label');
-        enemyDefLabel.textContent = 'Enemy Def';
-        const enemyDefInput = document.createElement('input');
-        enemyDefInput.type = 'number';
-        enemyDefInput.className = 'battle-enemy-defense';
-        enemyDefInput.value = action && action.enemy_defense ? action.enemy_defense : 10;
-        enemyDefInput.addEventListener('input', onSceneModified);
-        enemyDefLabel.appendChild(enemyDefInput);
-
-        // Player Attack
-        const playerAtkLabel = document.createElement('label');
-        playerAtkLabel.textContent = 'Player Atk';
-        const playerAtkInput = document.createElement('input');
-        playerAtkInput.type = 'number';
-        playerAtkInput.className = 'battle-player-attack';
-        playerAtkInput.value = action && action.player_attack ? action.player_attack : 4;
-        playerAtkInput.addEventListener('input', onSceneModified);
-        playerAtkLabel.appendChild(playerAtkInput);
-
-        // Player Defense
-        const playerDefLabel = document.createElement('label');
-        playerDefLabel.textContent = 'Player Def';
-        const playerDefInput = document.createElement('input');
-        playerDefInput.type = 'number';
-        playerDefInput.className = 'battle-player-defense';
-        playerDefInput.value = action && action.player_defense ? action.player_defense : 10;
-        playerDefInput.addEventListener('input', onSceneModified);
-        playerDefLabel.appendChild(playerDefInput);
-
-        // Victory target
-        const victoryLabel = document.createElement('label');
-        victoryLabel.textContent = 'On victory →';
-        const victoryInput = document.createElement('input');
-        victoryInput.type = 'text';
-        victoryInput.className = 'battle-victory';
-        victoryInput.value = action && action.victory_target ? action.victory_target : '';
-        victoryInput.placeholder = 'victory_scene_id';
-        victoryInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(victoryInput);
-        victoryLabel.appendChild(victoryInput);
-
-        // Defeat target
-        const defeatLabel = document.createElement('label');
-        defeatLabel.textContent = 'On defeat →';
-        const defeatInput = document.createElement('input');
-        defeatInput.type = 'text';
-        defeatInput.className = 'battle-defeat';
-        defeatInput.value = action && action.defeat_target ? action.defeat_target : '';
-        defeatInput.placeholder = 'defeat_scene_id';
-        defeatInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(defeatInput);
-        defeatLabel.appendChild(defeatInput);
-
-        // Flee target
-        const fleeLabel = document.createElement('label');
-        fleeLabel.textContent = 'On flee →';
-        const fleeInput = document.createElement('input');
-        fleeInput.type = 'text';
-        fleeInput.className = 'battle-flee';
-        fleeInput.value = action && action.flee_target ? action.flee_target : '';
-        fleeInput.placeholder = 'flee_scene_id';
-        fleeInput.addEventListener('input', onSceneModified);
-        setupAutocomplete(fleeInput);
-        fleeLabel.appendChild(fleeInput);
-
-        inputs.appendChild(enemyNameLabel);
-        inputs.appendChild(enemyHPLabel);
-        inputs.appendChild(enemyAtkLabel);
-        inputs.appendChild(enemyDefLabel);
-        inputs.appendChild(playerAtkLabel);
-        inputs.appendChild(playerDefLabel);
-        inputs.appendChild(victoryLabel);
-        inputs.appendChild(defeatLabel);
-        inputs.appendChild(fleeLabel);
-
-        actionDiv.appendChild(header);
-        actionDiv.appendChild(inputs);
-        elements.actionsContainer.appendChild(actionDiv);
-    }
-
-    function addBattle() {
-        addBattleElement();
-        onSceneModified();
-    }
-
-    function getActionsFromEditor() {
-        // Use shared ActionEditor if available
-        if (actionEditor) {
-            return actionEditor.getActions();
-        }
-
-        // Legacy implementation
-        const actions = [];
-
-        // Collect dice roll actions
-        elements.actionsContainer.querySelectorAll('.action-item:not(.battle-item)').forEach(item => {
-            const dice = item.querySelector('.action-dice')?.value;
-            const threshold = parseInt(item.querySelector('.action-threshold')?.value) || 10;
-            const success = item.querySelector('.action-success')?.value.trim();
-            const failure = item.querySelector('.action-failure')?.value.trim();
-            const modifier = item.querySelector('.action-modifier')?.value || '';
-            const skill = item.querySelector('.action-skill')?.value.trim() || '';
-            const critText = item.querySelector('.action-crit')?.value.trim() || '';
-            const fumbleText = item.querySelector('.action-fumble')?.value.trim() || '';
-
-            if (success && failure) {
-                const action = {
-                    type: 'roll_dice',
-                    dice: dice,
-                    threshold: threshold,
-                    success_target: success,
-                    failure_target: failure
-                };
-                if (modifier) action.modifier = modifier;
-                if (skill) action.skill = skill;
-                if (critText) action.crit_text = critText;
-                if (fumbleText) action.fumble_text = fumbleText;
-                actions.push(action);
-            }
-        });
-
-        // Collect battle actions
-        elements.actionsContainer.querySelectorAll('.battle-item').forEach(item => {
-            const enemyName = item.querySelector('.battle-enemy-name')?.value.trim();
-            const enemyHP = parseInt(item.querySelector('.battle-enemy-hp')?.value) || 20;
-            const enemyAttack = parseInt(item.querySelector('.battle-enemy-attack')?.value) || 4;
-            const enemyDefense = parseInt(item.querySelector('.battle-enemy-defense')?.value) || 10;
-            const playerAttack = parseInt(item.querySelector('.battle-player-attack')?.value) || 4;
-            const playerDefense = parseInt(item.querySelector('.battle-player-defense')?.value) || 10;
-            const victory = item.querySelector('.battle-victory')?.value.trim();
-            const defeat = item.querySelector('.battle-defeat')?.value.trim();
-            const flee = item.querySelector('.battle-flee')?.value.trim();
-
-            if (enemyName && victory && defeat) {
-                const action = {
-                    type: 'start_battle',
-                    enemy_name: enemyName,
-                    enemy_hp: enemyHP,
-                    enemy_max_hp: enemyHP,
-                    enemy_attack: enemyAttack,
-                    enemy_defense: enemyDefense,
-                    player_attack: playerAttack,
-                    player_defense: playerDefense,
-                    victory_target: victory,
-                    defeat_target: defeat
-                };
-                if (flee) action.flee_target = flee;
-                actions.push(action);
-            }
-        });
-
-        return actions;
-    }
-
     // === Scene List ===
     function renderSceneList() {
         elements.sceneList.innerHTML = '';
@@ -1766,34 +761,9 @@ const Editor = (function() {
     }
 
     function findIncomingScenes(targetId) {
-        const incoming = [];
-
-        Object.values(state.scenes).forEach(scene => {
-            if (scene.id === targetId) return;
-
-            // Check choices
-            if (scene.choices) {
-                scene.choices.forEach(choice => {
-                    if (choice.target === targetId) {
-                        incoming.push({ from: scene.id, type: 'choice' });
-                    }
-                });
-            }
-
-            // Check actions
-            if (scene.actions) {
-                scene.actions.forEach(action => {
-                    if (action.success_target === targetId) {
-                        incoming.push({ from: scene.id, type: 'dice success' });
-                    }
-                    if (action.failure_target === targetId) {
-                        incoming.push({ from: scene.id, type: 'dice failure' });
-                    }
-                });
-            }
-        });
-
-        return incoming;
+        return Object.values(state.scenes).flatMap(scene =>
+            connections(scene).filter(edge => scene.id !== targetId && edge.target === targetId)
+                .map(edge => ({ from: scene.id, type: edge.type })));
     }
 
     // === Node Connections Panel ===
@@ -1834,64 +804,7 @@ const Editor = (function() {
     function updateOutgoingConnectionsPanel(scene) {
         elements.outgoingConnections.innerHTML = '';
 
-        const outgoing = [];
-
-        // Collect choices (skip self-loops like battle action choices)
-        if (scene.choices && scene.choices.length > 0) {
-            scene.choices.forEach(choice => {
-                if (choice.target && choice.target !== scene.id) {
-                    outgoing.push({
-                        target: choice.target,
-                        type: 'choice',
-                        label: choice.text ? choice.text.substring(0, 20) : 'choice'
-                    });
-                }
-            });
-        }
-
-        // Collect action targets (dice rolls and battles)
-        if (scene.actions && scene.actions.length > 0) {
-            scene.actions.forEach(action => {
-                // Dice roll targets
-                if (action.success_target) {
-                    outgoing.push({
-                        target: action.success_target,
-                        type: 'success',
-                        label: `dice ≥${action.dc || '?'}`
-                    });
-                }
-                if (action.failure_target) {
-                    outgoing.push({
-                        target: action.failure_target,
-                        type: 'failure',
-                        label: `dice <${action.dc || '?'}`
-                    });
-                }
-                // Battle targets
-                if (action.win_target) {
-                    outgoing.push({
-                        target: action.win_target,
-                        type: 'success',
-                        label: 'battle win'
-                    });
-                }
-                if (action.lose_target) {
-                    outgoing.push({
-                        target: action.lose_target,
-                        type: 'failure',
-                        label: 'battle lose'
-                    });
-                }
-                if (action.flee_target) {
-                    outgoing.push({
-                        target: action.flee_target,
-                        type: 'flee',
-                        label: 'flee'
-                    });
-                }
-            });
-        }
-
+        const outgoing = connections(scene).filter(edge => edge.target !== scene.id);
         if (outgoing.length === 0) {
             elements.outgoingConnections.innerHTML = '<span class="placeholder">End scene (no outputs)</span>';
             return;
@@ -2276,13 +1189,6 @@ const Editor = (function() {
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         svg.innerHTML = '';
 
-        // Use shared GraphModule to build graph (single source of truth)
-        const { GraphData } = window.GraphModule || {};
-        if (!GraphData) {
-            console.error('GraphModule not loaded');
-            return;
-        }
-
         const graphData = new GraphData();
         graphData.buildFromScenes(state.scenes);
 
@@ -2306,7 +1212,7 @@ const Editor = (function() {
         let displayEdges = edges;
         const chains = {}; // chainId -> { nodes: [...], start: id, end: id }
 
-        if (state.graph.compressChains && ChainCompressor) {
+        if (state.graph.compressChains) {
             const result = ChainCompressor.compress(nodes, edges, state.graph.expandedChains);
             displayNodes = result.nodes;
             displayEdges = result.edges;
@@ -2542,7 +1448,7 @@ const Editor = (function() {
             return;
         }
 
-        const cleanId = newId.trim().toLowerCase().replace(/\s+/g, '_');
+        const cleanId = newId.trim().replace(/\s+/g, '_');
 
         // Check for conflicts
         if (state.scenes[cleanId]) {
@@ -2553,30 +1459,11 @@ const Editor = (function() {
 
         // Rename the scene
         const scene = state.scenes[node.id];
-        delete state.scenes[node.id];
+        Reflect.deleteProperty(state.scenes, node.id);
         scene.id = cleanId;
         state.scenes[cleanId] = scene;
 
-        // Update references in other scenes
-        Object.values(state.scenes).forEach(s => {
-            if (s.choices) {
-                s.choices.forEach(choice => {
-                    if (choice.target === node.id) {
-                        choice.target = cleanId;
-                    }
-                });
-            }
-            if (s.actions) {
-                s.actions.forEach(action => {
-                    if (action.success_target === node.id) {
-                        action.success_target = cleanId;
-                    }
-                    if (action.failure_target === node.id) {
-                        action.failure_target = cleanId;
-                    }
-                });
-            }
-        });
+        retarget(Object.values(state.scenes), node.id, cleanId);
 
         // Update current scene if needed
         if (state.currentSceneId === node.id) {
@@ -2642,7 +1529,7 @@ const Editor = (function() {
         }
 
         // Delete the scene
-        delete state.scenes[node.id];
+        Reflect.deleteProperty(state.scenes, node.id);
 
         // If this was the current scene, clear editor
         if (state.currentSceneId === node.id) {
@@ -2677,11 +1564,11 @@ const Editor = (function() {
         onSceneModified();
     }
 
-    function saveCurrentScene() {
+    function saveCurrentScene(event) {
         if (!state.currentSceneId) return;
 
         const oldId = state.currentSceneId;
-        const newId = elements.sceneId.value.trim().toLowerCase().replace(/\s+/g, '_');
+        const newId = elements.sceneId.value.trim().replace(/\s+/g, '_');
 
         if (!newId) {
             alert('Scene ID is required');
@@ -2692,6 +1579,14 @@ const Editor = (function() {
         // Check for ID conflicts
         if (newId !== oldId && state.scenes[newId]) {
             alert(`A scene with ID "${newId}" already exists. Please choose a different ID.`);
+            return;
+        }
+
+        let fields;
+        try {
+            fields = metadataFields(elements.metadata.value);
+        } catch (error) {
+            alert(error.message);
             return;
         }
 
@@ -2707,7 +1602,14 @@ const Editor = (function() {
             if (scale && scale !== 1) {
                 spriteData.scale = scale;
             }
-            sprites.push(spriteData);
+            const original = JSON.parse(sprite.dataset.source);
+            if (sprite.dataset.initial === JSON.stringify(spriteData) && original) {
+                sprites.push(original);
+            } else {
+                spriteData.x /= 100;
+                spriteData.y /= 100;
+                sprites.push(spriteData);
+            }
         });
 
         // Build scene object
@@ -2716,22 +1618,21 @@ const Editor = (function() {
             bg: elements.bgSelect.value || null,
             music: elements.musicSelect.value || null,
             chars: sprites,
-            set_flags: getFlagsFromEditor('set'),
-            require_flags: getFlagsFromEditor('require'),
-            add_items: getItemsFromEditor('add'),
-            remove_items: getItemsFromEditor('remove'),
-            actions: getActionsFromEditor(),
+            ...fields,
+            metadata: elements.metadata.value,
             textBlocks: getTextBlocksFromEditor(),
-            choices: getChoicesFromEditor()
+            choices: choiceEditor.getChoices()
         };
 
         // Update scenes object
         if (newId !== oldId) {
-            delete state.scenes[oldId];
+            Reflect.deleteProperty(state.scenes, oldId);
+            retarget([...Object.values(state.scenes), scene], oldId, newId);
             state.modifiedScenes.delete(oldId);
         }
         state.scenes[newId] = scene;
         state.currentSceneId = newId;
+        if (newId !== oldId) loadSceneIntoEditor(scene);
         state.modified = false;
         state.modifiedScenes.delete(newId);
 
@@ -2739,7 +1640,7 @@ const Editor = (function() {
         saveScenesToStorage();
 
         // Save .md file to scenes folder
-        saveSceneToFile(scene);
+        if (event) saveSceneToFile(scene);
 
         // Update UI
         elements.currentSceneName.textContent = newId;
@@ -2747,7 +1648,7 @@ const Editor = (function() {
         updateIncomingScenes(newId);
         updateNodeConnections(scene);
 
-        log.info('Scene saved: ' + scene.id);
+        return scene;
     }
 
     /**
@@ -2758,51 +1659,18 @@ const Editor = (function() {
         const md = generateMarkdown(scene);
         const fileName = `${scene.id}.md`;
 
-        // Try to use existing directory handle
-        if (state.scenesDirectoryHandle) {
-            try {
-                const fileHandle = await state.scenesDirectoryHandle.getFileHandle(fileName, { create: true });
-                const writable = await fileHandle.createWritable();
-                await writable.write(md);
-                await writable.close();
-                log.info(`Saved ${fileName} to scenes folder`);
-                return;
-            } catch (err) {
-                // Permission may have been revoked, clear handle
-                log.warn('Lost access to scenes folder: ' + err.message);
-                state.scenesDirectoryHandle = null;
-            }
-        }
-
-        // Check if File System Access API is supported
-        if (!('showDirectoryPicker' in window)) {
-            log.warn('File System Access API not supported - scene saved to localStorage only');
-            return;
-        }
-
-        // First save - ask user to select the scenes folder
+        if (!window.showDirectoryPicker) return;
         try {
-            const handle = await window.showDirectoryPicker({
-                id: 'scenes-folder',
-                mode: 'readwrite',
-                startIn: 'documents'
+            state.scenesDirectoryHandle ??= await window.showDirectoryPicker({
+                id: 'scenes-folder', mode: 'readwrite'
             });
-
-            // Verify it looks like a scenes folder (optional)
-            state.scenesDirectoryHandle = handle;
-
-            // Now save the file
-            const fileHandle = await handle.getFileHandle(fileName, { create: true });
-            const writable = await fileHandle.createWritable();
+            const handle = await state.scenesDirectoryHandle.getFileHandle(fileName, { create: true });
+            const writable = await handle.createWritable();
             await writable.write(md);
             await writable.close();
-            log.info(`Saved ${fileName} to scenes folder (folder selected: ${handle.name})`);
-        } catch (err) {
-            if (err.name === 'AbortError') {
-                log.info('User cancelled folder selection - scene saved to localStorage only');
-            } else {
-                log.error('Error saving to file: ' + err.message);
-            }
+        } catch (error) {
+            state.scenesDirectoryHandle = null;
+            if (error.name !== 'AbortError') alert(error.message);
         }
     }
 
@@ -2813,17 +1681,14 @@ const Editor = (function() {
         }
 
         // Validate scene ID first
-        const sceneIdValue = elements.sceneId.value.trim().toLowerCase().replace(/\s+/g, '_');
+        const sceneIdValue = elements.sceneId.value.trim().replace(/\s+/g, '_');
         if (!sceneIdValue) {
             alert('Scene ID is required before downloading.');
             elements.sceneId.focus();
             return;
         }
 
-        // Save first
-        saveCurrentScene();
-
-        const scene = state.scenes[state.currentSceneId];
+        const scene = saveCurrentScene();
         if (!scene) {
             alert('Scene could not be saved. Please check your scene data.');
             return;
@@ -2852,9 +1717,7 @@ const Editor = (function() {
         }
 
         // Save current scene first if there's one being edited
-        if (state.currentSceneId) {
-            saveCurrentScene();
-        }
+        if (state.currentSceneId && !saveCurrentScene()) return;
 
         // Generate all markdown files and download them individually
         // Put them in a scenes/ folder structure via zip
@@ -2992,121 +1855,6 @@ const Editor = (function() {
         return getCrc32Table.table;
     }
 
-    function generateMarkdown(scene) {
-        let md = '---\n';
-        md += `id: ${scene.id}\n`;
-
-        if (scene.bg) {
-            md += `bg: ${scene.bg}\n`;
-        }
-
-        if (scene.music) {
-            md += `music: ${scene.music}\n`;
-        }
-
-        if (scene.chars && scene.chars.length > 0) {
-            md += 'chars:\n';
-            scene.chars.forEach(char => {
-                if (typeof char === 'string') {
-                    md += `  - ${char}\n`;
-                } else {
-                    // New format with position and optional scale
-                    md += `  - file: ${char.file}\n`;
-                    md += `    x: ${Math.round(char.x)}\n`;
-                    md += `    y: ${Math.round(char.y)}\n`;
-                    if (char.scale && char.scale !== 1) {
-                        md += `    scale: ${char.scale.toFixed(2)}\n`;
-                    }
-                }
-            });
-        }
-
-        if (scene.set_flags && scene.set_flags.length > 0) {
-            md += 'set_flags:\n';
-            scene.set_flags.forEach(flag => {
-                md += `  - ${flag}\n`;
-            });
-        }
-
-        if (scene.require_flags && scene.require_flags.length > 0) {
-            md += 'require_flags:\n';
-            scene.require_flags.forEach(flag => {
-                md += `  - ${flag}\n`;
-            });
-        }
-
-        if (scene.add_items && scene.add_items.length > 0) {
-            md += 'add_items:\n';
-            scene.add_items.forEach(item => {
-                md += `  - ${item}\n`;
-            });
-        }
-
-        if (scene.remove_items && scene.remove_items.length > 0) {
-            md += 'remove_items:\n';
-            scene.remove_items.forEach(item => {
-                md += `  - ${item}\n`;
-            });
-        }
-
-        if (scene.actions && scene.actions.length > 0) {
-            md += 'actions:\n';
-            scene.actions.forEach(action => {
-                md += `  - type: ${action.type}\n`;
-                // Dice roll fields
-                if (action.dice) md += `    dice: ${action.dice}\n`;
-                if (action.threshold) md += `    threshold: ${action.threshold}\n`;
-                if (action.modifier) md += `    modifier: ${action.modifier}\n`;
-                if (action.skill) md += `    skill: ${action.skill}\n`;
-                if (action.crit_text) md += `    crit_text: "${action.crit_text}"\n`;
-                if (action.fumble_text) md += `    fumble_text: "${action.fumble_text}"\n`;
-                if (action.success_target) md += `    success_target: ${action.success_target}\n`;
-                if (action.failure_target) md += `    failure_target: ${action.failure_target}\n`;
-                // Battle fields
-                if (action.enemy_name) md += `    enemy_name: ${action.enemy_name}\n`;
-                if (action.enemy_hp) md += `    enemy_hp: ${action.enemy_hp}\n`;
-                if (action.enemy_max_hp) md += `    enemy_max_hp: ${action.enemy_max_hp}\n`;
-                if (action.enemy_attack) md += `    enemy_attack: ${action.enemy_attack}\n`;
-                if (action.enemy_defense) md += `    enemy_defense: ${action.enemy_defense}\n`;
-                if (action.player_attack) md += `    player_attack: ${action.player_attack}\n`;
-                if (action.player_defense) md += `    player_defense: ${action.player_defense}\n`;
-                if (action.victory_target) md += `    victory_target: ${action.victory_target}\n`;
-                if (action.defeat_target) md += `    defeat_target: ${action.defeat_target}\n`;
-                if (action.flee_target) md += `    flee_target: ${action.flee_target}\n`;
-            });
-        }
-
-        md += '---\n\n';
-
-        // Text blocks
-        if (scene.textBlocks && scene.textBlocks.length > 0) {
-            md += scene.textBlocks.join('\n\n---\n\n');
-        }
-
-        // Choices
-        if (scene.choices && scene.choices.length > 0) {
-            md += '\n\n### Choices\n\n';
-            scene.choices.forEach(choice => {
-                let choiceLine = `- ${choice.label}`;
-
-                if (choice.require_flags && choice.require_flags.length > 0) {
-                    choiceLine += ` (requires: ${choice.require_flags.join(', ')})`;
-                }
-                if (choice.set_flags && choice.set_flags.length > 0) {
-                    choiceLine += ` (sets: ${choice.set_flags.join(', ')})`;
-                }
-                if (choice.sfx) {
-                    choiceLine += ` [sfx: ${choice.sfx}]`;
-                }
-
-                choiceLine += ` → ${choice.target}`;
-                md += choiceLine + '\n';
-            });
-        }
-
-        return md;
-    }
-
     // === Delete Scene ===
     function showDeleteModal() {
         if (!state.currentSceneId) return;
@@ -3136,7 +1884,7 @@ const Editor = (function() {
         if (!state.currentSceneId) return;
 
         const idToDelete = state.currentSceneId;
-        delete state.scenes[idToDelete];
+        Reflect.deleteProperty(state.scenes, idToDelete);
         state.modifiedScenes.delete(idToDelete);
         state.currentSceneId = null;
         state.modified = false;
@@ -3152,9 +1900,7 @@ const Editor = (function() {
         elements.musicSelect.value = '';
         elements.previewSprites.innerHTML = '';
         elements.choicesContainer.innerHTML = '';
-        elements.setFlagsContainer.innerHTML = '';
-        elements.requireFlagsContainer.innerHTML = '';
-        elements.actionsContainer.innerHTML = '';
+        elements.metadata.value = '';
         elements.incomingScenes.innerHTML = '<span class="placeholder">Save scene to see references</span>';
 
         // Clear text editor
@@ -3174,42 +1920,8 @@ const Editor = (function() {
 
     // === Storage ===
     function saveScenesToStorage() {
-        // Use shared EditorStorage
-        if (Storage) {
-            Storage.saveScenes(state.scenes);
-            if (state.currentSceneId) {
-                Storage.setCurrentScene(state.currentSceneId);
-            }
-        } else {
-            // Fallback
-            try {
-                localStorage.setItem('andi_editor_scenes', JSON.stringify(state.scenes));
-                if (state.currentSceneId) {
-                    localStorage.setItem('andi_editor_current_scene', state.currentSceneId);
-                }
-            } catch (e) {
-                log.warn('Could not save to localStorage: ' + e.message);
-            }
-        }
-    }
-
-    function restoreCurrentScene() {
-        // Use shared EditorStorage
-        const savedSceneId = Storage ? Storage.getCurrentScene() : null;
-        if (savedSceneId && state.scenes[savedSceneId]) {
-            loadScene(savedSceneId);
-            return;
-        }
-
-        // Fallback
-        try {
-            const legacyId = localStorage.getItem('andi_editor_current_scene');
-            if (legacyId && state.scenes[legacyId]) {
-                loadScene(legacyId);
-            }
-        } catch (e) {
-            log.warn('Could not restore current scene: ' + e.message);
-        }
+        Storage.saveScenes(state.scenes);
+        Storage.setCurrentScene(state.currentSceneId);
     }
 
     // === Import ===
@@ -3240,205 +1952,12 @@ const Editor = (function() {
             if (imported > 0) {
                 saveScenesToStorage();
                 renderSceneList();
+                if (state.currentSceneId) loadScene(state.currentSceneId);
                 alert(`Imported ${imported} scene(s)`);
             }
         });
 
         input.click();
-    }
-
-    function parseMarkdownScene(content) {
-        // Simple parser matching build_story_from_md.py logic
-        if (!content.startsWith('---')) {
-            return null;
-        }
-
-        const endMatch = content.substring(3).indexOf('\n---\n');
-        if (endMatch === -1) return null;
-
-        const frontmatterText = content.substring(3, 3 + endMatch);
-        const body = content.substring(3 + endMatch + 5);
-
-        // Parse frontmatter
-        const scene = {
-            id: null,
-            bg: null,
-            music: null,
-            chars: [],
-            set_flags: [],
-            require_flags: [],
-            add_items: [],
-            remove_items: [],
-            actions: [],
-            textBlocks: [],
-            choices: []
-        };
-
-        let currentList = null;
-        let currentAction = null;
-        let currentChar = null;
-
-        frontmatterText.split('\n').forEach(line => {
-            const stripped = line.trim();
-            if (!stripped) return;
-
-            // Check for action type start
-            if (stripped.startsWith('- type:')) {
-                if (currentAction) scene.actions.push(currentAction);
-                currentAction = { type: stripped.substring(7).trim() };
-                return;
-            }
-
-            // Check for char file start
-            if (stripped.startsWith('- file:')) {
-                if (currentChar) scene.chars.push(currentChar);
-                currentChar = { file: stripped.substring(7).trim() };
-                return;
-            }
-
-            // Action properties
-            if (currentAction && line.startsWith('    ') && stripped.includes(':')) {
-                const [key, ...valueParts] = stripped.split(':');
-                let value = valueParts.join(':').trim();
-                // Remove surrounding quotes if present
-                if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-                    value = value.slice(1, -1);
-                }
-                else if (!isNaN(value)) value = parseInt(value);
-                currentAction[key.trim()] = value;
-                return;
-            }
-
-            // Char properties (x, y)
-            if (currentChar && line.startsWith('    ') && stripped.includes(':')) {
-                const [key, ...valueParts] = stripped.split(':');
-                let value = valueParts.join(':').trim();
-                if (!isNaN(value)) value = parseFloat(value);
-                currentChar[key.trim()] = value;
-                return;
-            }
-
-            // List items (old format chars)
-            if (stripped.startsWith('- ') && currentList !== null && !currentAction && !currentChar) {
-                const item = stripped.substring(2).trim();
-                if (currentList === 'chars') {
-                    scene.chars.push(item);
-                } else {
-                    scene[currentList].push(item);
-                }
-                return;
-            }
-
-            // Key: value pairs
-            if (stripped.includes(':')) {
-                if (currentAction) {
-                    scene.actions.push(currentAction);
-                    currentAction = null;
-                }
-                if (currentChar) {
-                    scene.chars.push(currentChar);
-                    currentChar = null;
-                }
-
-                const [key, ...valueParts] = stripped.split(':');
-                const value = valueParts.join(':').trim();
-
-                if (value === '') {
-                    // Start of a list
-                    if (key === 'actions') {
-                        currentList = null; // Actions handled differently
-                    } else if (key === 'chars') {
-                        currentList = 'chars';
-                    } else if (key === 'set_flags') {
-                        currentList = 'set_flags';
-                    } else if (key === 'require_flags') {
-                        currentList = 'require_flags';
-                    } else if (key === 'add_items') {
-                        currentList = 'add_items';
-                    } else if (key === 'remove_items') {
-                        currentList = 'remove_items';
-                    }
-                } else {
-                    currentList = null;
-                    scene[key.trim()] = value;
-                }
-            }
-        });
-
-        if (currentAction) scene.actions.push(currentAction);
-        if (currentChar) scene.chars.push(currentChar);
-
-        // Parse body for text blocks and choices
-        const choicesMatch = body.match(/###\s*Choices\s*\n/);
-        let textPart = body;
-        let choicesPart = '';
-
-        if (choicesMatch) {
-            textPart = body.substring(0, choicesMatch.index);
-            choicesPart = body.substring(choicesMatch.index + choicesMatch[0].length);
-        }
-
-        // Split text blocks
-        scene.textBlocks = textPart.split(/\n---\n/)
-            .map(b => b.trim())
-            .filter(b => b);
-
-        // Parse choices
-        if (choicesPart) {
-            choicesPart.split('\n').forEach(line => {
-                line = line.trim();
-                if (!line.startsWith('-')) return;
-
-                line = line.substring(1).trim();
-
-                let target = '';
-                let label = line;
-
-                if (line.includes('→')) {
-                    const parts = line.split('→');
-                    label = parts[0].trim();
-                    target = parts[1].trim();
-                } else if (line.includes('->')) {
-                    const parts = line.split('->');
-                    label = parts[0].trim();
-                    target = parts[1].trim();
-                }
-
-                const choice = {
-                    label: label,
-                    target: target,
-                    sfx: null,
-                    require_flags: [],
-                    set_flags: []
-                };
-
-                // Parse flags from label
-                const requireMatch = label.match(/\(requires:\s*([^)]+)\)/);
-                if (requireMatch) {
-                    choice.require_flags = requireMatch[1].split(',').map(f => f.trim());
-                    choice.label = label.replace(/\(requires:\s*[^)]+\)/, '').trim();
-                }
-
-                const setsMatch = choice.label.match(/\(sets:\s*([^)]+)\)/);
-                if (setsMatch) {
-                    choice.set_flags = setsMatch[1].split(',').map(f => f.trim());
-                    choice.label = choice.label.replace(/\(sets:\s*[^)]+\)/, '').trim();
-                }
-
-                // Parse SFX from label [sfx: filename.ogg]
-                const sfxMatch = choice.label.match(/\[sfx:\s*([^\]]+)\]/);
-                if (sfxMatch) {
-                    choice.sfx = sfxMatch[1].trim();
-                    choice.label = choice.label.replace(/\[sfx:\s*[^\]]+\]/, '').trim();
-                }
-
-                if (choice.label && choice.target) {
-                    scene.choices.push(choice);
-                }
-            });
-        }
-
-        return scene;
     }
 
     // === Music Preview ===
@@ -3464,13 +1983,8 @@ const Editor = (function() {
 
     // === Preview in Game ===
     function previewInGame() {
-        // Save first
-        saveCurrentScene();
-
-        // Open game in new tab with scene parameter
-        // Note: This requires the game to support a ?scene= parameter
-        const url = `../index.html?scene=${state.currentSceneId}`;
-        window.open(url, '_blank');
+        const query = new URLSearchParams({ scene: state.currentSceneId, theme: elements.themeSelect.value });
+        window.open('../?' + query, '_blank', 'noopener');
     }
 
     // === Collapsible Sections ===
@@ -3488,7 +2002,7 @@ const Editor = (function() {
         // Ctrl+S to save
         if (e.ctrlKey && e.key === 's') {
             e.preventDefault();
-            saveCurrentScene();
+            saveCurrentScene(e);
         }
 
         // Delete selected sprite
@@ -3504,7 +2018,7 @@ const Editor = (function() {
         }
 
         // Arrow keys for text block navigation (only when not in textarea)
-        if (document.activeElement !== elements.previewTextarea) {
+        if (!document.activeElement.matches('input, textarea, select')) {
             if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 navigateTextBlock(-1);

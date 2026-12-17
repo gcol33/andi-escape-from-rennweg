@@ -1,18 +1,12 @@
-/**
- * Editor Configuration Module
- * Shared constants, asset lists, and configuration for all editor components
- */
-
-(function(global) {
-'use strict';
+import { assets } from './data.ts';
 
 const EditorConfig = {
     // Asset paths relative to editor directory
     assetPaths: {
-        bg: '../assets/bg/',
-        char: '../assets/char/',
-        music: '../assets/music/',
-        sfx: '../assets/sfx/'
+        bg: '../game/assets/bg/',
+        char: '../game/assets/char/',
+        music: '../game/assets/music/',
+        sfx: '../game/assets/sfx/'
     },
 
     // Sprite positioning defaults
@@ -62,85 +56,7 @@ const EditorConfig = {
     // Special scene targets that aren't actual scenes
     specialTargets: ['_roll'],
 
-    // Asset lists
-    assets: {
-        backgrounds: [
-            'back_stairwell_dim.jpg',
-            'bedroom_morning.jpg',
-            'dark_office_desk.jpg',
-            'desk_computer_code.jpg',
-            'hallway_dim.jpg',
-            'hallway_fluorescent.jpg',
-            'hallway_red_alert.jpg',
-            'meeting_room_whiteboard.jpg',
-            'office_corridor.jpg',
-            'office_kitchen.jpg',
-            'stairwell_escape.jpg',
-            'stairwell_landing.jpg',
-            'sunny_street_freedom.jpg'
-        ],
-        sprites: [
-            'agnes_angry.svg',
-            'agnes_blocking.svg',
-            'agnes_happy.svg',
-            'agnes_neutral.svg',
-            'agnes_surprised.svg',
-            'agnes_victorious.svg',
-            'ali_friendly.svg',
-            'fabio_friendly.svg',
-            'gilles_explaining.svg',
-            'joni_desperate.svg',
-            'michi_whiteboard.svg',
-            'norbert_grabbing.svg',
-            'norbert_pleading.svg',
-            'ruling_pointing.svg',
-            'security_guard_waving.svg'
-        ],
-        music: [
-            'BOSS_TIME.mp3',
-            'coding.mp3',
-            'coding_frenzy.mp3',
-            'coffee.mp3',
-            'default.mp3',
-            'dicey_decisions.mp3',
-            'game_over.mp3',
-            'glitch.mp3',
-            'i_can_do_it.mp3',
-            'last_day.mp3',
-            'legal_trap_stairwell.mp3',
-            'oh_oh.mp3',
-            'OH_SHIT.mp3',
-            'outside.mp3',
-            'questioning.mp3',
-            'reading_papers.mp3',
-            'rooftop.mp3',
-            'running_escape.mp3',
-            'spooky.mp3',
-            'too_much_coffee.mp3',
-            'victory.mp3',
-            'zen.mp3'
-        ],
-        sfx: [
-            'alarm.ogg',
-            'alarm_clock.ogg',
-            'alert.ogg',
-            'chain.ogg',
-            'click.ogg',
-            'dice_roll.ogg',
-            'door_open.ogg',
-            'door_slam.ogg',
-            'elevator_ding.ogg',
-            'failure.ogg',
-            'footstep.ogg',
-            'gulp.ogg',
-            'negative.ogg',
-            'success.ogg',
-            'thud.ogg',
-            'victory.ogg',
-            'warning.ogg',
-            'zap.ogg'
-        ]
-    },
+    assets,
 
     /**
      * Get full asset path
@@ -163,11 +79,4 @@ const EditorConfig = {
     }
 };
 
-// Export for browser and CommonJS
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EditorConfig;
-} else {
-    global.EditorConfig = EditorConfig;
-}
-
-})(typeof window !== 'undefined' ? window : global);
+export { EditorConfig };

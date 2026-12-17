@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config vite.editor.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -14,7 +14,7 @@
     "test:e2e:summary": "node node_modules/sceneweaver/lib/scripts/summarize-audit.js"
   },
   "dependencies": {
-    "sceneweaver": "git+file:///C:/GillesC/Documents/code/SceneWeaver#a58d5789ed123376f7e94f9b28daebbbaf3c2b21"
+    "sceneweaver": "git+file:///C:/GillesC/Documents/code/SceneWeaver#8dd822b40eab6b0ca0f6662cbd42a06f2009ed32"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

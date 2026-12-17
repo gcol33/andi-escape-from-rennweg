@@ -368,8 +368,8 @@ body.theme-nes {
     --bg-secondary: #101010;
     --bg-tertiary: #202020;
     --text-primary: #fcfcfc;
-    --text-secondary: #7c7c7c;
-    --text-muted: #505050;
+    --text-secondary: #dedede;
+    --text-muted: #bfbfbf;
     --accent: #a81000;
     --accent-hover: #e81000;
     --accent-dark: #780800;
@@ -653,7 +653,7 @@ body {
 
 #app {
     display: grid;
-    grid-template-columns: 250px 1fr 350px;
+    grid-template-columns: minmax(190px, 17%) minmax(0, 1fr) minmax(300px, 24%);
     height: 100vh;
 }
 
@@ -855,6 +855,7 @@ label textarea {
 }
 
 .scene-item .scene-name {
+    overflow-wrap: anywhere;
     font-size: 0.9rem;
 }
 
@@ -876,7 +877,9 @@ label textarea {
 }
 
 #canvas-toolbar {
-    padding: 12px 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
     background: var(--bg-secondary);
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -892,11 +895,13 @@ label textarea {
 
 .toolbar-actions {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 /* === Canvas Preview === */
 #canvas-container {
+    container-type: size;
     flex: 1;
     display: flex;
     justify-content: center;
@@ -909,7 +914,7 @@ label textarea {
 #canvas-preview {
     position: relative;
     width: 100%;
-    max-width: 1200px;
+    max-width: min(1200px, 177cqh);
     aspect-ratio: 16 / 9;
     background: #2a2a3a;
     border-radius: 8px;
@@ -944,6 +949,13 @@ label textarea {
     pointer-events: auto;
     filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.3));
     transition: filter 0.15s;
+}
+
+#metadata {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    font: 13px/1.5 monospace;
 }
 
 #preview-sprites .sprite img {

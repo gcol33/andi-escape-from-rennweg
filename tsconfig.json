@@ -19,5 +19,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "example", "tests", "scripts", "*.ts"]
+  "include": ["editor/**/*.ts", "tests", "scripts", "*.ts"]
 }

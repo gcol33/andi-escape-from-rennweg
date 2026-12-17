@@ -4,17 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Andi VN - Scene Editor</title>
-    <link rel="stylesheet" href="../css/fonts.css">
     <link rel="stylesheet" href="editor.css">
     <link rel="stylesheet" href="graph-colors.css">
-    <script src="../js/theme.js"></script>
-    <script src="../js/theme-utils.js"></script>
-    <script>
-        // Apply saved theme using ThemeUtils
-        if (typeof ThemeUtils !== 'undefined') {
-            ThemeUtils.initTheme();
-        }
-    </script>
 </head>
 <body>
     <div id="app">
@@ -40,7 +31,7 @@
                 <div class="toolbar-actions">
                     <a href="node_editor.html" id="graph-editor-link" class="btn-icon" title="Open full graph editor">⛶</a>
                     <button id="graph-btn" class="btn-icon" title="View story graph">Graph</button>
-                    <button id="preview-btn" class="btn-icon" title="Preview in game">Preview</button>
+                    <button id="preview-btn" class="btn-icon" title="Open the built scene in the game">Preview</button>
                     <button id="save-btn" class="btn-primary" disabled>Save Scene</button>
                     <button id="download-btn" class="btn-secondary" title="Download .md file">Download</button>
                     <button id="export-all-btn" class="btn-secondary" title="Export all scenes as .md files">Export All</button>
@@ -106,7 +97,7 @@
                 <label>
                     Scene ID <span class="required">*</span>
                     <input type="text" id="scene-id" placeholder="unique_scene_id">
-                    <span class="hint">Lowercase, underscores, no spaces</span>
+                    <span class="hint">Match the filename, including capitals</span>
                 </label>
             </div>
 
@@ -127,7 +118,6 @@
                 <div id="music-selector">
                     <select id="music-select">
                         <option value="">-- Default --</option>
-                        <option value="none">No music</option>
                     </select>
                     <button id="music-preview-btn" class="btn-icon" title="Preview music">Play</button>
                 </div>
@@ -154,50 +144,8 @@
                     </div>
 
                     <div class="subsection">
-                        <h4>Set Flags</h4>
-                        <div id="set-flags-container"></div>
-                        <div class="flag-input-row">
-                            <input type="text" id="new-set-flag" placeholder="flag_name">
-                            <button id="add-set-flag-btn" class="btn-icon">+</button>
-                        </div>
-                    </div>
-
-                    <div class="subsection">
-                        <h4>Require Flags</h4>
-                        <div id="require-flags-container"></div>
-                        <div class="flag-input-row">
-                            <input type="text" id="new-require-flag" placeholder="flag_name">
-                            <button id="add-require-flag-btn" class="btn-icon">+</button>
-                        </div>
-                    </div>
-
-                    <div class="subsection">
-                        <h4>Add Items</h4>
-                        <div id="add-items-container"></div>
-                        <div class="flag-input-row">
-                            <input type="text" id="new-add-item" placeholder="Item Name">
-                            <button id="add-add-item-btn" class="btn-icon">+</button>
-                        </div>
-                        <span class="hint">Items given when entering this scene</span>
-                    </div>
-
-                    <div class="subsection">
-                        <h4>Remove Items</h4>
-                        <div id="remove-items-container"></div>
-                        <div class="flag-input-row">
-                            <input type="text" id="new-remove-item" placeholder="Item Name">
-                            <button id="add-remove-item-btn" class="btn-icon">+</button>
-                        </div>
-                        <span class="hint">Items removed when entering this scene</span>
-                    </div>
-
-                    <div class="subsection">
-                        <h4>Actions</h4>
-                        <div id="actions-container"></div>
-                        <div class="action-buttons">
-                            <button id="add-action-btn" class="btn-secondary">+ Dice Roll</button>
-                            <button id="add-battle-btn" class="btn-secondary">+ Battle</button>
-                        </div>
+                        <label for="metadata">Flags, inventory and actions (YAML)</label>
+                        <textarea id="metadata" rows="16" spellcheck="false"></textarea>
                     </div>
                 </div>
             </div>
@@ -261,21 +209,6 @@
     <!-- Audio element for music preview -->
     <audio id="music-player"></audio>
 
-    <!-- Shared modules (must load before editor.js) -->
-    <script src="editor-config.js"></script>
-    <script src="editor-storage.js"></script>
-    <script src="editor-validation.js"></script>
-    <script src="editor-utils.js"></script>
-    <script src="graph-logic.js"></script>
-    <script src="canvas-preview.js"></script>
-    <script src="choice-editor.js"></script>
-    <script src="action-editor.js"></script>
-    <script src="property-panel.js"></script>
-
-    <!-- Load story data (for file:// protocol support) -->
-    <script src="../js/story.js"></script>
-
-    <!-- Main editor -->
-    <script src="editor.js"></script>
+    <script type="module" src="./editor.js"></script>
 </body>
 </html>

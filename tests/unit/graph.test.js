@@ -1,11 +1,7 @@
-/**
- * Unit tests for Node Editor - GraphModel
- *
- * Run with: node --experimental-vm-modules node_modules/jest/bin/jest.js editor/node_editor.test.js
- * Or with Vitest: npx vitest editor/node_editor.test.js
- */
-
-import { GraphModel } from './node_editor.js';
+import { describe, beforeEach, it, expect } from 'vitest';
+import { GraphModel } from '../../editor/node_editor.js';
+import { GraphData } from '../../editor/graph-logic.js';
+import { parseMarkdownScene } from '../../editor/markdown.ts';
 
 describe('GraphModel', () => {
     let model;
@@ -110,7 +106,7 @@ describe('GraphModel', () => {
             const scenes = {
                 battle: {
                     id: 'battle',
-                    actions: [{ type: 'start_battle', on_win: 'win', on_lose: 'lose' }]
+                    ...parseMarkdownScene('---\nid: battle\nactions:\n  - type: start_battle\n    win_target: win\n    lose_target: lose\n---')
                 },
                 win: { id: 'win', choices: [] },
                 lose: { id: 'lose', choices: [] }
@@ -125,7 +121,7 @@ describe('GraphModel', () => {
             const scenes = {
                 dice: {
                     id: 'dice',
-                    actions: [{ type: 'dice_roll', on_success: 'win', on_failure: 'lose' }]
+                    actions: [{ type: 'roll_dice', on_success: 'win', on_failure: 'lose' }]
                 },
                 win: { id: 'win', choices: [] },
                 lose: { id: 'lose', choices: [] }
@@ -140,7 +136,7 @@ describe('GraphModel', () => {
             const scenes = {
                 battle: {
                     id: 'battle',
-                    actions: [{ type: 'start_battle', on_win: 'win', on_lose: 'lose' }]
+                    ...parseMarkdownScene('---\nid: battle\nactions:\n  - type: start_battle\n    win_target: win\n    lose_target: lose\n---')
                 },
                 win: { id: 'win', choices: [] },
                 lose: { id: 'lose', choices: [] }
@@ -363,32 +359,32 @@ describe('GraphModel', () => {
         it('should return zeros for empty graph', () => {
             const bounds = model.getBounds();
 
-            expect(bounds).toEqual({ minX: 0, maxX: 0, minY: 0, maxY: 0 });
+            expect(bounds).toEqual({ minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 });
         });
     });
 
     describe('getSceneType', () => {
         it('should return scene for regular scenes', () => {
-            const type = model.getSceneType({ choices: [] });
+            const type = GraphData.getSceneType({ choices: [] });
             expect(type).toBe('scene');
         });
 
         it('should return battle for battle scenes', () => {
-            const type = model.getSceneType({
+            const type = GraphData.getSceneType({
                 actions: [{ type: 'start_battle' }]
             });
             expect(type).toBe('battle');
         });
 
         it('should return dice for dice roll scenes', () => {
-            const type = model.getSceneType({
-                actions: [{ type: 'dice_roll' }]
+            const type = GraphData.getSceneType({
+                actions: [{ type: 'roll_dice' }]
             });
             expect(type).toBe('dice');
         });
 
         it('should return scene for scenes with empty actions', () => {
-            const type = model.getSceneType({ actions: [] });
+            const type = GraphData.getSceneType({ actions: [] });
             expect(type).toBe('scene');
         });
     });
