@@ -13,6 +13,25 @@ const encounter = (enemy_id: string): Encounter => ({
 });
 
 describe('Andi battle rules', () => {
+  it('charges move points in Pokémon and uses recoil for Struggle', () => {
+    const state = visit('AGNES_battle');
+    const move = (id: string) => turn(fight(state), id, rules, encounter('agnes_hr'), state.run, { style: 'pokemon' }).slice;
+    const rest = move('short_rest');
+    const ability = rules.playerConfig.skills.find(skill => skill.id === 'short_rest');
+    expect(rest.pp.short_rest).toBe((ability?.pp ?? 10) - 1);
+    expect(move('attack').log[0]).toContain('Recoil damage!');
+    expect(fight(state).pp).toEqual({});
+  });
+
+  it('builds a combo on attack and spends momentum on a burst', () => {
+    const state = visit('STEFAN_battle');
+    const settings = { style: 'exp33', damage: 1 };
+    const first = turn(fight(state), 'attack', rules, encounter('stefan'), state.run, settings).slice;
+    expect(first).toMatchObject({ ap: 6, combo: 1, momentum: 10 });
+    const burst = turn({ ...first, momentum: 100 }, 'limit', rules, encounter('stefan'), state.run, settings).slice;
+    expect(burst).toMatchObject({ combo: 0, momentum: 0 });
+  });
+
   it('pairs each attack roll with its log and selects speech without advancing the combat seed', () => {
     const state = visit('AGNES_battle');
     const foe = rules.enemies.agnes_hr as Rules['enemies'][string];
