@@ -13,8 +13,8 @@ Install Node.js 24. In the game folder, run
     npm ci
     npm run dev
 
-Open the local link in the terminal. Edit a file in scenes/ and save it. The page reloads. Add ?scene=ANNA to the local address to jump straight to Anna's office.
+Open the local link in the terminal. Edit a file in `scenes/` and save it. The page reloads. Add `?scene=ANNA` to the local address to jump straight to Anna's office.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has a copyable scene and help with errors. Run npm run build to check the story and make a playable copy in dist/.
+[CONTRIBUTING.md](CONTRIBUTING.md) has a copyable scene and help with errors. Run `npm run build` to check the story and make a playable copy in `dist/`.
 
 SceneWeaver turns our Markdown into the game. [Build notes](docs/build.md) cover tests and publishing.
