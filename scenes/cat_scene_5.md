@@ -3,8 +3,6 @@ id: cat_scene_5
 bg: gate_exit.png
 chars:
   - cat_5.svg
-set_flags:
-  - cat_seen_5
 ---
 
 You take three steps toward freedom when a shadow falls over you. The cat. It is enormous now, larger than any cat has a right to be. It blocks the entire sidewalk.

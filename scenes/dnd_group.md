@@ -12,3 +12,4 @@ Deep in the basement, you find them: the D&D group. A circle of folding chairs a
 ### Choices
 
 - Fight the D&D group → dnd_group_battle
+- Bribe with Coffee (uses: Coffee Mug) → dnd_group_battle_coffee

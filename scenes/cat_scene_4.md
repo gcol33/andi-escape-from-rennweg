@@ -3,8 +3,6 @@ id: cat_scene_4
 bg: staircase.png
 chars:
   - cat_4.svg
-set_flags:
-  - cat_seen_4
 ---
 
 The cat blocks nearly half the stairwell now. Its eyes glow golden. Too golden. You wonder if you should report this to someone. Who do you report a growing cat to? HR? Facilities?

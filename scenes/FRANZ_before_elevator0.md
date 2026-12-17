@@ -2,8 +2,6 @@
 id: FRANZ_before_elevator0
 bg: ../char/franz_tarot.png
 music: tarot.mp3
-set_flags:
-  - met_franz
 actions:
   - type: draw_tarot
     target: elevator0

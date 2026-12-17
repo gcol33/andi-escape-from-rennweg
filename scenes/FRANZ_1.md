@@ -1,8 +1,6 @@
 ---
 id: FRANZ_1
 bg: ../char/franz_tarot.png
-set_flags:
-  - met_franz
 ---
 
 In the stairwell, half-illuminated by afternoon light filtering through a dusty window, you encounter Franz. Where you speak in code and algorithms, he speaks in Latin plant names. Where you live in digital realms, he is the quintessential "digital non-native"—a man who prefers handwritten notes and regards computers with deep suspicion.

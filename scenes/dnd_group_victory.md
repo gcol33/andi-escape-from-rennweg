@@ -5,8 +5,8 @@ music: victory.mp3
 add_items:
   - name: Beer
     type: key
-set_flags:
-  - has_beer
+set_key_flags:
+  - dnd_group_defeated
 ---
 
 The D&D group falls back in defeat. "Impressive," Fabio admits, gathering his scattered dice. "You fight like a true adventurer. The campaign shall continue without you."

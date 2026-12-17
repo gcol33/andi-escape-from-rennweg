@@ -1,6 +1,13 @@
 ---
 id: cellar
 bg: basement.png
+clear_flags:
+  - jk_return_lisa
+  - jk_return_jacqueline
+  - jk_return_siegrun
+  - jk_return_michi
+set_flags:
+  - jk_return_dnd
 ---
 
 You descend into the building's basement. The dim corridor stretches ahead, filled with forgotten equipment and ancient filing cabinets. A cold draft blows through the darkness. Something feels off. Suddenly, a ghostly blue glow emanates from an old server rack in the corner.
@@ -15,5 +22,5 @@ The ghost of Hercules seems very angry. But wait, you hear voices from deeper in
 
 ### Choices
 
-- Investigate the voices → dnd_group
+- Investigate the voices → jk_return
 - "Sorry Hercules, got to go!" → stairs_0

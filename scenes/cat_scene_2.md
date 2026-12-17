@@ -3,8 +3,6 @@ id: cat_scene_2
 bg: office_corridor.png
 chars:
   - cat_2.svg
-set_flags:
-  - cat_seen_2
 ---
 
 The black cat is back. Or was it always here? It sits exactly where you need to walk.
