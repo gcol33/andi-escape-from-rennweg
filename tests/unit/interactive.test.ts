@@ -7,6 +7,18 @@ import { viewModel } from 'sceneweaver/view/view-model';
 import { readToEnd } from 'sceneweaver/testing/support/explore';
 import { context, press, story, visit } from '../support/modules.ts';
 
+it('fades into the wake target and changes from dots to the dream after the wait', () => {
+  const waking = enterScene(visit('AGNES_battle'), 'wake_up', context);
+  expect(viewModel(waking, context)).toMatchObject({ background: story.scenes.start?.background, fadeDuration: 2500 });
+  expect(waking.run.blocks[0]).toBe('...');
+  const dots = reduce(waking, { type: 'advance' }, context);
+  const waiting = reduce(dots, { type: 'tick', dtMs: 1499 }, context);
+  expect(waiting.run.block).toBe(0);
+  const dream = reduce(waiting, { type: 'tick', dtMs: 1 }, context);
+  expect(dream.run.block).toBe(1);
+  expect(dream.run.blocks[1]).toMatch(/^Your eyes open\./);
+});
+
 it('keeps the remaining quiz time across saves and loses at the deadline', () => {
   const started = visit('quiz_excursion');
   const last = reduce(started, { type: 'tick', dtMs: 14999 }, context);
