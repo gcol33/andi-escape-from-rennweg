@@ -14,7 +14,7 @@
     "test:e2e:summary": "node node_modules/sceneweaver/lib/scripts/summarize-audit.js"
   },
   "dependencies": {
-    "sceneweaver": "git+file:///C:/GillesC/Documents/code/SceneWeaver#8dd822b40eab6b0ca0f6662cbd42a06f2009ed32"
+    "sceneweaver": "github:gcol33/SceneWeaver#922cbec539da1e07a756696d9873634f99dae9ae"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
