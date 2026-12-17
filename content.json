@@ -1,0 +1,2155 @@
+{
+  "combat": {
+    "defendACBonus": 0,
+    "defendDuration": 1,
+    "defendCooldown": 2,
+    "defendStaggerReduction": 15,
+    "critMultiplier": 2,
+    "minDamage": 1,
+    "fleeThreshold": 10,
+    "limitChargeMax": 10,
+    "limitChargeOnHit": 5,
+    "limitChargeOnTakeDamage": 8,
+    "staggerDecayPerTurn": 15,
+    "staggerThresholdDefault": 100
+  },
+  "ai": {
+    "healThreshold": 0.3,
+    "buffThreshold": 0.7,
+    "aggroHealThreshold": 0.25,
+    "dialogueChance": 0.4,
+    "tauntCooldown": 2
+  },
+  "enemies": {
+    "agnes_hr": {
+      "id": "agnes_hr",
+      "name": "Agnes (HR)",
+      "sprite": "agnes_blocking.svg",
+      "hp": 24,
+      "ac": 11,
+      "attack_bonus": 3,
+      "damage": "d8",
+      "type": "physical",
+      "stagger_threshold": 50,
+      "ai": "default",
+      "intentGlobalCooldown": 4,
+      "dialogue": {
+        "attack_default": [
+          "Time for your annual review!",
+          "This is going in your file!",
+          "HR always wins!"
+        ],
+        "attack_player_low_hp": [
+          "Your termination is imminent!",
+          "Should've read the employee handbook!",
+          "Exit interview time!"
+        ],
+        "attack_player_healed": [
+          "Wellness programs won't save you!",
+          "Self-care? In THIS economy?",
+          "Band-aids don't fix policy violations!"
+        ],
+        "attack_player_defended": [
+          "No hiding behind bureaucracy!",
+          "Your shield is not OSHA-approved!",
+          "Defense won't help your performance review!"
+        ],
+        "attack_player_missed": [
+          "Missed! Just like your deadlines!",
+          "That's going in your file!",
+          "Attendance issues AND accuracy issues?"
+        ],
+        "attack_got_hit": [
+          "Ow! That's workplace violence!",
+          "I'm filing a complaint!",
+          "HR will remember this!"
+        ],
+        "attack_got_crit": [
+          "That's... actually impressive.",
+          "Noted for your performance review!",
+          "Fine! Gloves are OFF!"
+        ],
+        "attack_self_low_hp": [
+          "I won't be outsourced!",
+          "HR never surrenders!",
+          "You can't fire ME!"
+        ],
+        "attack_has_status": [
+          "This is a hostile work environment!",
+          "I'm documenting EVERYTHING!",
+          "Workers' comp will hear about this!"
+        ],
+        "attack_player_stunned": [
+          "Mandatory meeting time!",
+          "No skipping this one!",
+          "Captive audience!"
+        ],
+        "battle_start": [
+          "Your resignation has been... REJECTED!",
+          "Let's discuss your future here!",
+          "Time for your exit interview!"
+        ],
+        "victory": [
+          "Back to the cubicle with you!",
+          "HR: 1, Employee: 0",
+          "Your termination is complete!"
+        ],
+        "defeat": [
+          "This... isn't... protocol...",
+          "I'll be back... with forms...",
+          "HR will hear about this!"
+        ],
+        "move_performance_review": [
+          "Let's review your quarterly goals!",
+          "Your metrics are... disappointing."
+        ],
+        "move_break_room_retreat": [
+          "Coffee break!",
+          "Even HR needs a breather..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "HR Memo",
+          "damage": "d6",
+          "type": "physical",
+          "description": "A sharply worded memo flies your way!"
+        },
+        {
+          "name": "Performance Review",
+          "damage": "2d4",
+          "type": "psychic",
+          "statusEffect": {
+            "type": "stun",
+            "chance": 0.15
+          },
+          "description": "Agnes critiques your life choices."
+        },
+        {
+          "name": "Policy Enforcement",
+          "damage": "d4",
+          "type": "physical",
+          "statusEffect": {
+            "type": "bleed",
+            "chance": 0.25
+          },
+          "description": "Red tape cuts deep!"
+        },
+        {
+          "name": "Break Room Retreat",
+          "isHeal": true,
+          "healAmount": "1d4+1",
+          "description": "Agnes takes a coffee break."
+        }
+      ],
+      "intents": [
+        {
+          "id": "termination_notice",
+          "type": "big_attack",
+          "chance": 0.2,
+          "minTurn": 2,
+          "cooldown": 5,
+          "prepTurns": 1,
+          "dialogue": "Preparing your TERMINATION NOTICE!",
+          "executeDialogue": "Your employment is TERMINATED!",
+          "skill": {
+            "name": "Termination Notice",
+            "damage": 15,
+            "type": "psychic",
+            "description": "A devastating psychological attack. You should have defended!"
+          }
+        },
+        {
+          "id": "policy_barrage",
+          "type": "multi_hit",
+          "chance": 0.25,
+          "minTurn": 3,
+          "cooldown": 5,
+          "prepTurns": 1,
+          "dialogue": "Let me pull up ALL your violations... Better DEFEND!",
+          "executeDialogue": "DEFEND! Violation 5... 4... 3... 2... 1!",
+          "skill": {
+            "name": "Policy Barrage",
+            "damage": "d4",
+            "type": "physical",
+            "hits": 5,
+            "description": "A rapid barrage of policy violations!"
+          }
+        }
+      ],
+      "description": "Agnes from HR. The final boss of every office worker's nightmare. Her weapon? Paperwork. Her armor? Policy. Her weakness? Actual human connection (which she lacks)."
+    },
+    "anna": {
+      "id": "anna",
+      "name": "Anna",
+      "sprite": "anna_neutral.svg",
+      "hp": 40,
+      "ac": 12,
+      "attack_bonus": 3,
+      "damage": "d8",
+      "type": "poison",
+      "stagger_threshold": 55,
+      "ai": "default",
+      "dialogue": {
+        "attack_default": [
+          "This blend is from the Gesäuse!",
+          "Nettle builds character!",
+          "The aftertaste is supposed to linger!",
+          "It's an acquired taste. You'll acquire it."
+        ],
+        "attack_player_low_hp": [
+          "You look like you need some chamomile...",
+          "The weakness will pass. Probably."
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Hiding behind your shield?",
+          "Defense won't save you!",
+          "Let's test that defense!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "Ow! You'll pay for that!",
+          "Lucky shot! My turn!",
+          "That hurt! Now watch this!"
+        ],
+        "attack_got_crit": [
+          "Impressive... but not enough!",
+          "You'll regret that!",
+          "Oh, it's ON now!"
+        ],
+        "attack_self_low_hp": [
+          "I'm not done yet!",
+          "You think you've won?!",
+          "I won't go down easy!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "You should have tried the tea.",
+          "Nobody ever accepts the tea."
+        ],
+        "victory": [
+          "Rest now. The tea will help."
+        ],
+        "defeat": [
+          "Fine. More tea for me."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Herbal Infusion",
+          "damage": "d6",
+          "type": "psychic",
+          "description": "The aroma alone is disorienting"
+        },
+        {
+          "name": "Mystery Blend",
+          "damage": "2d4",
+          "type": "poison",
+          "statusEffect": {
+            "type": "confusion",
+            "chance": 0.25
+          },
+          "description": "You're not sure what's in this one"
+        },
+        {
+          "name": "Concentrated Extract",
+          "damage": "d10",
+          "type": "poison",
+          "description": "Triple-steeped for maximum potency"
+        }
+      ],
+      "phases": [
+        {
+          "id": "normal",
+          "name": "Anna",
+          "hp_threshold": 1,
+          "sprite": "assets/char/anna_neutral.svg"
+        },
+        {
+          "id": "hallucinating",
+          "name": "Anna?",
+          "hp_threshold": 0.5,
+          "sprite": "assets/char/anna_coffee_high_copyu.png",
+          "dialogue": "\"Wait... is she growing whiskers?\""
+        }
+      ],
+      "description": "Anna. The tea alchemist."
+    },
+    "dnd_group": {
+      "id": "dnd_group",
+      "name": "D&D Group",
+      "sprite": "dnd_group.svg",
+      "hp": 50,
+      "ac": 13,
+      "attack_bonus": 4,
+      "damage": "d10",
+      "type": "physical",
+      "stagger_threshold": 70,
+      "ai": "default",
+      "dialogue": {
+        "attack_default": [
+          "Natural 20!",
+          "The dice gods favor us!",
+          "Critical hit incoming!"
+        ],
+        "attack_player_low_hp": [
+          "Time to finish this!",
+          "You're barely standing!",
+          "This ends now!",
+          "One more hit should do it!"
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Hiding behind your shield?",
+          "Defense won't save you!",
+          "Let's test that defense!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "Ow! You'll pay for that!",
+          "Lucky shot! My turn!",
+          "That hurt! Now watch this!"
+        ],
+        "attack_got_crit": [
+          "Impressive... but not enough!",
+          "You'll regret that!",
+          "Oh, it's ON now!"
+        ],
+        "attack_self_low_hp": [
+          "I'm not done yet!",
+          "You think you've won?!",
+          "I won't go down easy!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "Roll for initiative!",
+          "You dare challenge our party?"
+        ],
+        "victory": [
+          "TPK! Total Party Kill!"
+        ],
+        "defeat": [
+          "We... need a long rest..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Fireball",
+          "damage": "2d6",
+          "type": "fire",
+          "description": "The wizard casts fireball!"
+        },
+        {
+          "name": "Sneak Attack",
+          "damage": "2d4",
+          "type": "physical",
+          "description": "The rogue strikes from the shadows!"
+        },
+        {
+          "name": "Smite",
+          "damage": "d10",
+          "type": "holy",
+          "description": "The paladin channels divine energy!"
+        }
+      ],
+      "description": "The D&D group. A formidable party of nerds."
+    },
+    "johannes": {
+      "id": "johannes",
+      "name": "Johannes",
+      "sprite": "johannes.svg",
+      "hp": 48,
+      "ac": 11,
+      "attack_bonus": 2,
+      "damage": "d8",
+      "type": "psychic",
+      "stagger_threshold": 50,
+      "ai": "default",
+      "dialogue": {
+        "attack_default": [
+          "The numbers don't lie!",
+          "Let me show you some elegant proofs!",
+          "This is statistically optimal!"
+        ],
+        "attack_player_low_hp": [
+          "Time to finish this!",
+          "You're barely standing!",
+          "This ends now!",
+          "One more hit should do it!"
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Hiding behind your shield?",
+          "Defense won't save you!",
+          "Let's test that defense!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "Ow! You'll pay for that!",
+          "Lucky shot! My turn!",
+          "That hurt! Now watch this!"
+        ],
+        "attack_got_crit": [
+          "Impressive... but not enough!",
+          "You'll regret that!",
+          "Oh, it's ON now!"
+        ],
+        "attack_self_low_hp": [
+          "I'm not done yet!",
+          "You think you've won?!",
+          "I won't go down easy!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "Did you know today is exactly 3.14159... days until the next pi day?"
+        ],
+        "victory": [
+          "Q.E.D."
+        ],
+        "defeat": [
+          "But... the math was perfect..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Pi Recitation",
+          "damage": "d6",
+          "type": "psychic",
+          "description": "He starts reciting pi to 50 decimal places. Your brain hurts."
+        },
+        {
+          "name": "Euler's Identity",
+          "damage": "2d4",
+          "type": "psychic",
+          "statusEffect": {
+            "type": "confusion",
+            "chance": 0.2
+          },
+          "description": "The most beautiful equation in mathematics. Too beautiful. It burns."
+        },
+        {
+          "name": "Statistical Analysis",
+          "damage": "d4",
+          "type": "psychic",
+          "description": "He calculates your probability of winning. It's not looking good."
+        }
+      ],
+      "description": "Johannes. Mathematician. Pi enthusiast. Will corner you to talk about prime numbers."
+    },
+    "karl": {
+      "id": "karl",
+      "name": "Karl",
+      "sprite": "karl.svg",
+      "hp": 48,
+      "ac": 10,
+      "attack_bonus": 3,
+      "damage": "d10",
+      "type": "psychic",
+      "stagger_threshold": 55,
+      "ai": "defensive",
+      "dialogue": {
+        "attack_default": [
+          "...",
+          "Interesting.",
+          "If you say so.",
+          "That's one way to look at it."
+        ],
+        "attack_player_low_hp": [
+          "Time to finish this!",
+          "You're barely standing!",
+          "This ends now!",
+          "One more hit should do it!"
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Hiding behind your shield?",
+          "Defense won't save you!",
+          "Let's test that defense!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "Ow! You'll pay for that!",
+          "Lucky shot! My turn!",
+          "That hurt! Now watch this!"
+        ],
+        "attack_got_crit": [
+          "Impressive... but not enough!",
+          "You'll regret that!",
+          "Oh, it's ON now!"
+        ],
+        "attack_self_low_hp": [
+          "I'm not done yet!",
+          "You think you've won?!",
+          "I won't go down easy!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "None of this matters, you know. But sure, let's do this."
+        ],
+        "victory": [
+          "As expected."
+        ],
+        "defeat": [
+          "Well. That happened."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Existential Observation",
+          "damage": "d8",
+          "type": "psychic",
+          "description": "He points out that all species eventually go extinct. Including yours."
+        },
+        {
+          "name": "Nihilistic Sigh",
+          "damage": "d6",
+          "type": "psychic",
+          "statusEffect": {
+            "type": "poison",
+            "chance": 0.15
+          },
+          "description": "The weight of meaninglessness seeps into your bones."
+        },
+        {
+          "name": "Passive Aggressive Comment",
+          "damage": "2d4",
+          "type": "psychic",
+          "description": "\"That's an... interesting approach to life you have there.\""
+        }
+      ],
+      "description": "Karl. Biologist. Wears Birkenstocks with socks. Has seen too much of nature to believe in anything."
+    },
+    "manu": {
+      "id": "manu",
+      "name": "Manu",
+      "sprite": "manuela_annoyed_with_code.png",
+      "hp": 18,
+      "ac": 10,
+      "attack_bonus": 4,
+      "damage": "d10",
+      "type": "psychic",
+      "stagger_threshold": 40,
+      "ai": "aggressive",
+      "dialogue": {
+        "attack_default": [
+          "Just one more column to fix!",
+          "The GPS coordinates are all wrong!",
+          "Who even formatted this CSV?!"
+        ],
+        "attack_player_low_hp": [
+          "You're almost done, just a few more hours!",
+          "Don't give up now, we're so close!",
+          "The Bisons are counting on you!"
+        ],
+        "attack_player_healed": [
+          "Coffee break? Good idea!",
+          "Refreshed? Great, back to coding!"
+        ],
+        "attack_player_defended": [
+          "You can't hide from messy data!",
+          "The dataset will find you!"
+        ],
+        "attack_player_missed": [
+          "Ha! Even the data misses sometimes!",
+          "Null pointer exception!"
+        ],
+        "attack_got_hit": [
+          "Ow! That's not very collaborative!",
+          "I thought we were friends!"
+        ],
+        "attack_got_crit": [
+          "Okay okay, I'll try it myself...",
+          "That was harsh!"
+        ],
+        "attack_self_low_hp": [
+          "Please, I really need this!",
+          "The deadline is tomorrow!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "I could reaaaally use your Python skills!",
+          "Just a quick look at this dataset?"
+        ],
+        "victory": [
+          "Thanks for helping! See you next week!",
+          "The Coca-Cola is on me!"
+        ],
+        "defeat": [
+          "Fine, I'll learn Python myself...",
+          "Maybe R isn't so bad after all..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Dataset Disaster",
+          "damage": "2d6",
+          "type": "psychic",
+          "description": "She shows you the horrifying state of the data!"
+        },
+        {
+          "name": "Pleading Eyes",
+          "damage": "d8",
+          "type": "psychic",
+          "statusEffect": {
+            "type": "confusion",
+            "chance": 0.2
+          },
+          "description": "Those desperate eyes bore into your soul..."
+        },
+        {
+          "name": "Python Pressure",
+          "damage": "d10+2",
+          "type": "psychic",
+          "description": "\"Just a quick script, pleeeease?\""
+        },
+        {
+          "name": "Bison Stampede",
+          "damage": "3d4",
+          "type": "physical",
+          "description": "The chaotic dataset overwhelms you!"
+        }
+      ],
+      "intents": [
+        {
+          "id": "week_long_project",
+          "type": "big_attack",
+          "chance": 0.25,
+          "minTurn": 2,
+          "cooldown": 4,
+          "prepTurns": 1,
+          "dialogue": "This dataset is HUGE... You should DEFEND yourself from getting trapped!",
+          "executeDialogue": "You've been here for a WEEK!",
+          "skill": {
+            "name": "Week-Long Project",
+            "damage": 18,
+            "type": "psychic",
+            "description": "Time flies when you're debugging..."
+          }
+        }
+      ],
+      "description": "Manu from the Bison tracking project. Armed with a hopelessly messy dataset and puppy-dog eyes that could trap you for weeks."
+    },
+    "michi": {
+      "id": "michi",
+      "name": "Michi",
+      "sprite": "michi_whiteboard.svg",
+      "hp": 55,
+      "ac": 13,
+      "attack_bonus": 4,
+      "damage": "d10",
+      "type": "physical",
+      "stagger_threshold": 65,
+      "ai": "default",
+      "dialogue": {
+        "attack_default": [
+          "As you can see from this diagram—",
+          "The whiteboard never lies.",
+          "This is simplified, obviously.",
+          "I have seventeen backup slides."
+        ],
+        "attack_player_low_hp": [
+          "Wait, I haven't even reached the methods section.",
+          "You're leaving? But I have supplementary materials!"
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Hiding behind your shield?",
+          "Defense won't save you!",
+          "Let's test that defense!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "Ow! You'll pay for that!",
+          "Lucky shot! My turn!",
+          "That hurt! Now watch this!"
+        ],
+        "attack_got_crit": [
+          "Impressive... but not enough!",
+          "You'll regret that!",
+          "Oh, it's ON now!"
+        ],
+        "attack_self_low_hp": [
+          "I'm not done yet!",
+          "You think you've won?!",
+          "I won't go down easy!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "I've been practicing this presentation for weeks.",
+          "Finally, someone to explain my research to!"
+        ],
+        "victory": [
+          "Any questions? No? Good."
+        ],
+        "defeat": [
+          "...I should revise this presentation.",
+          "Back to the literature, I suppose."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Whiteboard Strike",
+          "damage": "d8",
+          "type": "physical",
+          "description": "Michi swings the whiteboard!"
+        },
+        {
+          "name": "Methodology Defense",
+          "damage": "2d4",
+          "type": "psychic",
+          "description": "\"Let me explain why this approach is valid...\""
+        },
+        {
+          "name": "Literature Review",
+          "damage": "d6",
+          "type": "psychic",
+          "statusEffect": {
+            "type": "stun",
+            "chance": 0.2
+          },
+          "description": "47 citations. From memory."
+        },
+        {
+          "name": "Permanent Marker",
+          "damage": "2d6",
+          "type": "physical",
+          "description": "This one doesn't wash off"
+        }
+      ],
+      "description": "Michi. The whiteboard master."
+    },
+    "stefan": {
+      "id": "stefan",
+      "name": "Stefan",
+      "sprite": "stefan_arms_crossed.png",
+      "hp": 110,
+      "ac": 12,
+      "attack_bonus": 3,
+      "damage": "d8",
+      "type": "physical",
+      "stagger_threshold": 80,
+      "ai": "aggressive",
+      "dialogue": {
+        "attack_default": [
+          "You call that code?!",
+          "Segmentation fault... IN YOUR FACE!",
+          "Did you even read the documentation?!",
+          "This is for all those unmerged pull requests!"
+        ],
+        "attack_player_low_hp": [
+          "System failure imminent!",
+          "Your process is about to be killed!",
+          "Stack overflow detected in YOUR HP!"
+        ],
+        "attack_player_healed": [
+          "Healing won't save you!",
+          "Back to full? Not for long!",
+          "That won't help!"
+        ],
+        "attack_player_defended": [
+          "Firewall won't save you!",
+          "Nice try, but I'll find another port!",
+          "Defense won't help against my attacks!"
+        ],
+        "attack_player_missed": [
+          "Ha! You missed!",
+          "Nice try!",
+          "That all you got?",
+          "Pathetic!"
+        ],
+        "attack_got_hit": [
+          "A minor bug... I'll patch it!",
+          "Interesting approach...",
+          "Is that all you've got?!"
+        ],
+        "attack_got_crit": [
+          "Critical error... but I can recover!",
+          "That actually hurt...",
+          "You're better than I thought!"
+        ],
+        "attack_self_low_hp": [
+          "I WON'T BE DEPRECATED!",
+          "MY POWER LEVEL IS OVER 9000!",
+          "This isn't even my final form... wait, yes it is!"
+        ],
+        "attack_has_status": [
+          "This burning won't stop me!",
+          "Even weakened, I can fight!",
+          "Pain means nothing!"
+        ],
+        "battle_start": [
+          "You abandoned the Hercules project... Now face its GHOST!",
+          "Time to settle this, once and for all!"
+        ],
+        "phase_super": [
+          "You think this is my full power? HAAAAAAAA!",
+          "Entering SUPER mode! My stats just doubled!"
+        ],
+        "phase_ultra": [
+          "No one has ever pushed me this far...",
+          "ULTRA INSTINCT ACTIVATED!",
+          "Now you face my TRUE power!"
+        ],
+        "victory": [
+          "Your process has been terminated.",
+          "Back to the server room with you!",
+          "git commit -m 'defeated player"
+        ],
+        "defeat": [
+          "Impossible... my calculations were perfect...",
+          "The Hercules project... finally laid to rest...",
+          "You... you actually did it..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Server Punch",
+          "damage": "d6",
+          "type": "physical",
+          "description": "Stefan channels his frustration from the Hercules project!"
+        },
+        {
+          "name": "Cable Whip",
+          "damage": "2d4",
+          "type": "physical",
+          "description": "He swings a bundle of ethernet cables!"
+        },
+        {
+          "name": "Overclock",
+          "damage": "d8",
+          "type": "fire",
+          "statusEffect": {
+            "type": "burn",
+            "chance": 0.2
+          },
+          "description": "Stefan's rage runs hot!"
+        },
+        {
+          "name": "Debug Mode",
+          "isHeal": true,
+          "healAmount": "1d6+2",
+          "description": "Stefan patches himself up."
+        }
+      ],
+      "super_moves": [
+        {
+          "name": "Power Surge",
+          "damage": "2d6",
+          "type": "physical",
+          "description": "Raw power flows through Stefan!"
+        },
+        {
+          "name": "Rage Mode",
+          "isBuff": true,
+          "statusEffect": {
+            "type": "rage",
+            "duration": 2
+          },
+          "description": "Stefan's eyes glow with fury!"
+        }
+      ],
+      "intents": [
+        {
+          "id": "hercules_slam",
+          "type": "big_attack",
+          "chance": 0.25,
+          "minTurn": 2,
+          "cooldown": 3,
+          "prepTurns": 1,
+          "dialogue": "Remember the Hercules server? IT REMEMBERS YOU!",
+          "executeDialogue": "HERCULES SMASH!",
+          "skill": {
+            "name": "Hercules Slam",
+            "damage": 14,
+            "type": "physical",
+            "description": "The ghost of the abandoned server project strikes!"
+          }
+        },
+        {
+          "id": "ethernet_barrage",
+          "type": "multi_hit",
+          "chance": 0.2,
+          "minTurn": 3,
+          "cooldown": 4,
+          "prepTurns": 1,
+          "dialogue": "Let me show you TRUE network traffic... DEFEND yourself!",
+          "executeDialogue": "Packets incoming!",
+          "skill": {
+            "name": "Ethernet Barrage",
+            "damage": "d6",
+            "type": "physical",
+            "hits": 3,
+            "description": "A storm of data cables!"
+          }
+        },
+        {
+          "id": "final_compile",
+          "type": "big_attack",
+          "chance": 0.3,
+          "minTurn": 1,
+          "cooldown": 5,
+          "prepTurns": 2,
+          "dialogue": "Initiating FINAL COMPILE... You should DEFEND yourself!",
+          "executeDialogue": "BUILD COMPLETE!",
+          "skill": {
+            "name": "Final Compile",
+            "damage": 20,
+            "type": "physical",
+            "description": "The ultimate attack. Should have defended!"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "id": "base",
+          "name": "Stefan",
+          "hp_threshold": 1,
+          "sprite": "assets/char/stefan_arms_crossed.png",
+          "attack_bonus": 3,
+          "damage": "d8"
+        },
+        {
+          "id": "super",
+          "name": "Super Stefan",
+          "hp_threshold": 0.66,
+          "sprite": "assets/char/stefan_super.png",
+          "attack_bonus": 5,
+          "damage": "d10",
+          "dialogue": "\"You think this is my full power? HAAAAAAAA!\"",
+          "music": "assets/music/BOSS_TIME_INTENSE.mp3"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra Stefan",
+          "hp_threshold": 0.33,
+          "sprite": "assets/char/stefan_ultra.png",
+          "attack_bonus": 7,
+          "damage": "d12",
+          "dialogue": "\"No one has ever pushed me this far...\"",
+          "intents_only": true,
+          "music": "assets/music/BOSS_TIME_FINAL.mp3"
+        }
+      ],
+      "description": "Stefan. Former IT colleague. Still bitter about the abandoned Hercules server project. His power grows with his rage - push him too far and face his ultimate form."
+    }
+  },
+  "summonDefinitions": {
+    "office_intern": {
+      "id": "office_intern",
+      "name": "Office Intern",
+      "sprite": "intern.svg",
+      "icon": "📋",
+      "hp": 8,
+      "ac": 8,
+      "damage": "d4",
+      "damageType": "physical",
+      "attack_bonus": 1,
+      "duration": 4,
+      "canProtect": true,
+      "canAttack": true,
+      "dialogue": {
+        "summon_appear": [
+          "You wanted to see me, Agnes?",
+          "I brought coffee!",
+          "Reporting for duty!"
+        ],
+        "attack": [
+          "Filing this under 'urgent'!",
+          "Let me handle this!",
+          "I got it!"
+        ],
+        "protect": [
+          "I'll take the hit!",
+          "Not on my watch!",
+          "Agnes needs me!"
+        ],
+        "low_hp": [
+          "I... I need a break...",
+          "This wasn't in my job description..."
+        ],
+        "death": [
+          "I quit!",
+          "I'm calling HR... wait...",
+          "Unpaid overtime wasn't worth this..."
+        ],
+        "expire": [
+          "My shift is over!",
+          "Time to clock out!"
+        ]
+      },
+      "moves": [
+        {
+          "name": "Coffee Run",
+          "damage": "d4",
+          "type": "physical",
+          "description": "The intern throws hot coffee!"
+        },
+        {
+          "name": "Paper Jam",
+          "damage": "d3",
+          "type": "physical",
+          "statusEffect": {
+            "type": "stun",
+            "chance": 0.1
+          },
+          "description": "A stack of paperwork causes confusion!"
+        }
+      ],
+      "description": "The hapless office intern, eternally stuck in a cycle of coffee runs and paperwork. They try their best to help Agnes, though their enthusiasm often outpaces their competence. At least they're eager?"
+    },
+    "sentient_keyboard": {
+      "id": "sentient_keyboard",
+      "name": "Sentient Keyboard",
+      "sprite": "keyboard.svg",
+      "icon": "⌨",
+      "hp": 12,
+      "ac": 10,
+      "damage": "d6",
+      "damageType": "physical",
+      "attack_bonus": 2,
+      "duration": 5,
+      "canProtect": false,
+      "canAttack": true,
+      "dialogue": {
+        "summon_appear": [
+          "CLACK CLACK CLACK!",
+          "*mechanical keyboard sounds*",
+          "Ready to type some damage!"
+        ],
+        "attack": [
+          "CLICK CLACK!",
+          "*angry typing noises*",
+          "asdfghjkl;!"
+        ],
+        "low_hp": [
+          "*keys falling off*",
+          "Need... new... keycaps..."
+        ],
+        "death": [
+          "*sad beep*",
+          "Error 404: Keyboard not found..."
+        ],
+        "expire": [
+          "*powers down*",
+          "Going into sleep mode..."
+        ]
+      },
+      "moves": [
+        {
+          "name": "Key Smash",
+          "damage": "d6",
+          "type": "physical",
+          "description": "The keyboard types furiously at the enemy!"
+        },
+        {
+          "name": "Caps Lock",
+          "damage": "d4",
+          "type": "physical",
+          "statusEffect": {
+            "type": "stun",
+            "chance": 0.15
+          },
+          "description": "AN ANGRY ALL-CAPS MESSAGE STUNS THE TARGET!"
+        }
+      ],
+      "description": "A sentient mechanical keyboard that has gained consciousness through exposure to too many coffee spills and late-night coding sessions. It communicates primarily through aggressive typing sounds and occasionally coherent words."
+    }
+  },
+  "playerConfig": {
+    "name": "Andi",
+    "hp": 42,
+    "mana": 10,
+    "ac": 11,
+    "attack_bonus": 3,
+    "damage": "1d8",
+    "type": "physical",
+    "stagger_threshold": 100,
+    "limit_break": {
+      "name": "Overdrive",
+      "damage": "3d8",
+      "type": "physical",
+      "description": "A devastating attack that unleashes all your power!"
+    },
+    "skills": [
+      {
+        "id": "short_rest",
+        "name": "Short Rest",
+        "manaCost": 0,
+        "isRest": true,
+        "restoreMana": 5,
+        "skipsTurn": true,
+        "description": "Take a breather to restore 5 MP. Skips your turn!"
+      },
+      {
+        "id": "lighter_ignite",
+        "name": "Lighter Flick",
+        "damage": "1d6",
+        "type": "fire",
+        "manaCost": 2,
+        "statusEffect": {
+          "type": "burn",
+          "chance": 1
+        },
+        "requiresItem": "Lighter",
+        "description": "Flick your lighter at the enemy. Guaranteed burn!"
+      },
+      {
+        "id": "charming_smile",
+        "name": "Charming Smile",
+        "type": "psychic",
+        "manaCost": 3,
+        "statusEffect": {
+          "type": "charmed",
+          "chance": 1
+        },
+        "description": "Flash your best smile. Guaranteed charm!",
+        "requiresSkill": "Smile"
+      },
+      {
+        "id": "focused_strike",
+        "name": "Focused Strike",
+        "damage": "2d6",
+        "type": "physical",
+        "manaCost": 3,
+        "critBonus": 5,
+        "requiresItem": "Magnifying Glass",
+        "description": "Focus sunlight for a precise strike. Much higher crit chance!"
+      },
+      {
+        "id": "botanical_lecture",
+        "name": "Botanical Lecture",
+        "damage": "1d4",
+        "type": "psychic",
+        "manaCost": 3,
+        "statusEffect": {
+          "type": "confusion",
+          "chance": 0.7
+        },
+        "requiresItem": "Flora Book",
+        "description": "Bore them with plant taxonomy. High confusion chance!"
+      },
+      {
+        "id": "coal_dust",
+        "name": "Coal Dust",
+        "damage": "1d4",
+        "type": "physical",
+        "manaCost": 2,
+        "statusEffect": {
+          "type": "coaled",
+          "chance": 0.9
+        },
+        "requiresItem": "Charcoal",
+        "description": "Throw charcoal dust. If they burn, they take DOUBLE burn damage!",
+        "consumesItem": true
+      },
+      {
+        "id": "granola_bar",
+        "name": "Granola Bar",
+        "manaCost": 0,
+        "isHeal": true,
+        "healAmount": 12,
+        "appliesSelfBuff": {
+          "type": "fortified",
+          "duration": "infinite",
+          "acBonus": 1
+        },
+        "requiresItem": "Granola Bar",
+        "consumesItem": true,
+        "description": "A healthy snack. +12 HP and +1 AC for this fight."
+      },
+      {
+        "id": "energy_drink",
+        "name": "Energy Drink",
+        "manaCost": 0,
+        "isHeal": true,
+        "healAmount": 10,
+        "appliesSelfBuff": {
+          "type": "energized",
+          "duration": "infinite",
+          "attackBonus": 2
+        },
+        "requiresItem": "Energy Drink",
+        "consumesItem": true,
+        "description": "Caffeinated boost. +10 HP and +2 Attack for this fight."
+      },
+      {
+        "id": "aspirin",
+        "name": "Aspirin",
+        "manaCost": 0,
+        "isHeal": true,
+        "healAmount": 6,
+        "appliesSelfBuff": {
+          "type": "clear_headed",
+          "duration": "infinite",
+          "immuneTo": [
+            "stun",
+            "confusion"
+          ]
+        },
+        "requiresItem": "Aspirin",
+        "consumesItem": true,
+        "description": "Clear your head. +6 HP and immune to stun/confusion this fight."
+      },
+      {
+        "id": "spicy_goulash",
+        "name": "Spicy Goulash",
+        "manaCost": 0,
+        "isHeal": true,
+        "healAmount": 6,
+        "appliesSelfStatus": {
+          "type": "burn",
+          "duration": 1
+        },
+        "appliesSelfBuff": {
+          "type": "burning_attacks",
+          "duration": "infinite",
+          "burnOnAttack": 3
+        },
+        "requiresItem": "Spicy Goulash",
+        "consumesItem": true,
+        "description": "Hot stuff! +6 HP, burn yourself, but next 3 attacks apply burn."
+      },
+      {
+        "id": "first_aid_kit",
+        "name": "First Aid Kit",
+        "manaCost": 0,
+        "isHeal": true,
+        "healAmount": 18,
+        "clearsStatus": true,
+        "requiresItem": "First Aid Kit",
+        "consumesItem": true,
+        "description": "Proper medical supplies. +18 HP and removes all negative status effects."
+      }
+    ]
+  },
+  "typeChart": {
+    "physical": {},
+    "fire": {
+      "ice": 2,
+      "fire": 0.5
+    },
+    "ice": {
+      "fire": 0.5,
+      "lightning": 2,
+      "ice": 0.5
+    },
+    "lightning": {
+      "ice": 0.5,
+      "lightning": 0.5
+    },
+    "poison": {
+      "poison": 0.5,
+      "psychic": 2
+    },
+    "psychic": {
+      "psychic": 0.5,
+      "dark": 0
+    },
+    "holy": {
+      "dark": 2,
+      "holy": 0.5
+    },
+    "dark": {
+      "holy": 0.5,
+      "psychic": 2,
+      "dark": 0.5
+    }
+  },
+  "statusEffects": {
+    "defending": {
+      "name": "Defending",
+      "icon": "🙅",
+      "color": "#3498db",
+      "duration": 1,
+      "description": "Defensive stance - cannot act, QTE to dodge/parry attacks"
+    },
+    "burn": {
+      "name": "Burn",
+      "icon": "🔥",
+      "color": "#ff6b35",
+      "duration": 3,
+      "damagePerTurn": 2,
+      "description": "Takes fire damage each turn"
+    },
+    "poison": {
+      "name": "Poison",
+      "icon": "☠️",
+      "color": "#9b59b6",
+      "duration": 4,
+      "damagePerTurn": 1,
+      "stacks": true,
+      "description": "Takes poison damage each turn (stacks)"
+    },
+    "stun": {
+      "name": "Stun",
+      "icon": "⚡",
+      "color": "#f1c40f",
+      "duration": 1,
+      "skipsTurn": true,
+      "description": "Cannot act for one turn"
+    },
+    "frozen": {
+      "name": "Frozen",
+      "icon": "❄️",
+      "color": "#3498db",
+      "duration": 2,
+      "skipsTurn": true,
+      "acBonus": -2,
+      "description": "Cannot act, easier to hit"
+    },
+    "bleed": {
+      "name": "Bleed",
+      "icon": "🩸",
+      "color": "#c0392b",
+      "duration": 3,
+      "damagePerTurn": 1,
+      "damageOnAction": 1,
+      "description": "Takes damage each turn, more when attacking"
+    },
+    "defense_up": {
+      "name": "Defense Up",
+      "icon": "🛡️",
+      "color": "#27ae60",
+      "duration": 2,
+      "acBonus": 2,
+      "description": "+2 AC for 2 turns"
+    },
+    "attack_up": {
+      "name": "Attack Up",
+      "icon": "⚔️",
+      "color": "#e74c3c",
+      "duration": 3,
+      "attackBonus": 2,
+      "damageBonus": 2,
+      "description": "+2 to attack and damage"
+    },
+    "regen": {
+      "name": "Regen",
+      "icon": "💚",
+      "color": "#2ecc71",
+      "duration": 3,
+      "healPerTurn": 2,
+      "description": "Recovers HP each turn"
+    },
+    "mana_regen": {
+      "name": "Mana Regen",
+      "icon": "💙",
+      "color": "#3498db",
+      "duration": 3,
+      "manaPerTurn": 5,
+      "description": "Recovers MP each turn"
+    },
+    "confusion": {
+      "name": "Confusion",
+      "icon": "💫",
+      "color": "#ff69b4",
+      "duration": 2,
+      "selfDamageChance": 0.4,
+      "selfDamagePercent": 0.05,
+      "description": "40% chance to hurt yourself for 5% max HP"
+    },
+    "coaled": {
+      "name": "Coaled",
+      "icon": "[C]",
+      "color": "#2c3e50",
+      "duration": 3,
+      "description": "Covered in charcoal dust. If burned, takes DOUBLE burn damage!",
+      "burnMultiplier": 2
+    },
+    "charmed": {
+      "name": "Charmed",
+      "icon": "💕",
+      "color": "#e91e63",
+      "duration": 2,
+      "skipsTurn": true,
+      "acBonus": -3,
+      "description": "Charmed by a smile. Cannot act, easier to hit."
+    }
+  },
+  "skills": {
+    "power_strike": {
+      "name": "Power Strike",
+      "manaCost": 3,
+      "damage": "2d6",
+      "type": "physical",
+      "attackBonus": 1,
+      "description": "A powerful melee attack"
+    },
+    "whirlwind": {
+      "name": "Whirlwind",
+      "manaCost": 5,
+      "damage": "1d8",
+      "type": "physical",
+      "description": "Spinning attack"
+    },
+    "fireball": {
+      "name": "Fireball",
+      "manaCost": 4,
+      "damage": "2d6",
+      "type": "fire",
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.3
+      },
+      "description": "Fire magic, may cause burn"
+    },
+    "flame_burst": {
+      "name": "Flame Burst",
+      "manaCost": 6,
+      "damage": "3d4",
+      "type": "fire",
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.5
+      },
+      "description": "Intense flames, high burn chance"
+    },
+    "ice_shard": {
+      "name": "Ice Shard",
+      "manaCost": 3,
+      "damage": "1d8",
+      "type": "ice",
+      "statusEffect": {
+        "type": "frozen",
+        "chance": 0.2
+      },
+      "description": "Ice projectile, may freeze"
+    },
+    "blizzard": {
+      "name": "Blizzard",
+      "manaCost": 7,
+      "damage": "2d6",
+      "type": "ice",
+      "statusEffect": {
+        "type": "frozen",
+        "chance": 0.4
+      },
+      "description": "Freezing storm"
+    },
+    "shock": {
+      "name": "Shock",
+      "manaCost": 3,
+      "damage": "1d10",
+      "type": "lightning",
+      "statusEffect": {
+        "type": "stun",
+        "chance": 0.25
+      },
+      "description": "Electric jolt, may stun"
+    },
+    "thunderbolt": {
+      "name": "Thunderbolt",
+      "manaCost": 6,
+      "damage": "2d8",
+      "type": "lightning",
+      "statusEffect": {
+        "type": "stun",
+        "chance": 0.35
+      },
+      "description": "Powerful lightning strike"
+    },
+    "toxic_strike": {
+      "name": "Toxic Strike",
+      "manaCost": 2,
+      "damage": "1d4",
+      "type": "poison",
+      "statusEffect": {
+        "type": "poison",
+        "chance": 0.6
+      },
+      "description": "Weak hit but high poison chance"
+    },
+    "venom_spray": {
+      "name": "Venom Spray",
+      "manaCost": 4,
+      "damage": "1d6",
+      "type": "poison",
+      "statusEffect": {
+        "type": "poison",
+        "chance": 0.8,
+        "stacks": 2
+      },
+      "description": "Applies 2 poison stacks"
+    },
+    "smite": {
+      "name": "Smite",
+      "manaCost": 4,
+      "damage": "2d6",
+      "type": "holy",
+      "description": "Holy damage"
+    },
+    "heal": {
+      "name": "Heal",
+      "manaCost": 4,
+      "isHeal": true,
+      "healAmount": "2d4+2",
+      "description": "Restore HP"
+    },
+    "regenerate": {
+      "name": "Regenerate",
+      "manaCost": 5,
+      "isHeal": true,
+      "statusEffect": {
+        "type": "regen",
+        "chance": 1,
+        "target": "self"
+      },
+      "description": "Apply regen buff"
+    },
+    "fortify": {
+      "name": "Fortify",
+      "manaCost": 3,
+      "isBuff": true,
+      "statusEffect": {
+        "type": "defense_up",
+        "chance": 1,
+        "target": "self"
+      },
+      "description": "Boost defense temporarily"
+    },
+    "empower": {
+      "name": "Empower",
+      "manaCost": 3,
+      "isBuff": true,
+      "statusEffect": {
+        "type": "attack_up",
+        "chance": 1,
+        "target": "self"
+      },
+      "description": "Boost attack temporarily"
+    },
+    "rapid_strike": {
+      "name": "Rapid Strike",
+      "manaCost": 4,
+      "damage": "1d4",
+      "type": "physical",
+      "hits": 3,
+      "description": "Three rapid strikes. Effective against barriers."
+    },
+    "flurry": {
+      "name": "Flurry",
+      "manaCost": 6,
+      "damage": "1d3",
+      "type": "physical",
+      "hits": 5,
+      "description": "Five-hit combo. Devastating against barriers."
+    },
+    "chain_lightning": {
+      "name": "Chain Lightning",
+      "manaCost": 5,
+      "damage": "1d6",
+      "type": "lightning",
+      "hits": 2,
+      "statusEffect": {
+        "type": "stun",
+        "chance": 0.15
+      },
+      "description": "Lightning that jumps twice. May stun."
+    },
+    "meteor_shower": {
+      "name": "Meteor Shower",
+      "manaCost": 8,
+      "damage": "1d8",
+      "type": "fire",
+      "hits": 4,
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.2
+      },
+      "description": "Raining fire. Four hits, may burn."
+    },
+    "barrier_break": {
+      "name": "Barrier Break",
+      "manaCost": 5,
+      "damage": "1d6",
+      "type": "physical",
+      "barrierDamage": 2,
+      "description": "Specialized anti-barrier technique."
+    },
+    "shatter": {
+      "name": "Shatter",
+      "manaCost": 7,
+      "damage": "2d4",
+      "type": "ice",
+      "barrierDamage": 3,
+      "statusEffect": {
+        "type": "frozen",
+        "chance": 0.1
+      },
+      "description": "Breaks through barriers. May freeze."
+    },
+    "critical_edge": {
+      "name": "Critical Edge",
+      "manaCost": 6,
+      "damage": "3d6",
+      "type": "physical",
+      "attackBonus": 3,
+      "description": "Precise strike. High damage on good timing."
+    },
+    "inferno": {
+      "name": "Inferno",
+      "manaCost": 8,
+      "damage": "4d6",
+      "type": "fire",
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.6
+      },
+      "description": "Massive fire attack. Risky but powerful."
+    },
+    "divine_judgment": {
+      "name": "Divine Judgment",
+      "manaCost": 10,
+      "damage": "5d6",
+      "type": "holy",
+      "description": "Ultimate holy strike. Devastating with perfect timing."
+    },
+    "guard_stance": {
+      "name": "Guard Stance",
+      "manaCost": 2,
+      "isBuff": true,
+      "buff": {
+        "acBonus": 4,
+        "duration": 2
+      },
+      "description": "Defensive stance. +4 AC for 2 turns."
+    },
+    "focus": {
+      "name": "Focus",
+      "manaCost": 3,
+      "isBuff": true,
+      "buff": {
+        "nextSkillAdvantage": true
+      },
+      "description": "Grants advantage on next skill."
+    },
+    "drain_life": {
+      "name": "Drain Life",
+      "manaCost": 5,
+      "damage": "2d4",
+      "type": "dark",
+      "lifesteal": 0.5,
+      "description": "Dark magic. Heals for half damage dealt."
+    },
+    "lighter_ignite": {
+      "name": "Lighter Flick",
+      "manaCost": 2,
+      "damage": "1d6",
+      "type": "fire",
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.6
+      },
+      "requiresItem": "Lighter",
+      "description": "Flick your lighter at the enemy. High burn chance!"
+    },
+    "charming_smile": {
+      "name": "Charming Smile",
+      "manaCost": 3,
+      "type": "psychic",
+      "statusEffect": {
+        "type": "charmed",
+        "chance": 0.5
+      },
+      "requiresFlag": "can_smile",
+      "description": "Flash your best smile. May charm the enemy!"
+    },
+    "focused_strike": {
+      "name": "Focused Strike",
+      "manaCost": 4,
+      "damage": "2d6",
+      "type": "physical",
+      "critBonus": 5,
+      "requiresItem": "Magnifying Glass",
+      "description": "Focus sunlight for a precise strike. Much higher crit chance!"
+    },
+    "botanical_lecture": {
+      "name": "Botanical Lecture",
+      "manaCost": 3,
+      "type": "psychic",
+      "statusEffect": {
+        "type": "confusion",
+        "chance": 0.7
+      },
+      "requiresItem": "Flora Book",
+      "description": "Bore them with plant taxonomy. High confusion chance!"
+    },
+    "coal_dust": {
+      "name": "Coal Dust",
+      "manaCost": 2,
+      "type": "physical",
+      "damage": "1d4",
+      "statusEffect": {
+        "type": "coaled",
+        "chance": 0.9
+      },
+      "requiresItem": "Charcoal",
+      "description": "Throw charcoal dust. If they burn, they take DOUBLE burn damage!"
+    },
+    "beer_chug": {
+      "name": "Liquid Courage",
+      "manaCost": 0,
+      "isHeal": true,
+      "healsToFull": true,
+      "requiresItem": "Beer",
+      "consumesItem": true,
+      "description": "Chug a beer. Restores ALL HP! (One use per battle)"
+    }
+  },
+  "terrainTypes": {
+    "none": {
+      "name": "Normal",
+      "description": "No special effects"
+    },
+    "lava": {
+      "name": "Lava Field",
+      "icon": "🌋",
+      "color": "#e74c3c",
+      "description": "Fire attacks +25%, Ice attacks -25%, burn chance +20%",
+      "typeBonus": {
+        "fire": 1.25,
+        "ice": 0.75
+      },
+      "statusChanceBonus": {
+        "burn": 0.2
+      }
+    },
+    "ice": {
+      "name": "Frozen Tundra",
+      "icon": "🧊",
+      "color": "#3498db",
+      "description": "Ice attacks +25%, Fire attacks -25%, freeze chance +20%",
+      "typeBonus": {
+        "ice": 1.25,
+        "fire": 0.75
+      },
+      "statusChanceBonus": {
+        "frozen": 0.2
+      }
+    },
+    "swamp": {
+      "name": "Toxic Swamp",
+      "icon": "🐸",
+      "color": "#27ae60",
+      "description": "Poison attacks +25%, poison chance +30%",
+      "typeBonus": {
+        "poison": 1.25
+      },
+      "statusChanceBonus": {
+        "poison": 0.3
+      }
+    },
+    "storm": {
+      "name": "Thunder Plains",
+      "icon": "⛈️",
+      "color": "#9b59b6",
+      "description": "Lightning attacks +25%, stun chance +15%",
+      "typeBonus": {
+        "lightning": 1.25
+      },
+      "statusChanceBonus": {
+        "stun": 0.15
+      }
+    },
+    "holy_ground": {
+      "name": "Sacred Ground",
+      "icon": "✨",
+      "color": "#f1c40f",
+      "description": "Holy attacks +50%, Dark attacks -50%, regen to all each turn",
+      "typeBonus": {
+        "holy": 1.5,
+        "dark": 0.5
+      },
+      "healPerTurn": 1
+    },
+    "darkness": {
+      "name": "Shroud of Darkness",
+      "icon": "🌑",
+      "color": "#2c3e50",
+      "description": "Dark attacks +50%, Holy attacks -50%, accuracy -10%",
+      "typeBonus": {
+        "dark": 1.5,
+        "holy": 0.5
+      },
+      "accuracyPenalty": 2
+    }
+  },
+  "battleItems": {
+    "health_potion": {
+      "name": "Health Potion",
+      "icon": "🧪",
+      "description": "Restores 10 HP",
+      "heals": 10,
+      "consumable": true
+    },
+    "greater_health_potion": {
+      "name": "Greater Health Potion",
+      "icon": "🧪",
+      "description": "Restores 20 HP",
+      "heals": 20,
+      "consumable": true
+    },
+    "mana_potion": {
+      "name": "Mana Potion",
+      "icon": "💧",
+      "description": "Restores 10 MP",
+      "restoresMana": 10,
+      "consumable": true
+    },
+    "antidote": {
+      "name": "Antidote",
+      "icon": "💊",
+      "description": "Cures poison",
+      "curesStatus": "poison",
+      "consumable": true
+    },
+    "burn_salve": {
+      "name": "Burn Salve",
+      "icon": "🩹",
+      "description": "Cures burn",
+      "curesStatus": "burn",
+      "consumable": true
+    },
+    "smelling_salts": {
+      "name": "Smelling Salts",
+      "icon": "👃",
+      "description": "Cures stun",
+      "curesStatus": "stun",
+      "consumable": true
+    },
+    "coffee_mug": {
+      "name": "Coffee Mug",
+      "icon": "☕",
+      "description": "Restores full MP and +5 MP per turn for 2 turns",
+      "restoresFullMana": true,
+      "appliesStatus": {
+        "type": "mana_regen",
+        "duration": 2
+      },
+      "consumable": true
+    },
+    "energy_drink": {
+      "name": "Energy Drink",
+      "icon": "🥤",
+      "description": "Grants Attack Up for 3 turns",
+      "appliesStatus": "attack_up",
+      "consumable": true
+    },
+    "shield_scroll": {
+      "name": "Shield Scroll",
+      "icon": "📜",
+      "description": "Grants Defense Up for 2 turns",
+      "appliesStatus": "defense_up",
+      "consumable": true
+    }
+  },
+  "passiveTypes": {
+    "resilience": {
+      "name": "Resilience",
+      "description": "Recover 1 HP at the start of each turn",
+      "healPerTurn": 1
+    },
+    "mana_flow": {
+      "name": "Mana Flow",
+      "description": "Recover 1 MP at the start of each turn",
+      "manaPerTurn": 1
+    },
+    "thick_skin": {
+      "name": "Thick Skin",
+      "description": "+2 AC permanently",
+      "acBonus": 2
+    },
+    "sharp_mind": {
+      "name": "Sharp Mind",
+      "description": "+1 to all attack rolls",
+      "attackBonus": 1
+    },
+    "vampiric": {
+      "name": "Vampiric",
+      "description": "Heal 20% of damage dealt",
+      "lifesteal": 0.2
+    },
+    "thorns": {
+      "name": "Thorns",
+      "description": "Deal 2 damage to attackers when hit",
+      "reflectDamage": 2
+    },
+    "lucky": {
+      "name": "Lucky",
+      "description": "Critical hits on 19 or 20",
+      "critRange": 19
+    },
+    "berserker": {
+      "name": "Berserker",
+      "description": "+3 damage when below 25% HP",
+      "lowHPDamageBonus": 3,
+      "lowHPThreshold": 0.25
+    },
+    "regenerating": {
+      "name": "Regenerating",
+      "description": "Recovers 2 HP each turn",
+      "healPerTurn": 2
+    },
+    "armored": {
+      "name": "Armored",
+      "description": "Takes 2 less damage from all attacks (min 1)",
+      "damageReduction": 2
+    },
+    "enraged": {
+      "name": "Enraged",
+      "description": "Gains +2 attack when below 50% HP",
+      "lowHPAttackBonus": 2,
+      "lowHPThreshold": 0.5
+    },
+    "poisonous": {
+      "name": "Poisonous",
+      "description": "All attacks have 30% chance to poison",
+      "autoStatusEffect": {
+        "type": "poison",
+        "chance": 0.3
+      }
+    }
+  },
+  "limitBreaks": {
+    "overdrive": {
+      "name": "Overdrive",
+      "description": "A devastating multi-hit attack",
+      "icon": "💥",
+      "hits": 3,
+      "damage": "2d6",
+      "type": "physical",
+      "chargeRequired": 100
+    },
+    "phoenix_flame": {
+      "name": "Phoenix Flame",
+      "description": "Massive fire damage and self-heal",
+      "icon": "🔥",
+      "damage": "4d6",
+      "type": "fire",
+      "selfHeal": 10,
+      "statusEffect": {
+        "type": "burn",
+        "chance": 0.8
+      },
+      "chargeRequired": 100
+    },
+    "absolute_zero": {
+      "name": "Absolute Zero",
+      "description": "Freezing blast that always freezes",
+      "icon": "❄️",
+      "damage": "3d8",
+      "type": "ice",
+      "statusEffect": {
+        "type": "frozen",
+        "chance": 1
+      },
+      "chargeRequired": 100
+    },
+    "divine_judgment": {
+      "name": "Divine Judgment",
+      "description": "Holy light that ignores defenses",
+      "icon": "✨",
+      "damage": "5d6",
+      "type": "holy",
+      "ignoresAC": true,
+      "chargeRequired": 100
+    },
+    "last_stand": {
+      "name": "Last Stand",
+      "description": "Desperate attack - more damage the lower your HP",
+      "icon": "⚔️",
+      "damage": "1d6",
+      "type": "physical",
+      "scalingDamage": true,
+      "chargeRequired": 100
+    }
+  },
+  "MEMORY_DATA": {
+    "Flora Book": {
+      "text": [
+        "Moritz's flora book. Annotations in at least three languages. Pressed specimens tucked between pages.",
+        "You remember now. This is yours to keep."
+      ]
+    },
+    "Magnifying Glass": {
+      "text": [
+        "Cool metal in your palm. The lens catches light, revealing details invisible to the naked eye.",
+        "You remember now. This is yours to keep."
+      ]
+    },
+    "Lighter": {
+      "text": [
+        "The smokers' corner crew. 'CATS Forever' scratched into the casing. The flame dances.",
+        "You remember now. This is yours to keep."
+      ]
+    },
+    "Charcoal": {
+      "text": [
+        "Premium Billa charcoal. The rooftop awaits. Anticipation of smoke and laughter.",
+        "You remember now. This is yours to keep."
+      ]
+    },
+    "Beer": {
+      "text": [
+        "Victory tastes like Ottakringer. The dice finally rolled your way.",
+        "You remember now. This is yours to keep."
+      ]
+    },
+    "Smile": {
+      "text": [
+        "Adrian's lesson. When you smile, people smile back. A positive feedback loop.",
+        "You remember how."
+      ]
+    },
+    "Floristic Knowledge": {
+      "text": [
+        "Dactylis glomerata. Arrhenatherum elatius. Siegrun's voice, patient, naming the meadow blade by blade.",
+        "You remember the names."
+      ]
+    },
+    "Rooftop Discovery": {
+      "text": [
+        "Squirrels in the linden tree. Jen pointing upward. Voices drifting down from the roof.",
+        "You remember the way."
+      ]
+    }
+  },
+  "tarotCards": [
+    {
+      "name": "The Tower",
+      "image": "assets/tarot/the_tower.svg",
+      "hasSkill": "Rooftop Discovery",
+      "flavor": "A structure reaching toward the heavens... struck by sudden illumination. What was hidden becomes visible from above.",
+      "hint": "The gathering above... you must first witness it from the high place with a furry friend.",
+      "category": "party"
+    },
+    {
+      "name": "The Sun",
+      "image": "assets/tarot/the_sun.svg",
+      "hasSkill": "Smile",
+      "flavor": "Radiant warmth that melts all coldness. The face that welcomes is the face that belongs.",
+      "hint": "One must know how to smile. Seek the one who teaches genuine joy.",
+      "category": "party"
+    },
+    {
+      "name": "The Hierophant",
+      "image": "assets/tarot/the_hierophant.svg",
+      "hasItem": "Flora Book",
+      "flavor": "The keeper of ancient wisdom, holding sacred texts. Knowledge passed through trials.",
+      "hint": "A book from one who tests you on journeys through the city... prove your botanical worth.",
+      "category": "knowledge"
+    },
+    {
+      "name": "The Hermit",
+      "image": "assets/tarot/the_hermit.svg",
+      "hasSkill": "Floristic Knowledge",
+      "flavor": "The wanderer with lantern raised, illuminating paths through wilderness unknown.",
+      "hint": "Wisdom from one who leads excursions into the wild. Seek the wandering teacher.",
+      "category": "knowledge"
+    },
+    {
+      "name": "The Magician",
+      "image": "assets/tarot/the_magician.svg",
+      "hasItem": "Magnifying Glass",
+      "flavor": "Tools of transformation laid upon the table. The power to see what others cannot.",
+      "hint": "The glass that magnifies... the whiteboard keeper guards it.",
+      "category": "knowledge"
+    },
+    {
+      "name": "The Chariot",
+      "image": "assets/tarot/the_chariot.svg",
+      "hasItem": "Charcoal",
+      "flavor": "Forward motion, driven by opposing forces united. The fuel for the journey ahead.",
+      "hint": "Black rocks from the market of Billa, that temple of commerce.",
+      "category": "supplies"
+    },
+    {
+      "name": "The Star",
+      "image": "assets/tarot/the_star.svg",
+      "hasItem": "Lighter",
+      "flavor": "A spark of hope in darkness. The eternal flame that ignites new beginnings.",
+      "hint": "The spark of flame awaits at the smokers' corner.",
+      "category": "supplies"
+    },
+    {
+      "name": "Temperance",
+      "image": "assets/tarot/temperance.svg",
+      "hasItem": "Beer",
+      "flavor": "The blending of elements, the flow between vessels. Celebration shared among companions.",
+      "hint": "The golden liquid of friendship from the dice rollers below.",
+      "category": "supplies"
+    }
+  ],
+  "cardBack": "assets/tarot/card_back.svg",
+  "reader": "Franz"
+}

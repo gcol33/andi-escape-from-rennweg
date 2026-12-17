@@ -1,5 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import console from 'node:console';
+import process from 'node:process';
+import { URL, fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('../assets/music/', import.meta.url));
 const source = 'BOSS_TIME.mp3';

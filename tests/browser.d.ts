@@ -1,0 +1,1 @@
+import 'sceneweaver/app/main';
