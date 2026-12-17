@@ -75,7 +75,7 @@ export function parseMarkdownScene(source: string): Scene {
   }).join('\n');
   return {
     ...fields, id: fields.id, metadata, choices,
-    textBlocks: scene.blocks.map(block => block.text.replaceAll('\n', '\n\n')),
+    textBlocks: scene.blocks.map(block => block.text),
   };
 }
 

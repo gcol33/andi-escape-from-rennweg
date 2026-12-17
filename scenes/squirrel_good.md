@@ -1,8 +1,6 @@
 ---
 id: squirrel_good
 bg: ../char/jen_nuts.png
-use_items:
-  - Break Room Snacks
 actions:
   - type: grant_skill
     skill: Rooftop Discovery

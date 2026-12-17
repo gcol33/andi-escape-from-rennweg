@@ -42,7 +42,7 @@ export const andiGame: Game = {
   content: andiContent,
   adapt: story => ({ ...story, artwork }),
   config: {
-    title: 'Andi: Escape from Rennweg',
+    title: "Andi's Farewell",
     scenesDir: 'scenes',
     assetDirs: {
       background: 'assets/bg',
