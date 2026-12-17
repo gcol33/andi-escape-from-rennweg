@@ -28,5 +28,5 @@ export function andiContent(): GameContent {
   }
   for (const line of speech) label(line, 'taunt');
   for (const skill of values.playerConfig.skills) label(skill.name, 'control');
-  return { values, texts, assets };
+  return { values, texts, assets: [...new Set(assets)] };
 }
