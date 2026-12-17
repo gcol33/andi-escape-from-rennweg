@@ -63,5 +63,7 @@ test('pause blocks attack and defence waits for a timed input', async ({ page })
   expect(await fight()).toMatchObject({ turn: 2 });
   await page.evaluate(() => window.sceneweaver?.clock.step(800));
   await page.keyboard.press('Space');
+  await expect(page.locator('.sw-prompt')).toBeVisible();
+  await page.evaluate(() => window.sceneweaver?.clock.step(800));
   expect(await fight()).toMatchObject({ turn: 3, guardCooldown: 2 });
 });
