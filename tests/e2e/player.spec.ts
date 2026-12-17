@@ -43,6 +43,23 @@ test('inventory, theme persistence, deletion and reset confirmation', async ({ p
   await expect(page.locator('.sw-stage')).toHaveAttribute('data-theme', 'snes');
 });
 
+test('reading controls advance a page and share the volume with Settings', async ({ page }) => {
+  await openGame(page);
+  await page.keyboard.press('Enter');
+  const controls = page.locator('.sw-reading-tools');
+  await controls.getByLabel('Toggle mute').click();
+  await controls.getByLabel('Volume level').press('Home');
+  await controls.getByLabel('Continue to next text').click();
+  expect(await page.evaluate(() => {
+    const run = window.sceneweaver?.game.state.run;
+    return run && run.block + run.page;
+  })).toBeGreaterThan(0);
+  await page.locator('[data-slot="hud-menu"]').click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('dialog').getByLabel('Toggle mute')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('dialog').getByLabel('Volume level')).toHaveValue('0');
+});
+
 test('pause blocks attack and defence waits for a timed input', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => {
