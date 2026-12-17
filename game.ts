@@ -1,5 +1,6 @@
 import type { Game } from 'sceneweaver';
 import type { Artwork } from 'sceneweaver/story/types';
+import { player } from './player.ts';
 import { andiContent } from './andi-content.ts';
 
 function fighter(focus: number, eyeLine: number, leftEdge: number, portrait: number, landscape: number): Artwork {
@@ -40,7 +41,7 @@ const artwork: Record<string, Artwork> = {
 export const andiGame: Game = {
   root: import.meta.dirname,
   content: andiContent,
-  adapt: story => ({ ...story, artwork }),
+  adapt: story => ({ ...story, artwork, player }),
   config: {
     title: "Andi's Farewell",
     scenesDir: 'scenes',

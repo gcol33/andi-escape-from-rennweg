@@ -1,6 +1,8 @@
+import { player } from './player.ts';
 import { defineConfig } from '@playwright/test';
 
 /** Port of the preview server; set SW_E2E_PORT to run beside another test run. */
+process.env.SCENEWEAVER_PASSWORD = player.gate?.password;
 const base = '/andi-escape-from-rennweg/';
 const port = Number(process.env.SW_E2E_PORT ?? 4173);
 

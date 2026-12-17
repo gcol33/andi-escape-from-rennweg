@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame } from 'sceneweaver/testing/e2e/game';
+import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
 import { THEME_IDS } from 'sceneweaver/testing/e2e/matrix';
 
 import { story } from '../support/modules.ts';
@@ -277,6 +277,7 @@ test('a corrupt save is refused with a message and the game stays as it is', asy
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('./?theme=nes&seed=1');
+  await enterPassword(page);
   await page.waitForFunction(() => window.sceneweaver !== undefined);
   expect((await snapshot(page)).scene).toBe(story.start);
   await expect(page.locator('[data-slot="notice"]')).toHaveText('This save cannot be loaded.');

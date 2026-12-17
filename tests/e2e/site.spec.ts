@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { buildGame, fontRoot, THEMES } from 'sceneweaver';
-import { openGame } from 'sceneweaver/testing/e2e/game';
+import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
 import { parseMarkdownScene } from '../../editor/markdown.ts';
 import { andiGame } from '../../game.ts';
 
@@ -30,6 +30,7 @@ test('the Pages path serves all assets and all themes', async ({ page, request }
 
 test('the standalone build opens from disk', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('dist/index.html')).href);
+  await enterPassword(page);
   await page.waitForFunction(() => window.sceneweaver?.game.state.run.scene === 'start');
 });
 
