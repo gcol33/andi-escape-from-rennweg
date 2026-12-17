@@ -1,3 +1,4 @@
+import { fieldEditor } from './fields.ts';
 import { EditorStorage as Storage } from './editor-storage.js';
 import { GraphData, ChainCompressor } from './graph-logic.js';
 import { initThemeSelector } from './data.ts';
@@ -57,6 +58,7 @@ const Editor = (function() {
 
     // === DOM References ===
     let elements = {};
+    let refreshFields;
 
     // === Shared Component Instances ===
     let choiceEditor = null;
@@ -194,6 +196,7 @@ const Editor = (function() {
         elements.previewTextarea.addEventListener('input', onTextBlockInput);
 
         elements.addChoiceBtn.addEventListener('click', () => choiceEditor.addChoice());
+        refreshFields = fieldEditor(elements.metadata, onSceneModified);
         elements.metadata.addEventListener('input', onSceneModified);
 
         // Delete
@@ -601,6 +604,7 @@ const Editor = (function() {
 
         choiceEditor.loadChoices(scene.choices);
         elements.metadata.value = scene.metadata ?? '';
+        refreshFields();
 
         // Incoming references (sidebar)
         updateIncomingScenes(scene.id);
@@ -1901,6 +1905,7 @@ const Editor = (function() {
         elements.previewSprites.innerHTML = '';
         elements.choicesContainer.innerHTML = '';
         elements.metadata.value = '';
+        refreshFields();
         elements.incomingScenes.innerHTML = '<span class="placeholder">Save scene to see references</span>';
 
         // Clear text editor

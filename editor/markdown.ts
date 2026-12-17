@@ -2,7 +2,7 @@ import { Diagnostics, formatDiagnostic } from 'sceneweaver/compiler/diagnostics'
 import { splitChoice, splitSceneFile } from 'sceneweaver/compiler/scene-file';
 import { parseYaml, type YamlNode } from 'sceneweaver/compiler/yaml';
 
-type Field = string | Field[] | { [key: string]: Field };
+export type Field = string | Field[] | { [key: string]: Field };
 type Sprite = string | { file: string; x?: number; y?: number; scale?: number };
 interface Choice {
   label: string;

@@ -2220,3 +2220,7 @@ label textarea {
         aspect-ratio: 4 / 3;
     }
 }
+
+#scene-fields fieldset { min-width:0; border:1px solid #8794a377; margin:6px 0; padding:6px; border-radius:4px; }
+#scene-fields label, #scene-fields input, #scene-fields select { display:block; width:100%; box-sizing:border-box; }
+#scene-fields button { margin:4px 0; padding:5px; cursor:pointer; }
