@@ -204,8 +204,7 @@ test('auto mode reads on by itself; skip mode rushes text that was read and stop
     for (let i = 0; i < 200; i++) clock.step(100);
     return { scene: game.state.run.scene, phase: game.state.run.phase };
   });
-  expect(afterSkip).toEqual({ scene: story.start, phase: 'choices' });
-  await page.locator('[data-slot="choice-0"]').click();
+  expect(afterSkip).toEqual({ scene: start.choices[0]?.target, phase: 'text' });
   const unread = await page.evaluate(() => {
     const { clock, game } = window.sceneweaver as Handle;
     for (let i = 0; i < 1000; i++) clock.step(100);
