@@ -91,6 +91,9 @@
     color:white;text-shadow:2px 2px 4px #000d;
     background:linear-gradient(135deg,#ffd7004d,#4caf5066,#ffd7004d);
   }
+  @media (orientation:portrait) {
+    &[data-result] [data-slot=hero] :is(.sw-slot-text,.sw-meter) { opacity:0; }
+  }
   & .sw-outcome[data-outcome=lose] { background:rgba(0,0,0,.8); }
   & .sw-outcome[data-outcome=flee] { background:#64646480; }
   &[data-intro]::after { background:#0009;font-size:clamp(20px,6vw,43px);text-shadow:0 0 20px red; }
