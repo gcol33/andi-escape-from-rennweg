@@ -18,7 +18,9 @@ async function start(page: Page) {
   await field.tap();
   await field.evaluate(input => {
     input.addEventListener('blur', () => {
-      if (input.isConnected) document.body.dataset.lostFocus = 'yes';
+      queueMicrotask(() => {
+        if (input.isConnected) document.body.dataset.lostFocus = 'yes';
+      });
     });
   });
   return field;
@@ -135,7 +137,9 @@ test('paste replaces the selection and strips separators before maxlength', asyn
   await field.evaluate((input, value) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', value);
-    input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+    input.dispatchEvent(event);
   }, code.toLowerCase().split('').join(' - '));
   await focused(page);
   await unlocked(page);
@@ -161,7 +165,8 @@ test('three errors lock typing for five seconds and recover with the same focus'
   }
   await expect(field).toBeEnabled();
   for (const seconds of [5, 4, 3, 2, 1]) {
-    await expect.poll(async () => gate.messages.map(t => t.replace('{s}', String(seconds))).includes(await message.innerText())).toBe(true);
+    const messages = gate.messages.map(t => t.replace('{s}', String(seconds)));
+    await expect.poll(async () => messages.includes(await message.textContent() ?? ''), { intervals: [50] }).toBe(true);
     await page.keyboard.insertText(code);
     expect(await field.inputValue()).toBe('');
     await focused(page);
