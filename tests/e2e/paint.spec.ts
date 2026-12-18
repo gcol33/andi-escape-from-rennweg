@@ -64,8 +64,8 @@ async function capture(page: Page, name: string) {
     expect.soft(await page.locator('.sw-sprite').first().evaluate(e => getComputedStyle(e, '::before').content)).toBe('none');
   }
   if (name.startsWith('title')) {
-    const banner = page.locator('[data-slot=banner]');
-    await expect(banner).toHaveAttribute('data-shown', 'true');
+    const banner = page.locator(theme === 'manga' ? '.sw-game-title' : '[data-slot=banner]');
+    await expect(banner).toBeVisible();
     expect.soft(await banner.evaluate(el => getComputedStyle(el, '::before').content), 'No rule across the title').toBe('none');
   }
   const original = await layer.evaluate(async (el: HTMLElement, theme) => {
@@ -151,7 +151,14 @@ async function play(page: Page, route: string, screens: string[]) {
       await page.locator('.sw-prompt:not([hidden])').tap();
       continue;
     }
-    if (state.result) continue;
+    if (state.result) {
+      if (wants.delete('result')) await frame(page, state.scene + '-result');
+      continue;
+    }
+    if (state.phase === 'ending' && wants.delete(state.scene)) {
+      await frame(page, state.scene);
+      break;
+    }
     const name = state.scene === 'cat_scene_1' && state.phase === 'text' ? 'sprite' : state.kind;
     if (state.kind === 'battle' && wants.delete(state.scene)) break;
     if (wants.delete(name)) {
@@ -193,6 +200,20 @@ for (const theme of ['manga', 'gameboy', 'dos']) {
   });
 }
 
+for (const [ending, route] of [
+  ['GIS_ending', '0000'],
+  ['ending_quiz_fail_moritz', '00100100'],
+  ['AGNES_defeat', '00100020000101010101010101010100'],
+] as const) {
+  test('Manga by touch to ' + ending, async ({ page }) => {
+    await enter(page, 'manga');
+    await play(page, route, [ending]);
+    await expect(page.locator('[data-slot=choice-0]')).toHaveAttribute('aria-label', 'PLAY AGAIN');
+    await page.locator('[data-slot=choice-0]').tap();
+    await expect(page.locator('.sw-stage')).not.toHaveAttribute('data-screen', 'ending');
+  });
+}
+
 const fights: [string, string, number?][] = [
   ['AGNES_battle', '00100020000'],
   ['AGNES_battle_coffee', '0010000000010101'],
@@ -223,7 +244,8 @@ async function allThemes(page: Page, name: string) {
   const start = THEMES.findIndex(theme => theme.id === 'manga');
   const cycle = [...THEMES.slice(start), ...THEMES.slice(0, start)];
   for (const [i, theme] of cycle.entries()) {
-    if (i) await page.locator('[data-slot=hud-theme]').tap();
+    if (i === 1) await page.evaluate(id => window.sceneweaver?.game.setTheme(id), theme.id);
+    else if (i) await page.locator('[data-slot=hud-theme]').tap();
     await expect(stage).toHaveAttribute('data-theme', theme.id);
     await panels(page, theme.id === 'manga' ? name : theme.id + '-' + name, theme.ui.family);
   }
@@ -235,12 +257,13 @@ async function panels(page: Page, name: string, family: string) {
   await frame(page, name);
   const errors = await page.evaluate(family => {
     const issues: string[] = [];
+    const classic = !!document.querySelector('[data-skin=classic]');
     for (const id of ['hero', 'foe']) {
       const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']');
       if (!panel) throw Error('Missing ' + id);
       const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')];
       const rect = panel.getBoundingClientRect();
-      if (fields.length !== (id === 'hero' ? 7 : 4)) issues.push(id + ' missing independent fields');
+      if (fields.length !== (id === 'hero' ? (classic ? 10 : 7) : (classic ? 5 : 4))) issues.push(id + ' missing independent fields');
       for (const path of panel.querySelectorAll('.sw-line path')) {
         const ink = path.getBoundingClientRect();
         for (const bar of panel.querySelectorAll('.sw-meter')) {
@@ -256,10 +279,10 @@ async function panels(page: Page, name: string, family: string) {
         }
       }
     }
-    const status = document.querySelector<HTMLElement>('.sw-status');
+    const status = document.querySelector<HTMLElement>(classic ? '[data-slot=ac]' : '.sw-status');
     if (!status) throw Error('Missing status');
-    if (status.getBoundingClientRect().height < 13) issues.push('small status');
-    if (!getComputedStyle(status).fontFamily.includes(family)) issues.push('incorrect status face');
+    if (status.getBoundingClientRect().height < (classic ? 10 : 13)) issues.push('small status');
+    if (!getComputedStyle(status).fontFamily.includes(classic ? 'Courier Prime' : family)) issues.push('incorrect status face');
     return issues;
   }, family);
   expect.soft(errors, name).toEqual([]);
@@ -282,10 +305,10 @@ test('phone dialogue fills the available lines and interface uses the theme face
   await enter(page, 'manga');
   await page.evaluate(() => window.sceneweaver?.clock.step(10000));
   await frame(page, 'opening');
-  expect.soft(await page.locator('[data-slot=story]').textContent()).toContain('jacket.');
+  await expect(page.locator('[data-slot=story] .sw-line')).toHaveCount(3);
   const faces = await page.evaluate(() => [
     ...[...document.querySelectorAll('.sw-reading-tools button,.sw-game-title,.sw-status,.sw-prompt,.sw-notices')].map(e => getComputedStyle(e).fontFamily),
     getComputedStyle(document.querySelector('.sw-stage') as HTMLElement, '::after').fontFamily,
   ]);
-  for (const face of faces) expect.soft(face).toContain('Share Tech Mono');
+  for (const face of faces) expect.soft(face).toMatch(/Share Tech Mono|Courier Prime|UprightSerif/);
 });

@@ -22,14 +22,19 @@ test('the Pages path serves all assets and all themes', async ({ page, request }
   const stage = page.locator('.sw-stage');
   const ids = THEMES.map(theme => theme.id);
   for (let i = 1; i <= ids.length; i++) {
-    await page.locator('[data-slot="hud-theme"]').click();
+    if (await stage.getAttribute('data-skin')) {
+      await page.locator('[data-part=menu]').click();
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByLabel('Theme', { exact: true }).selectOption(ids[(ids.indexOf('nes') + i) % ids.length] as string);
+      await page.getByLabel('Close menu').click();
+    } else await page.locator('[data-slot="hud-theme"]').click();
     await expect(stage).toHaveAttribute('data-theme', ids[(ids.indexOf('nes') + i) % ids.length] as string);
   }
   expect(errors).toEqual([]);
 });
 
 test('the standalone build opens from disk', async ({ page }) => {
-  await page.goto(pathToFileURL(resolve('dist/index.html')).href);
+  await page.goto(pathToFileURL(resolve(process.env.ANDI_BUILD_DIR ?? 'dist', 'index.html')).href);
   await enterPassword(page);
   await page.waitForFunction(() => window.sceneweaver?.game.state.run.scene === 'start');
   await page.evaluate(async () => {

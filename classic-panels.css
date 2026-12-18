@@ -12,7 +12,11 @@
       &::after { inset:auto 4px 10px auto; }
     }
   }
-  &[data-caption] .sw-background { background-size:100% auto; background-position:center top; }
+  &[data-caption] .sw-background {
+    background-size:100% auto;
+    background-position:center top;
+    background-repeat:no-repeat;
+  }
   &[data-caption] [data-slot=caption] { z-index:0; }
   &:is([data-screen=quiz],[data-screen=memory],[data-screen=tarot]) {
     & [data-part=shade] { background:rgba(0,0,0,.85); }

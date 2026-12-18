@@ -52,10 +52,10 @@ async function verify(page: Page, screen: string, click: string) {
   expect.soft(await marker.boundingBox(), screen + ' forced scroll').toEqual(initial);
 }
 
-for (const [width, height] of [[412, 839], [390, 664], [1280, 720], [1920, 1080]] as const) {
+for (const [width, height] of [[412, 839], [390, 664], [1280, 720], [1920, 1080], [839, 412]] as const) {
   test.describe(String(width), () => {
-    test.use({ viewport: { width, height }, deviceScaleFactor: width < 700 ? 3 : 1,
-      hasTouch: width < 700, isMobile: async ({ browserName }, use) => use(width < 700 && browserName !== 'firefox') });
+    test.use({ viewport: { width, height }, deviceScaleFactor: height < 500 || width < 700 ? 3 : 1,
+      hasTouch: height < 500 || width < 700, isMobile: async ({ browserName }, use) => use((height < 500 || width < 700) && browserName !== 'firefox') });
     test('gate edges and stationary stage through all five screens', async ({ page }) => {
       await page.goto('./?fresh=1&seed=1');
       const input = page.locator('#password-inputs input');

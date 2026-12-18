@@ -93,6 +93,21 @@ body:has([data-skin=classic]) {
   & .sw-prompt, & .sw-dev :is(button,select,input) { font-family:var(--typewriter); }
   & .sw-notices { font:bold 16px/18px var(--typewriter); }
   & .sw-notices div { background:#000d; }
+  & .sw-prompt:not(.sw-obtain):is([data-sound=victory],[data-sound=failure]) {
+    background:#cc3333c9;
+    color:white;
+    inset:50% auto auto 50%;
+    border:0;
+    border-radius:0;
+    transform:translate(-50%, -50%);
+    width:min(95vw,133.333vh);
+    height:min(75vh,53.44vw);
+    @media(orientation:portrait){ width:calc(95vw - 26px);height:min(80vh - 6px,169vw - 42px); }
+    box-shadow:none;
+    &[data-sound=victory] { background:#27c56bc9; }
+    &:not([hidden]) { display:grid;place-content:center; }
+    & strong { font-size:clamp(28px,5vw,56px); color:gold;text-transform:uppercase; }
+  }
   & .sw-prompt.sw-obtain {
     --glow:#ffd700;
     &.sw-learn { --glow:#ce93d8; }

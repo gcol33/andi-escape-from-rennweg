@@ -87,7 +87,7 @@
     background: #f0ebe0;
     border: 2px solid var(--black);
     box-shadow: inset 2px 2px 8px rgba(0,0,0,.1);
-    & .sw-slot-text { margin: -1.25px -2px; }
+    & .sw-slot-text { margin: -2px; }
   }
   & .sw-reading-tools {
     display: contents;

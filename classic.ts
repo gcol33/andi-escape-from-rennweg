@@ -138,8 +138,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
   const logY = submenu ? Math.max(0, H - 352) : H - logH - (p ? 113.4 : 137.4);
-  const rowH = logFont * (p ? 1.6 : 1.8);
-  const log = base.log.map((_, i) => ({ ...label(rect(12 + .8 * logFont, logY + 11 + .4 * logFont + i * rowH,
+  const extra = commands.includes('main') ? 0 : (style !== 'dnd' || labels[4] ? 1 : 0);
+  const rowH = Math.min(logFont * (p ? 1.6 : 1.8), (H - logY - (p ? 100 : 128) - extra * (p ? 44 : 56)) / 2);
+  const log = base.log.map((_, i) => ({ ...label(rect(12 + .8 * logFont, logY + (extra ? 4 : 11 + .4 * logFont) + i * rowH,
     W - 68 - 1.6 * logFont, rowH), logFont, white, 400), lines: p ? 2 : 1, align: 'start' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
