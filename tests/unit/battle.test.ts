@@ -54,6 +54,20 @@ describe('Andi battle rules', () => {
     expect(replay.slice.rolls).toEqual(result.rolls);
   });
 
+  it('includes the automatic reply in the same decision when a stun prevents input', () => {
+    const data = encounter('michi');
+    const f = start(rules, data, null);
+    const forced = { style: 'dnd', roll: 14, damage: 4, spin: 1800 };
+    const foe = rules.enemies.michi as Rules['enemies'][string];
+    const stun = foe.moves.find(m => m.statusEffect?.type === 'stun');
+    if (!stun) throw Error('Missing stun');
+    const config = { ...rules, enemies: { michi: { ...foe, moves: [stun] } } };
+    const { responses, slice } = turn(f, 'attack', config, data, blankRun(1, {}), forced);
+    expect(responses.map(r => r.state.player.hp)).toEqual([38]);
+    expect(slice).toMatchObject({ turn: 3, player: { hp: 34, effects: {} } });
+    expect(slice.player.effects.stun).toBeUndefined();
+  });
+
   it('switches tracks on both Stefan health thresholds', () => {
     let state = visit('STEFAN_battle', 104);
     for (const [phase, actions, track] of [

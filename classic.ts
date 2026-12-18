@@ -88,8 +88,9 @@ function questionPanel(W: number, H: number, p: boolean, question: string, answe
   const answerSize = p ? 27.2 : 32;
   const gap = p ? 6 : 8;
   const lines = wrappedRows(question, questionWidth, questionSize * .6);
+  const textWidth = answerWidth - (p ? 28 : 36);
   const rows = Array.from({ length: 3 }, (_, i) =>
-    wrappedRows(answers[i] ?? '', answerWidth - (p ? 28 : 36), answerSize * .6));
+    wrappedRows(answers[i] ?? '', textWidth, answerSize * .6));
   const heights = rows.map(n => (p ? 20 : 28) + n * (p ? 31 : 37));
   const clockHeight = p ? 72 : 109;
   const textHeight = lines * questionSize * 1.4;
@@ -105,7 +106,8 @@ function questionPanel(W: number, H: number, p: boolean, question: string, answe
   const timer = copy(take(115.2, clockHeight, p ? 12 : 16), (p ? 64 : 96) * scale, 1, white, 700);
   const prompt = copy(take(questionWidth, textHeight, p ? 16 : 24), questionSize * scale, lines);
   const controls = heights.map((height, i) => ({
-    ...copy(take(answerWidth, height, gap), answerSize * scale, rows[i]), paddingX: p ? 14 : 18,
+    ...copy(take(answerWidth, height, gap), answerSize * scale, rows[i]),
+    paddingX: (answerWidth - textWidth * scale) / 2,
   }));
   return { progress, controls, log: [prompt, timer] };
 }

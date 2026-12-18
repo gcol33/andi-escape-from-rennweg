@@ -8,7 +8,7 @@ export async function chooseTheme(page: Page, id: string) {
   await expect(page.locator('[data-slot=hud-theme]')).toHaveCount(0);
   await keys();
   const panel = page.locator('.sw-dev');
-  const field = panel.getByLabel('Theme', { exact: true });
+  const field = panel.getByRole('combobox', { name: 'Theme', exact: true });
   if (!await field.isVisible()) await panel.locator('.sw-dev-badge').click();
   await field.selectOption(id);
   await expect(page.locator('.sw-stage')).toHaveAttribute('data-theme', id);

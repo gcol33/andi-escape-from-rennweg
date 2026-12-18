@@ -1,6 +1,12 @@
 # Andi classic look
 
-## Current clock and combat review
+## Whole fights and developer themes
+
+The staged game uses SceneWeaver 950d1a3. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
+
+I compared the default battles with scripted rolls through the outcome. The action traces in out/look/fights.json include extra enemy replies during lost turns. A normal guard in the live facade drops its 0.5 multiplier before ordinary moves. The block-control run supplies that one missing value to the live engine. The main guard runs retain the original behavior for comparison.
+
+## Clock and combat review at c29658e
 
 The candidate uses SceneWeaver c29658e93e47fe5d5c3056fd4d9f8d53cc83369c. The staged build is in ../andi-compare-2026/out/look/preview. The served dist is unchanged. Earlier verification notes below describe their respective builds.
 
