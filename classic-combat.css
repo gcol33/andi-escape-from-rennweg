@@ -56,10 +56,9 @@
   &:has([data-part=inventory]) [data-slot=round] { border-bottom:1px solid #fff3; }
   &:has([data-part=inventory]) [data-slot^=control-][data-action]:not([data-action=main]) {
     background:rgba(255,255,255,.1);border:0;
-    &[data-action=aspirin]::before {
-      content:'';display:block;position:absolute;inset:50% auto auto 12px;
-      width:22px;height:11px;border-radius:6px;transform:translateY(-50%) rotate(-45deg);
-      background:linear-gradient(to bottom,#fff7,transparent 55%,#0002),linear-gradient(to right,#ffe05b 50%,#f44263 50%);
+    & .sw-control-icon {
+      position:absolute;inset:50% auto auto 10px;transform:translateY(-50%);
+      width:28.5625px;height:min(28px,100%);object-fit:contain;pointer-events:none;
     }
     & .sw-slot-text { margin:0; }
   }

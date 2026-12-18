@@ -1,13 +1,9 @@
-import content from './content.json' with { type: 'json' };
+import { itemIcons } from './item-icons.ts';
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
 // Use the same subpixel grid for both edges of a centred frame.
 const snap = (px: number) => Math.round(px * 32) / 32;
 const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
-const inventoryActions = new Set([
-  ...Object.values(content.battleItems).map(item => item.name),
-  ...content.playerConfig.skills.filter(skill => 'consumesItem' in skill && skill.consumesItem).map(skill => skill.id),
-]);
 const ink = '#0a0a0a';
 const white = '#fff';
 function label(box: Rect, sizePx: number, color = white, weight = 700, tracking = 0) {
@@ -214,7 +210,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
   const sprite = Math.min(artH, W * .7, 400);
   const submenu = commands.includes('main');
-  const items = submenu && (commands[0] === 'main' || commands.some(input => inventoryActions.has(input)));
+  const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
   const short = H < 400;
   const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
@@ -260,7 +256,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
     if (items) {
-      const start = action === 'aspirin' ? 46.6 : 10;
+      const start = action && itemIcons.has(action) ? 46.6 : 10;
       const benefit = Math.min(92, width * .32);
       return [
         { ...copy(rect(start, 0, width - start - benefit - 16, height), 17.6), align: 'start' as const },
@@ -299,7 +295,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
-      skin: 'classic', frame, cards, spread, controlFields,
+      skin: 'classic', frame, cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,

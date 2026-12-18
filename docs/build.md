@@ -11,3 +11,7 @@ With Node.js 24, run `npm ci` to install the pinned SceneWeaver Git revision. np
 The HTML and PDF contributor manuals and [reference captures](media/) document the earlier game. Use [the scene guide](../CONTRIBUTING.md) for editing this version.
 
 See the [SceneWeaver handover](https://github.com/gcol33/SceneWeaver/blob/main/docs/handover-open-items.md) for the initial pin and Pages switch.
+
+## Item artwork
+
+The battle item list uses [Noto Emoji artwork](https://github.com/googlefonts/noto-emoji/tree/v2.047/svg) from Google under the [Apache License 2.0](../assets/icons/emoji/LICENSE.txt). Each filename in `assets/icons/emoji` is the Unicode code point of the corresponding item symbol.
