@@ -4,6 +4,7 @@
     "Pi Pin": { "attackBonus": 1 }
   },
   "combat": {
+    "simultaneousKO": "win",
     "baseSkillRolls": true,
     "guaranteedStatus": true,
     "defendACBonus": 0,
@@ -1149,6 +1150,7 @@
     "skills": [
       {
         "id": "short_rest",
+        "styles": ["dnd"],
         "name": "Short Rest",
         "manaCost": 0,
         "isRest": true,
@@ -1219,6 +1221,7 @@
       },
       {
         "id": "granola_bar",
+        "styles": ["dnd"],
         "name": "Granola Bar",
         "manaCost": 0,
         "isHeal": true,
@@ -1234,6 +1237,7 @@
       },
       {
         "id": "energy_drink",
+        "styles": ["dnd"],
         "name": "Energy Drink",
         "manaCost": 0,
         "isHeal": true,
@@ -1249,6 +1253,7 @@
       },
       {
         "id": "aspirin",
+        "styles": ["dnd"],
         "name": "Aspirin",
         "manaCost": 0,
         "isHeal": true,
@@ -1267,6 +1272,7 @@
       },
       {
         "id": "spicy_goulash",
+        "styles": ["dnd"],
         "name": "Spicy Goulash",
         "manaCost": 0,
         "isHeal": true,
@@ -1286,6 +1292,7 @@
       },
       {
         "id": "first_aid_kit",
+        "styles": ["dnd"],
         "name": "First Aid Kit",
         "manaCost": 0,
         "isHeal": true,
