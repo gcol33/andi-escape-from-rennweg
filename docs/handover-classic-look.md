@@ -18,6 +18,12 @@ I use a two-row menu in portrait and a single row in landscape. The default port
 
 I pin SceneWeaver at a713c25ebf9b0bc04ed8d71e61009815ca81286c. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
 
+### Delivery B checks
+
+I reviewed all 127 picture states on each of the four phone sheets. The audit found no text under 10 CSS px or targets under 32 px across 862 states at 390 × 664, 854 at 412 × 839 and 1,059 at 839 × 412. All six touch journeys passed. I tested the iPhone 13 and Pixel 7 browser profiles and desktop.
+
+SceneWeaver passed 339 unit tests and 231 browser tests per browser. Andi passed 105 unit tests. I ran 380 Andi checks per browser. Chromium and WebKit each found one failure on the earlier CSS, a slanted tarot line crossing the edge by a fraction of a pixel. I applied the slant to each line separately and repeated 30 checks per browser on the release build. All 90 passed. The combined results in out/b-browser-results.json contain 1,140 distinct passing checks. I used Chromium, Firefox and WebKit. Both TypeScript checks, ESLint runs and builds passed.
+
 ### Earlier phone checks
 
 I checked 980 screen states at 390 × 664, 974 at 412 × 839 and 802 at 839 × 412. The final scan recorded no small labels or undersized targets. Larger landscape type adds pages. The four picture sheets cover 84 source images, 13 battles, three additional phase images, five cat sprites and 22 endings each.
