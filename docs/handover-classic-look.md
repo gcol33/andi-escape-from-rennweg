@@ -1,5 +1,11 @@
 # Andi classic look
 
+## Direction agreed on 2026-12-18
+
+“I meant mainly the same look not 1:1, you can improve it from now on.”
+
+I keep the black page, title, framed picture, reading controls, text box, buttons, battle panels, proportions, colours and typefaces. I use readability and touch usability to judge adjustments to spacing and timing. I treat the tiny phone MENU and cropped subjects as live bugs. The comparison tables below describe earlier builds.
+
 ## Whole fights and developer themes
 
 The game pins SceneWeaver 29a8d393f0d98ab3caaeb34cd1e3a8ed634e092a. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
