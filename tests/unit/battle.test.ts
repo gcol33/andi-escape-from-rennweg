@@ -154,6 +154,17 @@ describe('Andi battle rules', () => {
     expect(fight(guard).guardCooldown).toBe(2);
   });
 
+  it('uses the timed skill threshold, actual mana cost and base damage against resistances', () => {
+    const data = encounter('agnes_hr');
+    const inventory = { ...EMPTY_INVENTORY, keyItems: ['Magnifying Glass', 'Flora Book'] };
+    const game = visit('AGNES_battle', 1, { inventory });
+    const skill = (id: string) => turn(fight(game), id, rules, data, game.run, {
+      style: 'dnd', spin: 1800, roll: 15, damage: 8,
+    }).first;
+    expect(skill('focused_strike')).toMatchObject({ mana: 6, enemy: { hp: 16 } });
+    expect(skill('botanical_lecture')).toMatchObject({ mana: 7, enemy: { hp: 16, effects: { confusion: {} } } });
+  });
+
   it('announces intent before damage, halves it under guard, then starts the cooldown', () => {
     const data = encounter('agnes_hr');
     const f = start(rules, data, null);
@@ -186,7 +197,10 @@ describe('Andi battle rules', () => {
     f.intent = { move: intent, remaining: 1 };
     f.player.hp = 1;
     f.mana = 5;
+    f.enemy.stagger = 0;
+    f.player.effects = {};
     const saved = fight(press(press(joined, 'skill'), 'short_rest'));
+    expect(saved.log[1]).toContain('Office Intern intercepted 15');
     expect(saved.summon).toBeNull();
     expect(saved.player.hp).toBe(1);
     let ally = recruit(visit('STEFAN_battle'), 'sentient_keyboard');

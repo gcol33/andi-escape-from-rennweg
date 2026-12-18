@@ -51,6 +51,11 @@ The fixed-roll script covers opening basic attacks for all 13 encounters across 
 
 ### Verification of the clocked build
 
-The local pin is d12ab8127cb240e85998770ccb27d5f8af2546bb. The 1,800 ms spin budget advances by 70 ms per draw. The live delay between draws doubles above 70% of the budget and triples above 90%, giving 2,590 ms of elapsed time. The 500 ms die hold follows. The classic test checks 2,589 ms and the following millisecond. Quiz feedback uses the same paused animation clock as the result and acquisition panels.
+The local pin is 77a3191459f993a6fbab5159af5206cf9bd83632. The 1,800 ms spin budget advances by 70 ms per draw. The live delay between draws doubles above 70% of the budget and triples above 90%, giving 2,590 ms of elapsed time. The 500 ms die hold follows. The classic test checks 2,589 ms and the following millisecond. Quiz feedback uses the same paused animation clock as the result and acquisition panels.
 
 SceneWeaver passed 331 unit tests and Andi passed 92. Both builds, both TypeScript checks and both ESLint runs passed. The browser runs and comparisons are in progress. The earlier capture code finished paused fades and hid the result. The atlas now leaves paused animations on the requested clock frame. The served build stays in place during review.
+
+
+### Live skill checks
+
+BattleData takes precedence over the skill list for attack resolution. The live menu prints 3 MP for Focused Strike and deducts 4. Both the debit and the label are 4 here. Short Rest is disabled at full MP. The story path uses the timed skill rules, with base stats and guaranteed status application on hit. The ending paths now spend mana before resting. The timed skill probes use the normal grade and run both damage endpoints for all 20 rolls, for five moves in 13 fights. All 2,600 results match the archived D&D calls. All 1,456 opening basic attacks also match. See the side-by-side tables in out/look/balance.md. Andi passed 93 unit tests.

@@ -209,14 +209,14 @@ for (const theme of ['manga', 'gameboy', 'dos']) {
   });
   test(theme + ' phone artwork through combat and tarot', async ({ page }) => {
     await enter(page, theme);
-    await play(page, '00100020000111100000100101100020', ['battle', 'flash', 'tarot']);
+    await play(page, '0010002000011011000011010110020', ['battle', 'flash', 'tarot']);
   });
 }
 
 for (const [ending, route] of [
   ['GIS_ending', '0000'],
   ['ending_quiz_fail_moritz', '00100100'],
-  ['AGNES_defeat', '001000200002000021110200'],
+  ['AGNES_defeat', '001000200002111011102002'],
 ] as const) {
   test('Manga by touch to ' + ending, async ({ page }) => {
     await enter(page, 'manga');
@@ -232,15 +232,15 @@ const fights: [string, string, number?][] = [
   ['AGNES_battle_coffee', '0010000000010101', 1],
   ['ANNA_battle', '0010000000000', 1],
   ['ANNA_battle_coffee', '0010000000001', 1],
-  ['MANU_battle', '0010002000011110000', 1],
-  ['MICHI_battle', '0010000000001002002000000010000001000002002000000', 5],
-  ['MICHI_battle_coffee', '00100000000000200000000001000000100000020002002001', 4],
-  ['STEFAN_battle', '00100020000111100000100101100000', 1],
-  ['STEFAN_battle_coffee', '00100000000101001111100000200110001', 1],
-  ['dnd_group_battle', '0010002000011110000010010110001000', 1],
-  ['dnd_group_battle_coffee', '0010000000010100111110000020011001001', 1],
-  ['johannes_battle', '00100000000012002000000010000001000', 2],
-  ['karl_battle', '0010000000001002002000000010000001000', 5],
+  ['MANU_battle', '0010002000011011000', 1],
+  ['MICHI_battle', '001000000000102000200000001000000100020000200000', 1],
+  ['MICHI_battle_coffee', '00100000000002000200200200000000100000010000020001', 2],
+  ['STEFAN_battle', '0010002000011011000011010110000', 1],
+  ['STEFAN_battle_coffee', '00100000000101000111021100001101110001', 1],
+  ['dnd_group_battle', '001000200001101100001101011001000', 1],
+  ['dnd_group_battle_coffee', '0010000000010100011102110000110111001001', 1],
+  ['johannes_battle', '00100000000010200000000010000001000', 3],
+  ['karl_battle', '0010000000001020002000000010000001000', 1],
 ];
 
 async function frame(page: Page, name: string) {
