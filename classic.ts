@@ -1,4 +1,4 @@
-import type { LayoutProvider, Rect } from 'sceneweaver/view/layout';
+import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
 // Use the same subpixel grid for both edges of a centred frame.
 const snap = (px: number) => Math.round(px * 32) / 32;
@@ -45,7 +45,29 @@ function copy(box: Rect, size: number, lines = 1, color = white, weight = 400) {
   return { ...slot, lines };
 }
 
-function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number) {
+function endingBox(title: string, W: number, H: number, reading: number, advance: Measure) {
+  const size = 32;
+  const measure = (value: string) => advance(value, {
+    family: 'UprightSerif', weight: 700, sizePx: size, color: ink, tracking: .1,
+  });
+  const words = ('† ' + title.toUpperCase() + ' †').split(' ');
+  const widths = words.map(measure);
+  const space = measure(' ');
+  const total = widths.reduce((a, b) => a + b) + space * (words.length - 1);
+  const width = Math.min(W - 8, Math.max(Math.max(...widths) + 54, Math.min(W - 64, total + 54)));
+  let rows = 1, line = 0;
+  for (const word of widths) {
+    if (line && line + space + word > width - 53.9) { rows++; line = 0; }
+    line += (line ? space : 0) + word;
+  }
+  const height = Math.min(reading - 8, rows * 36 + 22);
+  const y = Math.max(0, Math.min(H * .35 - height / 2, reading - height - 4));
+  const ending = label(rect((W - width) / 2, y, width, height), size, ink, 700, .1);
+  return { ...ending, lines: rows, paddingX: 20, paddingY: 10,
+    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(size, (height - 20) / rows * .88) } };
+}
+
+function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure) {
   const compact = H < 400;
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
   const quizW = Math.min(480, (W - 32) * .9);
@@ -88,17 +110,12 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
     log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
       copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, tarot ? '#ffd700' : white)],
   };
-  const width = Math.min(W - (p ? 12 : 64), title.length * 25 + 120);
-  const rows = Math.max(1, Math.ceil((title.length * 25 + 70) / Math.max(1, width - 54)));
-  const height = Math.min(reading - 8, rows * 36 + 22);
-  const ending = label(centre(width, Math.min(H * .35 - height / 2, reading - height - 4), height), 32, ink, 700, .1);
-  const endingTitle = screen === 'ending' ? { ...ending, lines: rows, paddingX: 20, paddingY: 10,
-    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(32, (height - 20) / rows * .88) } }
+  const endingTitle = screen === 'ending' && title ? endingBox(title, W, H, reading, advance)
     : label(centre(W, 4, head), head * .87, '#ddd', 400, .05);
   return { quiz, panel, cards, spread, endingTitle };
 }
 
-export const classic: LayoutProvider = (base, { width: w, height: h }, theme, style, lines, count, screen, commands, labels, title) => {
+export const classic: LayoutProvider = (base, { width: w, height: h }, theme, style, lines, count, screen, commands, labels, title, advance) => {
   if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
   const border = p || h < 500 ? 3 : 4;
@@ -121,7 +138,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const actionY = H - (p ? 128 : 64);
   const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
-  const choiceH = Math.min(p && count > 1 ? 48 : buttonH, (p ? 136 : 64) / choiceRows - 8);
+  const choiceH = Math.min(p && count > 1 ? 48 : buttonH - (w <= 900 && !p && count > 1 ? 4 : 0), (p ? 136 : 64) / choiceRows - 8);
   const single = !p && count === 1;
   const choiceW = single ? Math.min(W - 16, Math.max(180, 54 + (labels[0]?.length ?? 0) * button * .65)) : (W - 8) / columns - 8;
   const choiceY = H - (p ? 72 : 36) - (choiceRows * (choiceH + 8) - 8) / 2;
@@ -131,7 +148,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     lines: (labels[i]?.length ?? 0) * button * .65 > choiceW - 12 && choiceH >= 36 ? 2 : 1,
   }));
   const artY = H * (p ? .05 : .04);
-  const artH = H * (p ? .55 : .56);
+  const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
   const sprite = Math.min(artH, W * .7, 400);
   const submenu = commands.includes('main');
   const short = H < 400;
@@ -162,7 +179,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + row * (commandH + 8),
       commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
   });
-  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4);
+  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance);
   const round = label(rect(24, logY + 22, W - 48, 24), logFont, '#ffd700');
   const taunt = copy(rect(10, short ? 5 : 84, short ? W - 20 : Math.min(W - 20, 350), short ? 70 : 85), 16, 3, ink);
   const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
@@ -173,7 +190,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
-      skin: 'classic', frame, cards, spread, preferSentences: false, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
+      skin: 'classic', frame, cards, spread,
+      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
       variables: { border, header, menu, button, 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
