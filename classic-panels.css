@@ -33,6 +33,7 @@
     & .sw-card { z-index:5; }
   }
   &[data-screen=quiz] {
+    body:has(.sw-prompt:is([data-sound=victory],[data-sound=failure]):not([hidden])) & :is([data-slot],[data-part=shade]) { visibility:hidden; }
     & [data-slot=endingTitle] { background:none;border:0;box-shadow:none; }
     & [data-slot^=control-][data-selected] {
       background:linear-gradient(#6496ff66,#6496ff33);

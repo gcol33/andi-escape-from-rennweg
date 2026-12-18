@@ -3,6 +3,37 @@ import { player } from '../../player.ts';
 
 test.use({ hasTouch: true, deviceScaleFactor: 3 });
 
+test('Manga keeps the selected answer until feedback ends and reserves the tarot footer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('./?fresh=1&seed=1');
+  await page.locator('#password-inputs input').tap();
+  await page.keyboard.type(player.gate?.password ?? '');
+  await page.waitForFunction(() => !!window.sceneweaver);
+  const enter = (scene: string) => page.evaluate(scene => {
+    const { game, clock } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    clock.pause();
+    game.load(game.sceneState(scene));
+    while (game.state.run.phase === 'text') game.dispatch({ type: 'advance' });
+    clock.step(1000);
+  }, scene);
+  await enter('quiz_excursion');
+  const prompt = page.locator('[data-slot=log-0]:visible');
+  const question = await prompt.getAttribute('aria-label');
+  await page.locator('[data-slot=control-1]:visible').tap();
+  await expect(page.locator('[data-selected]')).toHaveCount(1);
+  expect(await prompt.getAttribute('aria-label')).toBe(question);
+  await page.evaluate(() => window.sceneweaver?.clock.step(500));
+  await expect(page.locator('[data-selected]')).toHaveCount(0);
+  expect(await prompt.getAttribute('aria-label')).not.toBe(question);
+  await enter('FRANZ_tarot');
+  for (let i = 0; i < 3; i++) await page.locator('.sw-stage').tap({ position: { x: 8, y: 30 } });
+  await expect(page.locator('.sw-card:visible')).toHaveCount(3);
+  const footer = await page.locator('[data-slot=control-0]:visible').boundingBox();
+  const bottom = await page.locator('.sw-card:visible,[data-slot^=card-detail-]:visible').evaluateAll(nodes =>
+    Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
+  expect(footer?.y).toBeGreaterThanOrEqual(bottom);
+});
+
 for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }]) {
   test('classic reading controls and path to Agnes at ' + viewport.width, async ({ page }) => {
     const errors: string[] = [];
