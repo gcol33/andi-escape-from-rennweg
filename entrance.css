@@ -43,26 +43,20 @@
     aspect-ratio: 9/16;
     max-height: 80vh;
     top: calc(10px - 2.5vh);
-    grid-template-columns: 90%;
-    overflow: visible;
+    grid-template-columns: calc(100% - 12px);
   }
   #password-container #password-inputs {
+    container-type: inline-size;
     width: 100%;
-    --cell: 18%;
     --gap: 2%;
-  }
-  #password-container .password-char:first-child {
-    clip-path: inset(-6px -6px -6px calc(3.1vw - 1.488px + 2px));
-  }
-  #password-container .password-char:last-of-type {
-    clip-path: inset(-6px calc(3.1vw - 1.488px) -6px -6px);
+    --cell: calc((100% - 5 * var(--gap)) / 6);
   }
   #password-container #password-inputs input {
     top: -2px;
     height: calc(100% + 2px);
-    left: -9%;
-    width: 118%;
-    letter-spacing: calc(18vw - 8.64px - 1ch);
+    left: -2px;
+    width: calc(100% + 2px);
+    letter-spacing: calc(102cqw / 6 - 1ch);
   }
   #password-container .password-char {
     flex-shrink: 0;
