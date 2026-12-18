@@ -2,9 +2,17 @@
 
 ## Whole fights and developer themes
 
-The staged game uses SceneWeaver 950d1a3. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
+The game pins SceneWeaver 29a8d393f0d98ab3caaeb34cd1e3a8ed634e092a. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
 
 I compared the default battles with scripted rolls through the outcome. The action traces in out/look/fights.json include extra enemy replies during lost turns. A normal guard in the live facade drops its 0.5 multiplier before ordinary moves. The block-control run supplies that one missing value to the live engine. The main guard runs retain the original behavior for comparison.
+
+The six strategies without guard match on 633 decisions and 55 intervening turns. The 13 guard controls match on 126 decisions and 14 intervening turns. In the untouched guard runs the extra damage changes the result against Anna without coffee. I checked the 1,456 opening attacks and 2,600 normal-grade skill attacks separately. The complete default traces include five special enemy moves, five phase IDs and both sides' effects. They do not exhaust all random sequences or timing grades.
+
+I compared the 254 original rows in out/look/closure.json. All are paired. 177 are clear on mapped checks. The other 77 have documented differences only. These include the fitted landscape phone panels, stacked notices where live covers Coffee Mug, moved speech where live covers health, tarot prompts outside the frame, the earlier quiz decisions and fitted questions and choices. Across all 195 pill pairs the largest relative rectangle difference is 0.01 CSS px. Item and skill artwork is listed in out/look/icons.json. The two desktop choice groups match and the desktop quiz question boxes differ by at most 0.02 px.
+
+The five critical-hit pairs show the modifier at 7,400 ms and damage at 8,550 ms. On the short landscape phone the live damage covers the enemy panel. The amount and label now share a line below it. The other four placements differ by at most 1.41 CSS px. The direct knockout delay keeps Anna's original sprite for the impact. Stefan's intent uses the same scripted preparation in both captures.
+
+The complete review has 3,982 rows, including ten critical-hit frames. There are 2,517 rows clear on mapped checks, 883 with accepted findings only, 582 excluded and no open comparable rows. Exclusions stay visible with their individual reasons. The story readback agrees with the 139 archived compiled scenes. I replayed the quiz failure, Agnes defeat and early exit by touch on Pixel 7 Chromium and iPhone 13 WebKit. Early exit includes wins over Agnes and Manu and the tarot.
 
 ## Clock and combat review at c29658e
 
