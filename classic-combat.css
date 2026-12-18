@@ -1,13 +1,22 @@
 #app [data-skin=classic][data-screen=battle]:not([data-menu]) {
   & .sw-change {
     position:absolute;z-index:8;pointer-events:none;left:var(--hit-player);top:var(--hit-y);
-    color:#ff4444;font:bold var(--hit-size)/1.15 var(--mono);
+    color:#ff4444;font:bold var(--hit-size)/1.38 "UprightSerif";
     text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;
     animation:damage-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age));
   }
   & .sw-change[data-target=foe] { left:55.5%; }
-  & .sw-change::before { content:attr(data-hit);position:absolute;bottom:1.75em;left:50%;transform:translateX(-50%);color:#ffd700; }
-  & .sw-change[data-hit="CRIT!"]::before { color:#ff4444;text-shadow:0 0 8px #f80; }
+  & .sw-change::before { content:attr(data-hit);position:absolute;top:0;left:50%;color:#ffd700;
+    animation:hit-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age)); }
+  & .sw-change[data-hit="CRIT!"]::before { color:#ff4444; }
+  & .sw-change[data-target=hero] { top:var(--hero-hit-y); }
+  @media (orientation:landscape) and (max-height:520px) {
+    & .sw-change {
+      top:var(--compact-hit-y);font-size:14px;animation-name:hit-fade;
+      &::before { left:calc(100% + 6px);animation:none; }
+    }
+    & .sw-change[data-target=hero] { top:var(--compact-hit-y); }
+  }
   & .sw-change.miss { color:#888; }
   & [data-part=locked] {
     display:grid;place-content:center;border:1px dashed #fff3;border-radius:4px;background:#ffffff08;
@@ -24,7 +33,8 @@
   & [data-face]::after { color:#aaa; }
   & [data-modifier]::before {
     content:attr(data-modifier);position:absolute;left:100%;top:0;white-space:pre;
-    color:#ff4444;font:bold .8em/1.2 var(--mono);
+    font:inherit;color:transparent;text-shadow:none;
+    background:linear-gradient(to right,#ff4444 4.5ch,#888 4.5ch);background-clip:text;
     animation:critical-modifier .8s both paused;animation-delay:calc(-1 * var(--modifier-age));
   }
   & [data-face] svg { opacity:0; }
@@ -140,8 +150,21 @@
 }
 
 @keyframes critical-modifier {
-  0%,100% { opacity:0;transform:scaleX(0);transform-origin:left; }
-  31%,68.75% { opacity:1;transform:scaleX(1);transform-origin:left; }
+  0% { opacity:0;transform:translateX(10px);animation-timing-function:ease-out; }
+  37.5%,68.75% { opacity:1;transform:translateX(0);animation-timing-function:ease-in; }
+  100% { opacity:0;transform:translateX(-1em); }
+}
+
+@keyframes hit-fade {
+  0%,50% { opacity:1; }
+  100% { opacity:0; }
+}
+
+@keyframes hit-float {
+  0% { transform:translateY(-2em); }
+  10% { transform:translateY(calc(-2.5em + 8px)); }
+  50% { transform:translateY(calc(-4em + 40px)); }
+  100% { transform:translateY(calc(-6em + 80px)); }
 }
 
 @keyframes damage-float {
