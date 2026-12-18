@@ -220,7 +220,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const logH = p ? 126.72 : logFont * 4.4;
   const logY = submenu ? Math.max(0, H - 352) : H - logH - (p ? 113.4 : 137.4);
   const rowH = logFont * (p ? 1.6 : 1.8);
-  const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logY + 11 + .4 * logFont,
+  const logTop = logY + 11 + .4 * logFont + (p ? rowH + 4 : 0);
+  const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logTop,
     W - 24 - 1.6 * logFont, rowH * (p ? 3 : 2)), logFont, white, 400), paddingX: 0, lines: p ? 3 : 2, align: 'start' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
