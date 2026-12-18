@@ -32,6 +32,14 @@ test('the standalone build opens from disk', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('dist/index.html')).href);
   await enterPassword(page);
   await page.waitForFunction(() => window.sceneweaver?.game.state.run.scene === 'start');
+  await page.evaluate(async () => {
+    const { game } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    game.load(game.sceneState('cat_scene_1'));
+    await game.artReady;
+  });
+  for (const selector of ['.sw-background', '.sw-sprite']) {
+    await expect(page.locator(selector)).toHaveCSS('background-image', /^url\("blob:/);
+  }
 });
 
 test('edit and reimport a scene, keeping the quiz and case-sensitive IDs', async ({ page }) => {
