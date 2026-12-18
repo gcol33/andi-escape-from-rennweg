@@ -64,3 +64,21 @@ test('phone opening fits the entire first paragraph',async({page})=>{
   await expect(page.locator('[data-slot=story] .sw-line')).toHaveCount(4);
   await expect(page.locator('[data-slot=story]')).toHaveAttribute('aria-label',/without a jacket\.$/);
 });
+
+test('card readings fit at a readable size on a landscape phone', async ({page}) => {
+  await page.setViewportSize({width:839,height:412});
+  await openGame(page,{theme:'manga',seed:1});
+  await page.evaluate(() => {
+    const {game,clock} = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    clock.pause();
+    game.load(game.sceneState('FRANZ_tarot'));
+    while (game.state.run.phase === 'text') game.dispatch({type:'advance'});
+    clock.step(1800);
+  });
+  for (let i=0; i<3; i++) await page.locator('.sw-stage').tap({position:{x:8,y:30}});
+  await page.evaluate(() => window.sceneweaver?.clock.step(1000));
+  const sizes = await page.locator('[data-slot^=card-detail-]:visible').evaluateAll(items =>
+    items.map(item => parseFloat(getComputedStyle(item.querySelector('.sw-glyph') as HTMLElement).fontSize)));
+  expect(sizes).toHaveLength(3);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10);
+});

@@ -126,17 +126,19 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   const span = (H - button - 20) / 3;
   const cardH = p ? Math.min(span - 10, 143) : Math.min(H * (H < 400 ? .285 : .37), 200);
   const cardW = cardH * .7;
-  const spreadW = W * .294;
+  const compactCards = !p && H < 400;
+  const spreadW = compactCards ? W / 3 : W * .294;
+  const inset = compactCards ? 3 : 6;
   const cards = Array.from({ length: 4 }, (_, i) => {
     if (!tarot) return centre(Math.min(190, W * .45), H * .13, H * .3);
     return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : cardY, cardW, cardH);
   });
   const spread = cards.slice(0, 3).map(card => {
-    const x = p ? card.width + 20 : card.x + card.width / 2 - spreadW / 2 + 6;
-    const width = p ? W - x - 10 : spreadW - 12;
+    const x = p ? card.width + 20 : card.x + card.width / 2 - spreadW / 2 + inset;
+    const width = p ? W - x - 10 : spreadW - 2 * inset;
     const y = p ? card.y : cardY + 12 + card.height;
     const size = p ? span - 8 : H - gutter - y - button - 12;
-    const name = Math.min(56, size * .26);
+    const name = Math.min(compactCards ? 24 : 56, size * .26);
     return {
       name: label(rect(x, y, width, name), Math.min(28.8, name * .75)),
       detail: copy(rect(x, y + name, width, size - name), 25.6, p ? 5 : 7, '#ededed'),
