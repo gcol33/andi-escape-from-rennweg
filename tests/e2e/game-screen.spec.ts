@@ -335,7 +335,8 @@ test('no slot moves or changes size while the game is played with mouse and keyb
     await page.waitForTimeout(120);
     await check(`reveal ${i}`);
   }
-  for (const name of ['back', 'auto', 'skip', 'fast', 'save', 'load', 'theme']) {
+  await expect(page.locator('[data-slot="hud-theme"]')).toHaveCount(0);
+  for (const name of ['back', 'auto', 'skip', 'fast', 'save', 'load', 'menu']) {
     await page.locator(`[data-slot="hud-${name}"]`).hover();
     await check(`hover ${name}`);
   }

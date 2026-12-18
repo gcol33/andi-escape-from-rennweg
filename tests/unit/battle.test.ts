@@ -4,6 +4,7 @@ import { deserializeState, serializeState } from 'sceneweaver/game/save';
 import { blankRun, EMPTY_INVENTORY, type GameState } from 'sceneweaver/game/state';
 import { actions, attackResult, applyStatus, restore, start, turn, type Encounter, type Fight, type Rules } from 'sceneweaver/modules/battle/rules';
 import { viewModel } from 'sceneweaver/view/view-model';
+import { stefanSeed, stefanTracks } from '../support/stefan.ts';
 import { context, press, story, visit } from '../support/modules.ts';
 
 const rules = story.content as unknown as Rules;
@@ -69,13 +70,9 @@ describe('Andi battle rules', () => {
   });
 
   it('switches tracks on both Stefan health thresholds', () => {
-    let state = visit('STEFAN_battle', 104);
-    for (const [phase, actions, track] of [
-      [0, [], 'BOSS_TIME'],
-      [1, Array<string>(7).fill('attack'), 'BOSS_TIME_INTENSE'],
-      [2, Array<string>(6).fill('attack'), 'BOSS_TIME_FINAL'],
-    ] as const) {
-      for (const input of actions) state = press(state, input);
+    let state = visit('STEFAN_battle', stefanSeed);
+    for (const [phase, attacks, track] of stefanTracks) {
+      for (let i = 0; i < attacks; i++) state = press(state, 'attack');
       expect(fight(state).phase).toBe(phase);
       expect(viewModel(state, context).music).toBe('assets/music/' + track + '.mp3');
     }
