@@ -49,3 +49,10 @@ test('one tap completes the active battle line and consumes no command',async({p
   });
   expect(state).toEqual([1,'linger',0]);
 });
+
+test('phone opening fits the entire first paragraph',async({page})=>{
+  await page.setViewportSize({width:390,height:664});
+  await openGame(page,{theme:'manga'});
+  await expect(page.locator('[data-slot=story] .sw-line')).toHaveCount(4);
+  await expect(page.locator('[data-slot=story]')).toHaveAttribute('aria-label',/without a jacket\.$/);
+});

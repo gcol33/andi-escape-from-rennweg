@@ -173,7 +173,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const font = Math.max(compact ? 12 : 0, W * 1.18 * (p ? .03 : .013));
   const frameType = W * 1.18 * .011;
   const header = p ? w * .045 + 8 : Math.max(32, Math.round(frameType * 1.13) + 10 + frameType * .4);
-  const rows = Math.max(1, Math.min(lines ?? 3, Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
+  const rows = Math.max(1, Math.min(lines ?? (p ? 4 : 3), Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
   const box = font * (1 + rows * 1.5) + 4;
   const y = H - (p ? 140 : 76) - box;
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
@@ -303,7 +303,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       skin: 'classic', frame,
       crop: framing(frame, reading, logEdge, p, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
-      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
+      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
         'hit-y': hitY, 'hero-hit-y': Math.min(hitY, hero.y - 1.4 * logFont), 'compact-hit-y': hero.y + hero.height,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
