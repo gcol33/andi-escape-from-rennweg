@@ -56,7 +56,7 @@
   &[data-screen=tarot] {
     & .sw-card { transform:scaleX(var(--flip,1)); }
     & .sw-card[data-back] { background-image:var(--back) !important; }
-    & [data-turning], &[data-dealing] [data-action=next] { visibility:hidden; }
+    & [data-turning], &[data-dealing] [data-action=next] { visibility:hidden;opacity:0; }
     & [data-slot^=control-] {
       background:rgba(100,100,100,.7);
       border:1px solid #ffffff4d;
