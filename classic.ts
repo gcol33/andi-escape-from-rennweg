@@ -171,8 +171,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     width - 2 * border, height - 2 * border);
   const { width: W, height: H } = frame;
   const font = W * 1.18 * (p ? .03 : .013);
-  const menu = W * 1.18 * .011;
-  const header = p ? w * .045 + 8 : Math.max(32, Math.round(menu * 1.13) + 10 + menu * .4);
+  const frameType = W * 1.18 * .011;
+  const header = p ? w * .045 + 8 : Math.max(32, Math.round(frameType * 1.13) + 10 + frameType * .4);
   const rows = Math.max(1, Math.min(lines ?? 3, Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
   const box = font * (1 + rows * 1.5) + 4;
   const y = H - (p ? 140 : 76) - box;
@@ -225,7 +225,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
-  const backH = p ? 46 : Math.round(menu * 1.12) + 18;
+  const backH = p ? 46 : Math.round(frameType * 1.12) + 18;
   const backY = H - (p ? 20 : 24) - backH + (items ? 4 : 0);
   const itemTop = logY + 50;
   const itemH = Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
@@ -242,7 +242,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   };
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
-    if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : menu);
+    if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : frameType);
     if (items) {
       return { ...copy(rect(24, itemTop + i * itemH, W - 48, itemH - 4), 17.6), paddingX: 12, align: 'start' as const };
     }
@@ -302,7 +302,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
         'hit-y': hitY, 'hero-hit-y': Math.min(hitY, hero.y - 1.4 * logFont), 'compact-hit-y': hero.y + hero.height,
-        border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
+        border, header, menu: frameType, button, 'back-size': p ? 17.6 : frameType, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {

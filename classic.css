@@ -178,6 +178,28 @@
     & [data-part=sound] { width: calc(var(--speed) * 1.8 + 4px); }
     & input { display: none; }
   }
+  @media (orientation:portrait), (max-height:500px) and (max-width:950px) {
+    & .sw-reading-tools header { --speed:12px; --speed-h:24px; }
+    & .sw-reading-tools header button[data-part] {
+      position:relative;
+      display:grid;
+      place-items:center;
+      padding:0;
+      min-width:44px;
+      height:var(--speed-h);
+      border:2px solid var(--black);
+      font:bold var(--speed)/1 var(--mono);
+      &::after {
+        content:"";
+        position:absolute;
+        inset:auto -2px;
+        height:44px;
+        top:calc(50% - 22px);
+      }
+    }
+    & .sw-reading-tools header button[data-part=menu] { width:48px; }
+    & .sw-reading-tools header button[data-part=sound] { min-width:34px;font-size:0; }
+  }
   & .sw-reading-tools .sw-continue, & [data-slot^=choice-], & [data-slot^=control-] {
     background: var(--white);
     color: var(--black);
