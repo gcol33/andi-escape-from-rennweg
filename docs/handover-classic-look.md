@@ -41,3 +41,9 @@ The visual checks still fail. Of 3,937 pairs, 793 have a mapped rectangle outsid
 ## Live command and timing pass
 
 The archived engine renders story choices in js/engine.js at renderBattleChoices. No encounter supplies a finisher or summon command. Andi opts into story commands only. The ending and phone routes now use those commands. The no-charcoal route spends Charcoal on Coal Dust in the Michi fight. Timing and fixed-roll review are in progress. The preview remains separate.
+
+### Roll and interface checks
+
+Andi pins the engine locally for the full check. The clock stages the attack prefix, attack roll and hold, verdict, damage roll and hold, impact, log and reply. The main command keeps its name through the result. The default theme uses a 600 ms tarot flip, a 400 ms pause on the last card, and a 300 ms hint lead-in with 45 ms per character. Last-page choices appear on reveal. Quiz success includes a 500 ms flash on the final answer. The click prompt pulses on the acquisition clock with the previous picture behind it.
+
+The fixed-roll script covers opening basic attacks for all 13 encounters across three styles. Its 1,456 samples include minimum and maximum damage dice, every d20 face and all Pokémon variance and critical combinations. Coffee reduces initial health and leaves the maximum intact. The skill cost comparison includes Coal Dust even though Andi consumes Charcoal. See out/look/balance.md and balance.json. These results cover opening attacks, costs and destination data. Longer fights need separate checks of skill effects, timing grades, status ticks and enemy behaviour.

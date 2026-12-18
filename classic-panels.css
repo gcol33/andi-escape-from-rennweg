@@ -33,12 +33,12 @@
   }
   &[data-screen=quiz] {
     & :is([data-slot=log-0],[data-slot=endingTitle],[data-slot^=control-]) path {
-      stroke:#181818;stroke-linejoin:round;stroke-width:44px;
+      stroke:#181818;stroke-linejoin:round;stroke-width:48px;
     }
-    & [data-slot=endingTitle] path { stroke-width:56px; }
-    & [data-slot^=control-] path { stroke:#292929; }
+    & [data-slot=endingTitle] path { stroke-width:64px; }
+    & [data-slot^=control-] path { stroke:#292929;stroke-width:52px; }
     @media (max-resolution:1.5dppx) {
-      & [data-slot=log-0] path { stroke-width:24px; }
+      & [data-slot=log-0] path { stroke-width:20px; }
       & [data-slot^=control-] path { stroke-width:36px; }
     }
     & [data-slot=log-1] { animation:quiz-pulse .3s ease-out calc(0ms - var(--pulse-age)) both paused; }

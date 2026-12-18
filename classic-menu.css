@@ -72,7 +72,7 @@ body:has([data-skin=classic]) {
       & h3 { font:bold 18.4px/21px var(--typewriter);color:#ffffffb3;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #fff3; }
       & h3:first-child { margin-top:0; }
       & img { display:none; }
-      & .sw-empty { -webkit-text-stroke:.017em #1e1e28; font:italic 32px/37px var(--typewriter); opacity:.5; text-align:center; padding:32px; border:none; }
+      & .sw-empty { -webkit-text-stroke:.015em #1e1e28; font:italic 32px/37px var(--typewriter); opacity:.5; text-align:center; padding:32px; border:none; }
       & :is(.sw-entry,.sw-ability) { padding:8px 12px;background:#ffffff0d;border-left:3px solid gold;margin-bottom:4px; }
       & .sw-ability { border-color:#9c27b0; }
       & .sw-ability div { font-size:16px; opacity:.7; border:none; }
@@ -86,6 +86,12 @@ body:has([data-skin=classic]) {
         & h3, & .sw-stat { -webkit-text-stroke:.012em #1e1e28; }
       }
       & .sw-stat span { float:right; }
+      @media (max-resolution:1.5dppx) {
+        &[data-tab=Stats] {
+          & .sw-entry { -webkit-text-stroke-width:.015em; }
+          & h3, & .sw-stat { -webkit-text-stroke-width:0; }
+        }
+      }
       & progress { height:16px; border:0; border-radius:4px; margin-top:2.4px; overflow:hidden; appearance:none; background:#0005; --fill:linear-gradient(90deg,#e74c3c,#c0392b); }
       & .sw-stat + .sw-stat progress { --fill:linear-gradient(90deg,#3498db,#2980b9); }
       & progress::-webkit-progress-bar { background:transparent; }
@@ -236,6 +242,7 @@ body:has([data-skin=classic]) {
     & div { color:var(--glow); font:bold 28.8px/33px var(--typewriter);margin-top:8px; }
     & strong { -webkit-text-stroke:.018em #090909; }
     & div { -webkit-text-stroke:.012em #090909; }
+    @media (max-resolution:1.5dppx) { & strong { -webkit-text-stroke-width:.009em; } }
     & small {
       font:20.8px/23px var(--typewriter);margin-top:32px;color:rgba(255,255,255,.5);
       animation:acquisition-pulse 2s ease-in-out calc(0ms - var(--acquisition-age)) infinite paused;
