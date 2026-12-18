@@ -47,6 +47,12 @@ test('Manga keeps the selected answer until feedback ends and reserves the tarot
   const bottom = await page.locator('.sw-card:visible,[data-slot^=card-detail-]:visible').evaluateAll(nodes =>
     Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
   expect(footer?.y).toBeGreaterThanOrEqual(bottom);
+  await page.locator('[data-slot=control-0]:visible').tap();
+  await expect(page.locator('.sw-card:visible')).toHaveCount(0);
+  const hint = await page.locator('[data-slot=log-1]:visible').boundingBox();
+  const next = await page.locator('[data-slot=control-0]:visible').boundingBox();
+  if (!hint || !next) throw Error('Missing tarot hint or Continue');
+  expect(next.y - hint.y - hint.height).toBeCloseTo(30, 0);
 });
 
 for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }]) {

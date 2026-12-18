@@ -50,9 +50,10 @@
       &:has([data-slot=card-name-2][data-shown=false]) .sw-card:nth-child(3 of .sw-card) { display:none; }
     }
     & [data-part=shade] { background:linear-gradient(135deg,#16052cdd,#2c1642dd); }
-    & [data-slot=endingTitle], &[data-spread] :is([data-slot=log-0],[data-slot=log-1]) { display:none; }
-    &[data-spread]:not([data-complete]) [data-action=next] { background:none; border:none; }
+    & [data-slot=endingTitle] { display:none; }
+    &[data-spread]:not([data-complete]) [data-action=next] { background:none; border:none; & .sw-slot-text { margin:0; } }
     &[data-revealed]:not([data-complete]) [data-action=next] { opacity:0; }
+    & [data-slot=log-1] { opacity:1; }
     & [data-slot^=card-detail] .sw-slot-text { transform:skewX(-7deg); }
   }
 }

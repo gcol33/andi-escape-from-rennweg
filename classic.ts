@@ -133,11 +133,20 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
     };
   });
   const hint = tarot && labels[0] === 'Click to reveal';
+  const readingHint = tarot && title !== '';
+  const size = p ? 20 : Math.max(19.2, W * .0228);
+  const continueH = 26 + Math.round(size * 1.14);
+  const width = Math.min((W - 40) * .9, title.length * size * .6 + 1);
+  const rows = readingHint ? wrappedRows(title, width, size * .6) : 1;
+  const height = Math.min(H - 48 - continueH, rows * 1.8 * size);
+  const hintY = (H - height - continueH - 30) / 2;
   const panel = {
-    controls: [hint ? copy(centre(144, p ? H / 2 - 72 : 0, 26), 16) :
+    controls: [readingHint ? copy(centre(66 + size * 4.8, hintY + height + 30, continueH), size, 1, white, 700)
+      : hint ? copy(centre(144, p ? H / 2 - 72 : 0, 18), 16) :
       copy(centre(Math.min(W - 20, p ? 162 : 170.5), H - button, button), p ? 20 : 21.76)],
     log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
-      copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, tarot ? '#ffd700' : white)],
+      readingHint ? copy(centre(width, hintY, height), size, rows, '#ffd700') :
+        copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, white)],
   };
   const endingTitle = screen === 'ending' && title ? endingBox(title, W, H, reading, advance)
     : screen === 'quiz' ? quiz.progress : label(centre(W, 4, 33), 28.8, '#ddd', 400, .05);
@@ -212,7 +221,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const entryW = W / 2 - 30;
   const listTop = logY + (short ? 43 : 54);
   const first = Math.min(p ? 73.6 : 79.6, (backY - listTop - 34) / 3 + 10);
-  const rest = (backY - listTop - 34 - first) / 2;
+  const rest = Math.min(59.2, (backY - listTop - 34 - first) / 2);
   const entry = (i: number) => {
     const row = Math.floor(i / 2);
     return rect(26 + i % 2 * (entryW + 8), listTop + (row ? first + 16 + (row - 1) * (rest + 16) : 0), entryW, row ? rest : first);

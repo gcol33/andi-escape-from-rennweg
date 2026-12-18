@@ -13,7 +13,7 @@
   & [data-slot=taunt] .sw-slot-text { transform:skewX(-7deg); }
   &:has([data-action=main][data-shown=true]) {
     & [data-slot=round] { display:block;z-index:8; }
-    & [data-slot^=log-], & [data-slot^=die-], & [data-slot=taunt], & .sw-status { display:none; }
+    & [data-slot^=die-], & [data-slot=taunt], & .sw-status { display:none; }
     & [data-slot^=control-] {
       background:#ffffff1a;
       border:0;
