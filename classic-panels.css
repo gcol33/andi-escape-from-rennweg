@@ -53,6 +53,8 @@
     & [data-slot=endingTitle] { display:none; }
     &[data-spread]:not([data-complete]) [data-action=next] { background:none; border:none; & .sw-slot-text { margin:0; } }
     &[data-revealed]:not([data-complete]) [data-action=next] { opacity:0; }
+    -webkit-tap-highlight-color:transparent;
+    & [data-slot]:not([role=button]) { pointer-events:none; }
     & [data-slot=log-1] { opacity:1; }
     & [data-slot^=card-detail] .sw-slot-text { transform:skewX(-7deg); }
   }

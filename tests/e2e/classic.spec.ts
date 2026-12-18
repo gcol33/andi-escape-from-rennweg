@@ -53,6 +53,8 @@ test('Manga keeps the selected answer until feedback ends and reserves the tarot
   const next = await page.locator('[data-slot=control-0]:visible').boundingBox();
   if (!hint || !next) throw Error('Missing tarot hint or Continue');
   expect(next.y - hint.y - hint.height).toBeCloseTo(30, 0);
+  await page.locator('[data-slot=control-0]:visible').tap();
+  await expect(page.locator('.sw-stage')).not.toHaveAttribute('data-screen', 'tarot');
 });
 
 for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }]) {
