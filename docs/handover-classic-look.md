@@ -6,9 +6,21 @@
 
 I keep the black page, title, framed picture, reading controls, text box, buttons, battle panels, proportions, colours and typefaces. I use readability and touch usability to judge adjustments to spacing and timing. I treat the tiny phone MENU and cropped subjects as live bugs. The comparison tables below describe earlier builds.
 
+## Phone controls and picture framing
+
+I classified the tiny MENU and cropped people as “live bug, fixed”. On phones MENU uses 12 px bold Courier Prime, a 2 px border and the same 24 px height as the neighbouring controls. Its invisible touch extension gives it a 48 × 44 px target. The desktop header retains its own sizing. The Files overlay hides the inactive game controls underneath it. It uses the full virtual stage. SceneWeaver suspends the picture crop until Files closes.
+
+I use subjects.json for the source dimensions and left, top, right and bottom bounds of each main subject in source pixels. The classic layout computes one crop per image and viewport. It reserves space for the reading row, health panels, speech, the ending heading and the cat. The same picture uses the same bounds throughout. The original photograph limits headroom. Wide groups and short landscape screens sometimes need plain margins to keep the subject intact.
+
+The engine pin is afdbf86775853f9e0e6e219aa7216f82b68c1548. In the local comparison repo I use phone-audit.py with an output label and ANDI_BUILD_DIR pointing to a staged build. It records text below 10 CSS px and targets below 32 CSS px in out/phone-*.tsv. phone-art.py checks subject bounds and saves contact sheets in out/framing-*.jpg. It includes the source pictures omitted by the game build and removes its temporary copies on exit. I use journey.py for the six touch routes. The full browser matrix and the separate playability review belong to the next round.
+
+I checked 980 screen states at 390 × 664, 974 at 412 × 839 and 802 at 839 × 412. The final scan recorded no small labels or undersized targets. Larger landscape type adds pages. The four picture sheets cover 84 source images, 13 battles, three additional phase images, five cat sprites and 22 endings each.
+
+I ran 338 engine and 97 game unit tests. I checked the engine in eight browser tests per browser. In Andi I ran 62 tests per browser during development and repeated the affected checks in a final set of 24 per browser, including Files coverage and its Close button. All six touch journeys passed on the staged release.
+
 ## Whole fights and developer themes
 
-The game pins SceneWeaver 29a8d393f0d98ab3caaeb34cd1e3a8ed634e092a. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
+I used SceneWeaver 29a8d393f0d98ab3caaeb34cd1e3a8ed634e092a for the earlier whole-fight checks. I kept the served preview intact during verification. The developer chord is q+w+e+r+t. Andi reads the live andi_vn_theme key. A theme set only through an earlier preview defaults to manga. A valid live preference persists.
 
 I compared the default battles with scripted rolls through the outcome. The action traces in out/look/fights.json include extra enemy replies during lost turns. A normal guard in the live facade drops its 0.5 multiplier before ordinary moves. The block-control run supplies that one missing value to the live engine. The main guard runs retain the original behavior for comparison.
 
