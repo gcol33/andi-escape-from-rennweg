@@ -43,6 +43,12 @@ test('Manga command fields fit their button across rotations', async ({ page }) 
       expect(names).toEqual(action === 'skill' ? ['Short Rest', '0 MP'] : ['Aspirin', '+6 HP']);
       await expect(button).toHaveAccessibleName(names.join(' '));
       if (action === 'skill') await expect(button).toHaveAttribute('aria-disabled', 'true');
+      if (action === 'item') {
+        const image = button.locator('img');
+        await expect(image).toHaveAttribute('src', 'game/assets/icons/emoji/1f48a.svg');
+        await image.evaluate((img: HTMLImageElement) => img.decode());
+        expect((await image.boundingBox())?.width).toBeCloseTo(28.56, 1);
+      }
       const [a, b] = await fields.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
       expect(action === 'skill' ? b.top - a.bottom : b.left - a.right).toBeGreaterThanOrEqual(0);
       await page.locator('[data-action=main]:visible').tap();

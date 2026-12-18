@@ -82,7 +82,7 @@ function wrappedRows(text: string, width: number, step: number) {
 function questionPanel(W: number, H: number, p: boolean, question: string, answers: readonly string[]) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
   const inner = W - (p ? 32 : 64);
-  const questionWidth = inner * (p ? .95 : .9);
+  const questionWidth = Math.min(inner * (p ? .95 : .9), Math.max(1, question.length) * (p ? 32 : 40) * .6001);
   const answerWidth = Math.min(480, inner * .9);
   const questionSize = p ? 32 : 40;
   const answerSize = p ? 27.2 : 32;
@@ -191,7 +191,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const extra = p && count > 1 ? 30 : !p && w <= 900 && count > 1 ? 22 : 26;
     return n * Math.round(choiceSize * 1.12) + extra;
   });
-  const space = (p ? 128 : 64) - (choiceRows - 1) * 8;
+  const space = (p ? 128 : 72) - (choiceRows - 1) * 8;
   const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
   let next = H - (p ? 72 : 36) - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
   const positions = desired.map(height => {
@@ -297,7 +297,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     viewport: {
       skin: 'classic', frame, cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
+      variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
+        'hit-y': Math.max(3 * logFont, H * (.85 - Math.round(H - logY) / height)), border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {

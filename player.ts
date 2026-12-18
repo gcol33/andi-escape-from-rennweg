@@ -14,6 +14,7 @@ export const player: PlayerOptions = {
     ],
   },
   theme: 'manga',
+  developerIntents: { termination_notice: 'Big Attack', policy_barrage: 'Multi-Hit', call_intern: 'Summon' },
   developerThemeKey: 'andi_vn_theme',
   wakePrefix: 'Your eyes open. ',
   icons: Object.fromEntries(Object.entries({

@@ -1,22 +1,32 @@
 #app [data-skin=classic][data-screen=battle]:not([data-menu]) {
-  & .sw-change { position:absolute;left:calc(100% + 6px);top:50%;font:bold 24px/1 var(--mono);color:#ff5349;text-shadow:1px 1px 2px black; }
-  & [data-slot=foe] .sw-change { left:auto;right:calc(100% + 6px); }
+  & .sw-change {
+    position:absolute;z-index:8;pointer-events:none;left:var(--hit-player);top:var(--hit-y);
+    color:#ff4444;font:bold var(--hit-size)/1.15 var(--mono);
+    text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;
+    animation:damage-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age));
+  }
+  & .sw-change[data-target=foe] { left:55.5%; }
+  & .sw-change::before { content:attr(data-hit);position:absolute;bottom:1.75em;left:50%;transform:translateX(-50%);color:#ffd700; }
+  & .sw-change[data-hit="CRIT!"]::before { color:#ff4444;text-shadow:0 0 8px #f80; }
+  & .sw-change.miss { color:#888; }
   & [data-part=locked] {
     display:grid;place-content:center;border:1px dashed #fff3;border-radius:4px;background:#ffffff08;
     font:16px/1.2 var(--mono);color:#888;text-align:center;z-index:7;opacity:.5;
     &::before { content:'???'; }
     &::after { content:'Locked';font-size:11px; }
   }
-  @media (orientation:landscape) and (max-height:500px) {
-    & :is([data-slot=hero],[data-slot=foe]) .sw-change { left:40%;right:auto;top:24px;z-index:3; }
-  }
-  & .sw-change.heal { color:#6f6; }
+  & .sw-change.heal { color:#4caf50; }
   & [data-tone=hit] svg { color:#ffd700; }
   & [data-tone=damage] svg { color:#ff4444; }
   & [data-tone=heal] svg { color:#4caf50; }
   & [data-tone=status] svg { color:#ff9800; }
   & [data-tone=neutral] svg { color:#888; }
   & [data-face]::after { color:#aaa; }
+  & [data-modifier]::before {
+    content:attr(data-modifier);position:absolute;left:100%;top:0;white-space:pre;
+    color:#ff4444;font:bold .8em/1.2 var(--mono);
+    animation:critical-modifier .8s both paused;animation-delay:calc(-1 * var(--modifier-age));
+  }
   & [data-face] svg { opacity:0; }
   & [data-face]::after { content:attr(data-face);position:absolute;inset:0; }
   &[data-turn] [data-slot^=control-] { opacity:.5; }
@@ -126,4 +136,17 @@
   from { opacity:0;transform:none; }
   1% { opacity:1; }
   to { opacity:0;transform:translateY(-100px) scale(.3); }
+}
+
+@keyframes critical-modifier {
+  0%,100% { opacity:0;transform:scaleX(0);transform-origin:left; }
+  31%,68.75% { opacity:1;transform:scaleX(1);transform-origin:left; }
+}
+
+@keyframes damage-float {
+  0% { opacity:1;transform:translate(-50%,0); }
+  8% { opacity:1;transform:translate(-50%,-5px); }
+  15% { transform:translate(-50%,-15px); }
+  50% { opacity:1;transform:translate(-50%,-40px); }
+  100% { opacity:0;transform:translate(-50%,-80px); }
 }
