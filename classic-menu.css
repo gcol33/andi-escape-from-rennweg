@@ -40,24 +40,25 @@ body:has([data-skin=classic]) {
     & header button { margin:0;width:24px;height:24px;border-radius:50%;padding:0;line-height:16px; }
     & nav {
       flex:none;
-      flex-wrap:nowrap;
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
       gap:0;
-      overflow:auto;
-      scrollbar-width:none;
+      overflow:clip;
       background:#0003;
       border-bottom:1px solid #ffffff1a;
       & button {
-        margin:0;flex:1 0 25%;box-sizing:border-box;white-space:nowrap;min-width:max-content;
+        margin:0;box-sizing:border-box;white-space:nowrap;min-width:0;min-height:34px;
         background:transparent;
         border:0;
         border-radius:0;
         border-bottom:2px solid transparent;
-        font:inherit;
-        color:#fff9;
-        padding:8px;
+        font:bold clamp(12px,calc(var(--sw-frame-width) / 34),28px)/1.2 var(--typewriter);
+        color:#fffc;
+        padding:6px 1px;
       }
-      @media (orientation:landscape) {
-        & button:nth-child(-n+3) { flex-basis:min(25%, (100% - 7ch - 16px) / 3); }
+      @media (orientation:portrait) {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        & button { font-size:clamp(12px,calc(var(--sw-frame-width) / 21),22px); }
       }
       & button[aria-pressed=true] { border-color:white;color:white;background:#ffffff1a; }
     }
@@ -103,7 +104,6 @@ body:has([data-skin=classic]) {
     }
     @media (orientation:portrait) {
       & header { font-size:32px;line-height:37px; }
-      & nav button { font:28.8px/33px var(--typewriter);padding:6.4px; }
       & section { padding:12px; }
     }
   }
