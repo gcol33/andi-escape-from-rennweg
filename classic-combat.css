@@ -97,7 +97,7 @@
   &[data-rolling]:not([data-result]) [data-slot^=control-] { opacity:.5; }
   &[data-result] [data-slot^=control-] { opacity:1; }
   @media (orientation:landscape) and (max-height:500px) {
-    &[data-speaking] :is([data-slot^=log-],[data-slot^=die-],.sw-status) { visibility:hidden; }
+    &[data-speaking] :is([data-slot^=log-],[data-slot^=die-],.sw-status) { opacity:0; }
   }
   @media (max-height:500px) { & .sw-status { top:90px;left:12px;width:95%;z-index:7; } }
 }
