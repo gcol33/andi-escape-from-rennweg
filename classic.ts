@@ -1,8 +1,13 @@
+import content from './content.json' with { type: 'json' };
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
 // Use the same subpixel grid for both edges of a centred frame.
 const snap = (px: number) => Math.round(px * 32) / 32;
 const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
+const inventoryActions = new Set([
+  ...Object.values(content.battleItems).map(item => item.name),
+  ...content.playerConfig.skills.filter(skill => 'consumesItem' in skill && skill.consumesItem).map(skill => skill.id),
+]);
 const ink = '#0a0a0a';
 const white = '#fff';
 function label(box: Rect, sizePx: number, color = white, weight = 700, tracking = 0) {
@@ -209,6 +214,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
   const sprite = Math.min(artH, W * .7, 400);
   const submenu = commands.includes('main');
+  const items = submenu && (commands[0] === 'main' || commands.some(input => inventoryActions.has(input)));
   const short = H < 400;
   const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
@@ -221,7 +227,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
   const backH = p ? 46 : Math.round(menu * 1.12) + 18;
-  const backY = H - (p ? 20 : 24) - backH;
+  const backY = H - (p ? 20 : 24) - backH + (items ? 4 : 0);
+  const itemTop = logY + 50;
+  const itemH = Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
   const entryW = W / 2 - 30;
   const listTop = logY + (short ? 43 : 34 + Math.round(logFont * 1.125));
   const first = Math.min(73.6 + Math.max(0, logFont - 17.6) * 2.2, (backY - listTop - 34) / 3 + 10);
@@ -233,6 +241,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
     if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : menu);
+    if (items) {
+      return { ...copy(rect(24, itemTop + i * itemH, W - 48, itemH - 4), 17.6), paddingX: 12, align: 'start' as const };
+    }
     if (submenu) {
       return copy(entry(i), logFont, 2, action ? white : '#888');
     }
@@ -241,7 +252,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
       commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
   });
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
-  const round = label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
+  const round = items ? label(rect(24, logY + 20, W - 48, 25), 16, '#f39c12')
+    : label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
   const speechSize = p ? 19.2 : Math.min(28.8, Math.max(19.2, W * .02286));
   const speechWidth = Math.min(.95 * W, Math.max(120, title.length * .6 * speechSize + 40));
   const speechRows = Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
@@ -263,6 +275,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
+        ...(items ? { inventory: rect(24, itemTop, W - 48, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
         ...(submenu && labels[4] === '??? Locked' ? { locked: entry(5) } : {}),
         picture: rect(frame.x - border, frame.y - border, width, height),
         reading: rect(0, y - header - 4, W, H - y + header + 4),

@@ -26,7 +26,10 @@
       & .sw-slot-text { margin:0 -1.5px; }
       &[data-action=""] { border:1px dashed #fff3;background:#ffffff08; }
       &[data-action=main] { background:#646464b3;border:1px solid #ffffff4d; }
-      &[data-action=main]::before { display:block;background:white;width:12px;height:12px; }
+      &[data-action=main]::before {
+        display:block;position:absolute;top:50%;left:calc(50% - 3.5em);
+        transform:translateY(-50%);background:white;width:12px;height:12px;
+      }
     }
   }
   & [data-action=limit], & [data-action=summon] { background:linear-gradient(#ffbd38,#b57200);border-color:#a96700; }
@@ -36,8 +39,14 @@
   }
   & .sw-status:empty { display:none; }
   &:has([data-action=main][data-shown=true]) [data-slot=taunt] { display:none; }
-  &:has([data-slot=control-0][data-action=main]) [data-part=combat]::before {
-    content:'No items available';position:absolute;top:50px;left:24px;right:24px;padding:8px;
+  & [data-part=inventory] { z-index:7;pointer-events:none; }
+  &:has([data-part=inventory]) [data-slot=round] { border-bottom:1px solid #fff3; }
+  &:has([data-part=inventory]) [data-slot^=control-][data-action]:not([data-action=main]) {
+    background:rgba(255,255,255,.1);border:0;
+    & .sw-slot-text { margin:0; }
+  }
+  &:has([data-slot=control-0][data-action=main]) [data-part=inventory]::before {
+    content:'No items available';display:block;padding:6px;
     background:#ffffff0d;color:#888;text-align:center;font:16px var(--mono);
   }
   & .sw-ally { z-index:5;left:auto;top:28%;right:5%;width:32%;height:21%;font:14px var(--mono); }
