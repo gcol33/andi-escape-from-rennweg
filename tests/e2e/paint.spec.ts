@@ -1,4 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
+import { THEMES } from 'sceneweaver/theme/themes';
 import { player } from '../../player.ts';
 
 const gate = player.gate as NonNullable<typeof player.gate>;
@@ -217,9 +218,22 @@ async function frame(page: Page, name: string) {
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([size.width * 3, size.height * 3]);
 }
 
-async function panels(page: Page, name: string) {
+async function allThemes(page: Page, name: string) {
+  const stage = page.locator('.sw-stage');
+  const start = THEMES.findIndex(theme => theme.id === 'manga');
+  const cycle = [...THEMES.slice(start), ...THEMES.slice(0, start)];
+  for (const [i, theme] of cycle.entries()) {
+    if (i) await page.locator('[data-slot=hud-theme]').tap();
+    await expect(stage).toHaveAttribute('data-theme', theme.id);
+    await panels(page, theme.id === 'manga' ? name : theme.id + '-' + name, theme.ui.family);
+  }
+  await page.locator('[data-slot=hud-theme]').tap();
+  await expect(stage).toHaveAttribute('data-theme', 'manga');
+}
+
+async function panels(page: Page, name: string, family: string) {
   await frame(page, name);
-  const errors = await page.evaluate(() => {
+  const errors = await page.evaluate(family => {
     const issues: string[] = [];
     for (const id of ['hero', 'foe']) {
       const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']');
@@ -227,6 +241,13 @@ async function panels(page: Page, name: string) {
       const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')];
       const rect = panel.getBoundingClientRect();
       if (fields.length !== (id === 'hero' ? 7 : 4)) issues.push(id + ' missing independent fields');
+      for (const path of panel.querySelectorAll('.sw-line path')) {
+        const ink = path.getBoundingClientRect();
+        for (const bar of panel.querySelectorAll('.sw-meter')) {
+          const track = bar.getBoundingClientRect();
+          if (ink.bottom >= track.top && ink.left < track.right && ink.right > track.left) issues.push(id + ' touches meter');
+        }
+      }
       const boxes = fields.map(f => f.getBoundingClientRect());
       for (const [i, a] of boxes.entries()) {
         if (a.left < rect.left || a.top < rect.top || a.right > rect.right || a.bottom > rect.bottom) issues.push(id + ' outside');
@@ -238,8 +259,9 @@ async function panels(page: Page, name: string) {
     const status = document.querySelector<HTMLElement>('.sw-status');
     if (!status) throw Error('Missing status');
     if (status.getBoundingClientRect().height < 13) issues.push('small status');
+    if (!getComputedStyle(status).fontFamily.includes(family)) issues.push('incorrect status face');
     return issues;
-  });
+  }, family);
   expect.soft(errors, name).toEqual([]);
 }
 
@@ -247,12 +269,12 @@ for (const [scene, route, seed] of fights) {
   test('phone panels ' + scene, async ({ page }) => {
     await enter(page, 'manga', seed);
     await play(page, route, [scene]);
-    await panels(page, scene);
+    await allThemes(page, scene);
     const size = page.viewportSize();
     if (!size) throw Error('Missing viewport');
     await page.setViewportSize({ width: size.height, height: size.width });
     await expect(page.locator('.sw-stage')).toHaveAttribute('data-orientation', 'landscape');
-    await panels(page, scene + '-wide');
+    await allThemes(page, scene + '-wide');
   });
 }
 
