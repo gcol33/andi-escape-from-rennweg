@@ -81,7 +81,7 @@
     -webkit-tap-highlight-color:transparent;
     & [data-slot]:not([role=button]) { pointer-events:none; }
     & [data-slot=log-1] { opacity:1; }
-    & [data-slot^=card-detail] .sw-slot-text { transform:skewX(-7deg); }
+    & [data-slot^=card-detail] .sw-line { transform:skewX(-7deg); }
   }
 }
 

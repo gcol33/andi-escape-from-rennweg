@@ -81,4 +81,13 @@ test('card readings fit at a readable size on a landscape phone', async ({page})
     items.map(item => parseFloat(getComputedStyle(item.querySelector('.sw-glyph') as HTMLElement).fontSize)));
   expect(sizes).toHaveLength(3);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10);
+  const margin = await page.locator('.sw-stage').evaluate(stage => {
+    const frame = stage.getBoundingClientRect();
+    const glyphs = [...stage.querySelectorAll('[data-slot^=card-detail-] path')];
+    return Math.min(...glyphs.map(glyph => {
+      const ink = glyph.getBoundingClientRect();
+      return Math.min(ink.left - frame.left, frame.right - ink.right);
+    }));
+  });
+  expect(margin).toBeGreaterThanOrEqual(2);
 });
