@@ -63,6 +63,8 @@
     background-size: cover;
     background-position: center;
     background-blend-mode: normal;
+    box-shadow: inset var(--matte-left,0px) 0 var(--black),inset calc(-1 * var(--matte-right,0px)) 0 var(--black),
+      inset 0 var(--matte-top,0px) var(--black),inset 0 calc(-1 * var(--matte-bottom,0px)) var(--black);
     z-index: 1;
   }
   & .sw-sprites {

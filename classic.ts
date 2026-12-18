@@ -1,3 +1,4 @@
+import { framing } from './framing.ts';
 import { itemIcons } from './item-icons.ts';
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
@@ -13,7 +14,7 @@ function label(box: Rect, sizePx: number, color = white, weight = 700, tracking 
 
 function panels(p: boolean, W: number, H: number) {
   const edge = p ? 8 : 12;
-  const width = p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
+  const width = H < 400 ? W * .30 : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
   const number = p ? 40 : 40.8;
@@ -216,7 +217,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const short = H < 400;
   const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
-  const logY = submenu ? Math.max(0, H - 352) : H - logH - (p ? 113.4 : 137.4);
+  const logEdge = H - logH - (p ? 113.4 : 137.4);
+  const logY = submenu ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
   const logTop = logY + 11 + .4 * logFont + (p ? rowH + 4 : 0);
   const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logTop,
@@ -285,9 +287,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
   const { gauges, ...stats } = panels(p, W, H);
   const hero = stats.hero;
-  const clear = (W - speechWidth) / 2 >= hero.x + hero.width;
-  const bottom = clear ? hero.y + hero.height : hero.y - 8;
-  const speechY = short ? hero.y + hero.height + 4 : Math.max(78, bottom - speechHeight);
+  const speechY = logEdge + (logH + 10 - speechHeight) / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
   const hitY = Math.max(3 * logFont, H * (.85 - Math.round(H - logY) / height));
@@ -298,7 +298,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
-      skin: 'classic', frame, cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
+      skin: 'classic', frame,
+      crop: screen === 'battle' ? framing(frame, logEdge, p, stats) : framing(frame, y - header - 4, p),
+      cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
         'hit-y': hitY, 'hero-hit-y': Math.min(hitY, hero.y - 1.4 * logFont), 'compact-hit-y': hero.y + hero.height,
