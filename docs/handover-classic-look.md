@@ -2,9 +2,9 @@
 
 ## Current clock and combat review
 
-The candidate uses SceneWeaver 299eec1fedaf39d2ca691331c535ad797e4d501e. The staged build is in ../andi-compare-2026/out/look/preview. The served dist is unchanged. Earlier verification notes below describe their respective builds.
+The candidate uses SceneWeaver c29658e93e47fe5d5c3056fd4d9f8d53cc83369c. The staged build is in ../andi-compare-2026/out/look/preview. The served dist is unchanged. Earlier verification notes below describe their respective builds.
 
-The player and enemy each have a separate message and impact. The dice result stays on screen for 500 ms after typing. Ordinary messages stay for 1,200 ms. The 300 ms shake starts at damage, within that hold. The Aspirin check goes through the item menu at 4/42 HP. The live dice style rolls 6, displays HEALED! and sets a five-turn cooldown. The two other styles only look up BattleData skills. Short Rest and the five consumable skills defined on the character are disabled there. BattleCore.checkBattleEnd checks enemy HP first. A simultaneous knockout from recoil is a win.
+The player and enemy each have a separate message and impact. The ordinary log runs at 25 characters per second. BattleDiceUI schedules the next character every 25 milliseconds, starting immediately. All 65 live D&D fumble samples show “Andi rolled 1 FUM” at 3,480 ms. The candidate reproduces that frame. The layout engine anchors the full block of landscape log lines to the bottom of its slot. A single line uses the second row. Longer text can use both rows. A CSS offset moved the displayed glyphs 36.9 px away from their measured coordinates. The block alignment is part of the shaped layout. The dice result stays on screen for 500 ms after typing. Ordinary messages stay for 1,200 ms. The 300 ms shake starts at damage, within that hold. The Aspirin check goes through the item menu at 4/42 HP. The live dice style rolls 6, displays HEALED! and sets a five-turn cooldown. The two other styles only look up BattleData skills. Short Rest and the five consumable skills defined on the character are disabled there. BattleCore.checkBattleEnd checks enemy HP first. A simultaneous knockout from recoil is a win. Anna and Stefan stay in the opening phase through healing in their coffee encounters. Enemy damage checks the phase threshold and selects the corresponding damage die.
 
 The opening attack probes cover 13 encounters across three styles. The normal-grade D&D skill probes cover five moves. I also compare both-zero results, skill availability and configured destinations. I keep samples with different health, phase, or roll states out of the matched count. See out/look/balance.md, state-review.json, panel-ink.json and index.html in the comparison repo.
 
@@ -34,7 +34,15 @@ The five opening comparisons cover all viewports. Lockout, result and tarot sizi
 
 Engine browser checks passed 231 cases each in Chromium, Firefox and WebKit. The Andi matrix started against b60f2fc in out/stage-game. Further changes to the lockout, tarot, timing prompts, ending type and dev controls are in out/look/preview. Chromium showed a Theme combobox in the accessibility tree. The exact label query found zero elements. The test now selects the combobox by its accessible name. Rerun the affected checks against the final build. Compare the 139 compiled scene definitions to the archive using atlas_verify.py compile. The content report retains the historical browser captures and its original build IDs.
 
-## Manga candidate
+### Final verification
+
+The staged comparison used game 708d80a and engine c29658e. The 139 compiled scene definitions match the content archive. I ran 336 engine unit tests, 95 game unit tests and both projects' type checks, lint and builds. Chromium, Firefox and WebKit each passed 231 engine and 366 game tests. The landscape group defeat path checked 2,418,898 rectangles per browser after block alignment moved into the layout engine. The three tap paths passed on both phone profiles. All 195 measured dice log rows are within 0.03 CSS px of live.
+
+The visual report has 3,972 rows. It separates 2,341 rows clear on mapped checks, 795 with only accepted differences, 582 exclusions and 254 comparable rows with findings. Of the 290 previously mismatched states, 120 have counterparts and 170 have individual reasons for exclusion. The 254 include 195 drawings of the item capsule. Other findings include alternate-style phase art and speech, notices, developer controls, reset backgrounds, two desktop choice groups, quiz question bounds, one hyphenated answer and tarot hints. The 412 px ink ratios range from 0.967 to 1.044. Fitted quiz text has less ink on shorter phones.
+
+The combat tests compare 1,456 opening attacks and 2,600 normal-grade timed skill attacks. I checked debits, available skills and knockout priority. Later enemy decisions, stacked effects and other timing grades still need equivalent traces. The candidate uses fixed positions during critical damage, including cases where live animates a multiplier into the number. The live arrangement of floating numbers, bubbles and phase changes is still visible in some side-by-side pairs. I kept the served build unchanged.
+
+## Earlier Manga candidate
 
 Andi 76382a3 uses SceneWeaver 2caaf9e3181f63668afede711dd53da47f6daae6. The packaged game now fills the black background at fractional WebKit frame widths. The earlier black SVG left a one-pixel seam at 1280 × 720. The inspection checks both black and white underneath the full viewport.
 
