@@ -5,6 +5,12 @@ async function verify(page: Page, screen: string, click: string) {
   const marker = page.locator(screen === 'gate' ? '#password-container' : '.sw-game-title');
   const initial = await marker.boundingBox();
   expect(initial).toBeTruthy();
+  const reset = page.locator('[data-part=reset]');
+  const resetBox = screen === 'gate' ? null : await reset.boundingBox();
+  if (resetBox) expect(await reset.evaluate(el => {
+    const b = el.getBoundingClientRect();
+    return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === el;
+  })).toBe(true);
   const geometry = await page.evaluate(() => {
     const issues: string[] = [];
     for (const box of document.querySelectorAll<HTMLElement>('.sw-host, .sw-stage')) {
@@ -26,6 +32,7 @@ async function verify(page: Page, screen: string, click: string) {
   expect.soft(geometry, screen).toEqual([]);
   const controls = page.locator('.sw-host :is(button,input,[tabindex="0"]):visible:not(:disabled)');
   const total = await controls.count();
+  await controls.first().focus();
   const seen = new Set<number>();
   for (let i = 0; i < total + 2 && seen.size < total; i++) {
     await page.keyboard.press('Tab');
@@ -40,6 +47,7 @@ async function verify(page: Page, screen: string, click: string) {
     el.scrollTop = el.scrollLeft = 10000;
     return el.scrollTop !== 0 || el.scrollLeft !== 0;
   }));
+  if (resetBox) expect.soft(await reset.boundingBox(), screen + ' reset').toEqual(resetBox);
   expect.soft(shifted, screen + ' forced scroll').toBe(false);
   expect.soft(await marker.boundingBox(), screen + ' forced scroll').toEqual(initial);
 }
