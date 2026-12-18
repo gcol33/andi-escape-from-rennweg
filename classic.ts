@@ -242,7 +242,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   });
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
   const round = label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
-  const speechSize = p ? 19.2 : Math.max(19.2, W * .0228);
+  const speechSize = p ? 19.2 : Math.min(28.8, Math.max(19.2, W * .02286));
   const speechWidth = Math.min(.95 * W, Math.max(120, title.length * .6 * speechSize + 40));
   const speechRows = Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
   const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));

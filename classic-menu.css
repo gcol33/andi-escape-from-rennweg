@@ -176,14 +176,31 @@ body:has([data-skin=classic]) {
   &:has(.sw-prompt[data-sound=""]:not([hidden])) [data-result] .sw-outcome { visibility:hidden; }
   & .sw-prompt:not([hidden]):has(.sw-timing) {
     top:calc(var(--sw-frame-y) + var(--sw-frame-height) / 2);
-    width:min(80%, 500px, var(--sw-frame-width) * .8);
+    width:min(500px, var(--sw-frame-width) * .8);
+    box-sizing:border-box;
     padding:20px;
     background:rgba(0,0,0,.9);border:2px solid red;border-radius:12px;
     color:white;box-shadow:0 0 20px #f006;
-    display:grid;grid-template-columns:1fr auto;
+    display:grid;grid-template-columns:100%;gap:0;
     & strong {
-      grid-column:1/-1;color:red;letter-spacing:4px;
-      text-shadow:0 0 10px currentColor;font-size:min(24px,5vw);
+      color:red;letter-spacing:4px;
+      text-shadow:0 0 10px currentColor;font:bold 24px/27px var(--typewriter);
+    }
+    & output { grid-row:3;font:bold 40px/45px var(--typewriter); }
+    & div:not(.sw-timing) {
+      grid-row:4;
+      color:#fffb;font:14.4px/20px var(--typewriter);margin:8px 0;
+      &::before { content:'HIT RED - Press '; }
+      &::after { content:' or CLICK'; }
+    }
+    & .sw-timing i { width:6px;top:-2px;bottom:-2px; }
+    @media (orientation:portrait) {
+      width:calc(var(--sw-frame-width) * .85);
+      top:calc(var(--sw-frame-y) + var(--sw-frame-height) * .4);
+      padding:16px;
+      & strong { font-size:19.2px;line-height:22px; }
+      & div:not(.sw-timing) { padding:0 14px;min-height:40px; }
+      & .sw-timing.sw-timing { height:32px;margin:12px 0; }
     }
     & .sw-timing {
       grid-column:1/-1;grid-row:2;height:40px;width:100%;margin:16px 0;
@@ -191,6 +208,9 @@ body:has([data-skin=classic]) {
         #8b3030 0 calc(var(--target) - var(--perfect)),red 0 calc(var(--target) + var(--perfect)),
         #8b3030 0 calc(var(--target) + var(--good)),#4a4a4a 0 calc(var(--target) + var(--normal)),#1a1a1a 0);
     }
+  }
+  &:has([data-action=defend][data-shown=true]) .sw-prompt:has(.sw-timing) strong::after {
+    content:'ATTACK';display:block;font:14.4px/16px var(--typewriter);margin-top:4px;color:#fffb;letter-spacing:2px;
   }
   & .sw-prompt.sw-obtain {
     --glow:#ffd700;
