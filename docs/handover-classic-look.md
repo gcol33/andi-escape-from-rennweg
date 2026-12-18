@@ -16,7 +16,17 @@ I mark the subject in source pixels in subjects.json. The classic layout compute
 
 I use a two-row menu in portrait and a single row in landscape. The default portrait text box has four lines and prefers sentence boundaries. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep floating damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.
 
-I pin SceneWeaver at a713c25ebf9b0bc04ed8d71e61009815ca81286c. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
+I pin SceneWeaver at 1be587d321ebd1914cd30b36735332edd3e6d466. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
+
+### Delivery C battle messages
+
+I reserve two places between the picture and the original commands. Each can hold two lines. The running message uses the lower place. The previous result appears above it in #bcbcbc on #171717 (9.44:1 contrast). The reducer advances this history when a message starts, including chained enemy replies. A tap completes the active message. A live region announces each completion once. Reduced motion keeps the die value steady.
+
+I fit each message before revealing its glyphs. If the upper roll would fall below 10 CSS px, its result comes from the roll data. A critical multiplier that reaches the first line’s edge can use the second line before its text appears. Speech bubbles cover the log and leave the commands clear.
+
+I use tests/e2e/battle-log.spec.ts for complete turns at 390 × 664, 412 × 839, 839 × 412 and 1280 × 720, critical rolls across all 13 encounters, and mid-message restoration. I run battle-log.py in the comparison repo with ANDI_BUILD_DIR set to a complete build. It reads out/dist-delivery-b for the before pictures and adds recordings to out/improvements/index.html.
+
+I inspected the four recorded turns. All six touch journeys passed on the staged release. SceneWeaver passed 342 unit tests and 231 browser tests per browser. Andi passed 105 unit tests and 385 browser tests per browser. I ran Chromium, Firefox and WebKit. Both repositories passed TypeScript, ESLint and build checks. The browser test checks additions to the live region. I did not run VoiceOver.
 
 ### Delivery B checks
 

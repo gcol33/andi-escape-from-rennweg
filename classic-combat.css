@@ -36,6 +36,16 @@
     background:linear-gradient(to right,#ff4444 4.5ch,#888 4.5ch);background-clip:text;
     animation:critical-modifier .8s both paused;animation-delay:calc(-1 * var(--modifier-age));
   }
+  /* A die near the end of the first row uses the still-hidden row below for its multiplier. */
+  & .sw-line:first-child [data-modifier]::before {
+    --spill: max(0px, 11ch + 10px - var(--modifier-room));
+    left: calc(100% - var(--spill));
+    top: min(100%, round(up, var(--spill), 100%));
+  }
+  /* Eleven Courier Prime characters take 6.6 em, plus the 10 px entrance. */
+  & .sw-line:not(:first-child) [data-modifier]::before {
+    font-size:clamp(10px, (var(--modifier-room) - 10px) / 6.6, 1em);
+  }
   & [data-face] svg { opacity:0; }
   & [data-face]::after { content:attr(data-face);position:absolute;inset:0; }
   &[data-turn] [data-slot^=control-] { opacity:.5; }
@@ -69,7 +79,7 @@
   & .sw-status { display:none; }
   & .sw-background { translate:var(--shake,0) 0; }
   & [data-slot^=log-] { opacity:1;pointer-events:none; }
-  & [data-slot=log-1] { display:none; }
+  &:has([data-action=main][data-shown=true]) [data-slot^=log-] { display:none; }
   &:has([data-action=main][data-shown=true]) [data-slot=taunt] { display:none; }
   & [data-part=inventory] { z-index:7;pointer-events:none; }
   &:has([data-part=inventory]) [data-slot=round] { border-bottom:1px solid #fff3; }

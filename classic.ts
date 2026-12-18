@@ -224,11 +224,17 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const logEdge = Math.min(reading, H - logH - (p ? 113.4 : phone ? 94 : 123.4));
   const logY = submenu ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
-  const logTop = logY + 11 + .4 * logFont + (p ? rowH + 4 : 0);
-  const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logTop,
-    W - 24 - 1.6 * logFont, rowH * (p ? 3 : 2)), logFont, white, 400), paddingX: 0, lines: p ? 3 : 2,
-    align: 'start' as const, blockAlign: p ? 'start' as const : 'end' as const }));
-  for (const slot of log) slot.type.uppercase = false;
+  const commandTop = H - (p || phone ? 88 : 116);
+  const logGap = p ? 10 : 4;
+  const available = commandTop - logEdge;
+  const place = Math.min(rowH * 2, (available - 3 * logGap) / 2);
+  const centre = logEdge + available / 2;
+  const insetX = phone ? 12 : 12 + .8 * logFont;
+  const log = base.log.map((_, i) => {
+    const top = i ? centre - logGap / 2 - place : centre + logGap / 2;
+    const slot = copy(rect(insetX, top, W - 2 * insetX, place), logFont, 2, i ? '#bcbcbc' : white);
+    return { ...slot, align: 'start' as const, blockAlign: i ? 'end' as const : 'start' as const };
+  });
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p || phone ? 36 : 48;
   const backSize = p ? 17.6 : Math.max(compact ? 13 : 0, frameType);
@@ -257,7 +263,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       return copy(entry(i), logFont, 2, action ? white : '#888');
     }
     const row = i < 4 ? Math.floor(i / 2) : -1;
-    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p || phone ? 88 : 116) + row * (commandH + 8),
+    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), commandTop + row * (commandH + 8),
       commandW, commandH), p ? 12 : phone ? 15 : 19.2, white, 700, .05), paddingX: 6 };
   });
   const controlFields = submenu ? controls.map((slot, i) => {
@@ -289,10 +295,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const naturalWidth = Math.max(120, title.length * .6 * speechSize + 40);
   const speechWidth = Math.min(.95 * W, naturalWidth);
   const speechRows = speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
-  const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
+  const speechHeight = Math.min(available - 8, short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
   const { gauges, ...stats } = panels(p, W, H, logEdge);
   const hero = stats.hero;
-  const speechY = logEdge + (logH + 10 - speechHeight) / 2;
+  const speechY = centre - speechHeight / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
   const hitY = Math.min(stats.foe.y, hero.y) - 1.5 * logFont;
