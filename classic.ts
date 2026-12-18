@@ -54,7 +54,8 @@ function endingBox(title: string, W: number, H: number, reading: number, advance
   const widths = words.map(measure);
   const space = measure(' ');
   const total = widths.reduce((a, b) => a + b) + space * (words.length - 1);
-  const intrinsic = Math.max(Math.max(...widths) + 54, Math.min(W - 64, total + 54));
+  const longest = Math.max(...widths);
+  const intrinsic = Math.max(longest + 54, Math.min(W - 64, total + 54));
   const width = Math.min(W - 4, intrinsic);
   let rows = 1, line = 0;
   for (const word of widths) {
@@ -65,7 +66,7 @@ function endingBox(title: string, W: number, H: number, reading: number, advance
   const y = Math.max(0, Math.min(H * .35 - height / 2, reading - height - 4));
   const ending = label(rect((W - width) / 2, y, width, height), size, ink, 700, .1);
   return { ...ending, lines: rows, paddingX: 20, paddingY: 10,
-    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(size, (height - 20) / rows * .88) } };
+    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(size, size * (width - 44) / longest, (height - 20) / rows * .88) } };
 }
 
 function wrappedRows(text: string, width: number, step: number) {
