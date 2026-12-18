@@ -74,12 +74,23 @@ test('Manga keeps the selected answer until feedback ends and reserves the tarot
   await enter('FRANZ_tarot');
   for (let i = 0; i < 3; i++) await page.locator('.sw-stage').tap({ position: { x: 8, y: 30 } });
   await expect(page.locator('.sw-card:visible')).toHaveCount(3);
+  const nextControl = page.locator('[data-slot=control-0]');
+  await page.evaluate(() => window.sceneweaver?.clock.step(599));
+  await expect(page.locator('[data-slot=card-name-2]')).toBeHidden();
+  await page.evaluate(() => window.sceneweaver?.clock.step(400));
+  await expect(page.locator('[data-slot=card-name-2]')).toBeVisible();
+  await expect(nextControl).toBeHidden();
+  await page.evaluate(() => window.sceneweaver?.clock.step(1));
   const footer = await page.locator('[data-slot=control-0]:visible').boundingBox();
   const bottom = await page.locator('.sw-card:visible,[data-slot^=card-detail-]:visible').evaluateAll(nodes =>
     Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
   expect(footer?.y).toBeGreaterThanOrEqual(bottom);
   await page.locator('[data-slot=control-0]:visible').tap();
   await expect(page.locator('.sw-card:visible')).toHaveCount(0);
+  await expect(nextControl).toBeHidden();
+  await page.evaluate(() => window.sceneweaver?.clock.step(300));
+  await expect(page.locator('[data-slot=log-1] .sw-glyph:visible')).toHaveCount(1);
+  await page.locator('.sw-stage').tap({ position: { x: 8, y: 30 } });
   const hint = await page.locator('[data-slot=log-1]:visible').boundingBox();
   const next = await page.locator('[data-slot=control-0]:visible').boundingBox();
   if (!hint || !next) throw Error('Missing tarot hint or Continue');

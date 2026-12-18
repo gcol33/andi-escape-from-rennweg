@@ -41,7 +41,7 @@
   }
   & .sw-status { display:none; }
   & .sw-background { translate:var(--shake,0) 0; }
-  & [data-slot^=log-] { opacity:1; }
+  & [data-slot^=log-] { opacity:1;pointer-events:none; }
   & [data-slot=log-1] { display:none; }
   &:has([data-action=main][data-shown=true]) [data-slot=taunt] { display:none; }
   & [data-part=inventory] { z-index:7;pointer-events:none; }
@@ -60,7 +60,6 @@
     background:#ffffff0d;color:#888;text-align:center;font:16px var(--mono);
   }
   & .sw-ally { z-index:5;left:auto;top:28%;right:5%;width:32%;height:21%;font:14px var(--mono); }
-  & .sw-meter:is(.charge,.stagger,.player-stagger) { display:none; }
   & [data-slot][data-low] .hp span { background:linear-gradient(#e74c3c,#c0392b); }
   & [data-slot^=log-] .sw-slot-text { transform:none; }
   &[data-result] :is([data-slot^=log-],[data-slot^=die-],[data-slot=taunt],.sw-status,.sw-change) { opacity:0; }

@@ -89,7 +89,7 @@ describe('Andi battle rules', () => {
     });
     expect(rules.playerConfig).toMatchObject({ ac: 11, attack_bonus: 3, damage: '1d8', stagger_threshold: 100 });
     expect(rules.enemies.agnes_hr).toMatchObject({ ac: 11, attack_bonus: 3, stagger_threshold: 50 });
-    expect(fight(visit('AGNES_battle_coffee')).enemy.hp).toBe(12);
+    expect(fight(visit('AGNES_battle_coffee')).enemy).toMatchObject({ hp: 12, max: 24 });
     expect(fight(visit('AGNES_battle')).enemy.hp).toBe(24);
   });
 
@@ -292,6 +292,7 @@ describe('encounter routes', () => {
             break;
           }
           if (seed === 0) state = press(press(state, 'skill'), 'short_rest');
+          else if (f.intent?.remaining === 1 && !f.guardCooldown) state = press(state, 'defend');
           else if (f.mana >= 3 && !f.enemy.effects.charmed) state = press(press(state, 'skill'), 'charming_smile');
           else state = press(state, 'attack');
           expect(fight(state).turn).toBe(f.turn + 1);

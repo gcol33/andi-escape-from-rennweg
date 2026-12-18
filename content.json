@@ -1,4 +1,8 @@
 {
+  "equipment": {
+    "Birkenstock": { "acBonus": 1 },
+    "Pi Pin": { "attackBonus": 1 }
+  },
   "combat": {
     "defendACBonus": 0,
     "defendDuration": 1,

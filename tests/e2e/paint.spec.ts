@@ -271,12 +271,12 @@ async function panels(page: Page, name: string, family: string) {
     for (const id of ['hero', 'foe']) {
       const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']');
       if (!panel) throw Error('Missing ' + id);
-      const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')];
+      const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')].filter(e => e.getClientRects().length);
       const rect = panel.getBoundingClientRect();
-      if (fields.length !== (id === 'hero' ? (classic ? 10 : 7) : (classic ? 5 : 4))) issues.push(id + ' missing independent fields');
+      if (fields.length !== (id === 'hero' ? (classic ? 8 : 7) : (4))) issues.push(id + ' missing independent fields');
       for (const path of panel.querySelectorAll('.sw-line path')) {
         const ink = path.getBoundingClientRect();
-        for (const bar of panel.querySelectorAll('.sw-meter')) {
+        for (const bar of fields.filter(e => e.matches('.sw-meter'))) {
           const track = bar.getBoundingClientRect();
           if (ink.bottom >= track.top && ink.left < track.right && ink.right > track.left) issues.push(id + ' touches meter');
         }
