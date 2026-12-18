@@ -108,7 +108,11 @@ describe('Andi battle rules', () => {
     expect(restore(damaged, rules, 40).player.hp).toBe(42);
     expect(restore(damaged, rules, null)).toMatchObject({ mana: 10, player: { hp: 42 } });
     expect(start(rules, encounter('anna'), damaged)).toMatchObject({ limit: 8, mana: 5, player: { hp: 20 } });
-    const rest = press(press(visit('ANNA_battle'), 'skill'), 'short_rest');
+    const full = press(visit('ANNA_battle'), 'skill');
+    expect(viewModel(full, context).screen?.buttons[0]?.disabled).toBe(true);
+    expect(press(full, 'short_rest')).toBe(full);
+    fight(full).mana = 5;
+    const rest = press(full, 'short_rest');
     expect(fight(rest)).toMatchObject({ mana: 10, turn: 2 });
   });
 
@@ -181,6 +185,7 @@ describe('Andi battle rules', () => {
     if (!intent) throw new Error('Missing intent');
     f.intent = { move: intent, remaining: 1 };
     f.player.hp = 1;
+    f.mana = 5;
     const saved = fight(press(press(joined, 'skill'), 'short_rest'));
     expect(saved.summon).toBeNull();
     expect(saved.player.hp).toBe(1);
@@ -291,7 +296,7 @@ describe('encounter routes', () => {
             destinations.add(press(state, 'finish').run.scene);
             break;
           }
-          if (seed === 0) state = press(press(state, 'skill'), 'short_rest');
+          if (seed === 0) state = press(state, f.guardCooldown ? 'attack' : 'defend');
           else if (f.intent?.remaining === 1 && !f.guardCooldown) state = press(state, 'defend');
           else if (f.mana >= 3 && !f.enemy.effects.charmed) state = press(press(state, 'skill'), 'charming_smile');
           else state = press(state, 'attack');

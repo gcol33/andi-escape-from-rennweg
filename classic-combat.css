@@ -69,6 +69,7 @@
   & [data-slot][data-low] .hp span { background:linear-gradient(#e74c3c,#c0392b); }
   & [data-slot^=log-] .sw-slot-text { transform:none; }
   &[data-result] :is([data-slot^=log-],[data-slot^=die-],[data-slot=taunt],.sw-status,.sw-change) { opacity:0; }
+  &[data-result] :is([data-slot=hero],[data-slot=foe]) { z-index:11; }
   &[data-result] [data-slot=control-0] {
     background:linear-gradient(#e74c3c,#c0392b);
     border-color:#a93226;

@@ -216,7 +216,7 @@ for (const theme of ['manga', 'gameboy', 'dos']) {
 for (const [ending, route] of [
   ['GIS_ending', '0000'],
   ['ending_quiz_fail_moritz', '00100100'],
-  ['AGNES_defeat', '00100020000101010101010101010100'],
+  ['AGNES_defeat', '001000200002000021110200'],
 ] as const) {
   test('Manga by touch to ' + ending, async ({ page }) => {
     await enter(page, 'manga');
@@ -233,14 +233,14 @@ const fights: [string, string, number?][] = [
   ['ANNA_battle', '0010000000000', 1],
   ['ANNA_battle_coffee', '0010000000001', 1],
   ['MANU_battle', '0010002000011110000', 1],
-  ['MICHI_battle', '00100000000010000000000010000001000200000000000', 11],
+  ['MICHI_battle', '0010000000001002002000000010000001000002002000000', 5],
   ['MICHI_battle_coffee', '00100000000000200000000001000000100000020002002001', 4],
   ['STEFAN_battle', '00100020000111100000100101100000', 1],
   ['STEFAN_battle_coffee', '00100000000101001111100000200110001', 1],
   ['dnd_group_battle', '0010002000011110000010010110001000', 1],
   ['dnd_group_battle_coffee', '0010000000010100111110000020011001001', 1],
   ['johannes_battle', '00100000000012002000000010000001000', 2],
-  ['karl_battle', '001000000000100020000000010000001000', 10],
+  ['karl_battle', '0010000000001002002000000010000001000', 5],
 ];
 
 async function frame(page: Page, name: string) {
