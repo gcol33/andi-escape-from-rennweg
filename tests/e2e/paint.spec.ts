@@ -69,6 +69,12 @@ async function capture(page: Page, name: string) {
     const source = new Image();
     source.src = 'game/' + window.sceneweaver?.game.model.background;
     await source.decode();
+    // Black is invariant under all three transforms. Render the vector directly at stage size.
+    if (source.src.endsWith('/black.svg')) {
+      el.style.filter = 'none';
+      el.style.backgroundImage = 'url(' + source.src + ')';
+      return css;
+    }
     const canvas = document.createElement('canvas');
     const w = canvas.width = source.naturalWidth, h = canvas.height = source.naturalHeight;
     const ctx = canvas.getContext('2d');
