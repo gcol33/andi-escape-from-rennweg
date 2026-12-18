@@ -1,4 +1,5 @@
 import type { Rect } from 'sceneweaver/view/layout';
+import { artwork } from './artwork.ts';
 import subjects from './subjects.json';
 
 // Source pixels: image width and height, then left, top, right and bottom of the subject.
@@ -12,7 +13,7 @@ function axis(span: number, length: number, from: number, to: number, start: num
   return clamp(clamp(offset, Math.min(0, span - length), Math.max(0, span - length)), lower, upper);
 }
 
-export function framing(frame: Rect, visible: number, portrait: boolean, panels?: { hero: Rect; foe: Rect }) {
+function compose(frame: Rect, visible: number, portrait: boolean, panels?: { hero: Rect; foe: Rect }) {
   const { width: W, height: H } = frame;
   const zones: [number, number, number, number][] = [[6, 6, W - 6, visible - 6]];
   if (panels) {
@@ -47,4 +48,10 @@ export function framing(frame: Rect, visible: number, portrait: boolean, panels?
     }
     return best;
   };
+}
+
+export function framing(frame: Rect, reading: number, log: number, portrait: boolean, panels: { hero: Rect; foe: Rect }) {
+  const story = compose(frame, reading, portrait);
+  const combat = compose(frame, Math.min(reading, log), portrait, panels);
+  return (source: string) => artwork[source]?.fighter ? combat(source) : story(source);
 }

@@ -199,6 +199,7 @@
         top:calc(50% - 22px);
       }
     }
+    & .sw-reading-tools header input { height:32px;align-self:center; }
     & .sw-reading-tools header button[data-part=menu] { width:48px; }
     & .sw-reading-tools header button[data-part=sound] { min-width:34px;font-size:0; }
   }
@@ -255,7 +256,7 @@
     box-shadow: none;
     border-radius: 4.6px;
     left: 25.5px;
-    right: 50px;
+    right: 58px;
     height: 9.2px;
     top: 7.3px;
     & span { display: block; height: 100%; width: var(--level); border-radius: 3px; }
@@ -265,7 +266,7 @@
   }
   &[data-orientation=portrait] .sw-meter {
     left: 33.2px;
-    right: 49.2px;
+    right: 52px;
     height: 10.4px;
     top: 4.7px;
   }

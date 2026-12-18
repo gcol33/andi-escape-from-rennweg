@@ -17,13 +17,13 @@ function panels(p: boolean, W: number, H: number) {
   const width = H < 400 ? W * .30 : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
-  const number = p ? 40 : 40.8;
+  const number = p ? 47 : 54;
   const row = p ? 25.6 : 27.2;
   const top = p ? 28.8 : 24.3;
   const size = p ? 12 : 13.6;
-  const line = p ? 10 : 15;
-  const amount = () => ({ ...label(rect(inner - number, p ? 4.9 : 4.4, number, line), p ? 8.8 : size), align: 'end' as const });
-  const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 9.6 : size, '#d0d0d0'), align: 'start' as const });
+  const line = p ? 13 : 15;
+  const amount = () => ({ ...label(rect(inner - number, p ? 3.2 : 4.4, number, line), p ? 11.5 : 12.5), align: 'end' as const });
+  const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 11 : size, '#d0d0d0'), align: 'start' as const });
   const ac = p ? 43.7 : 57.1;
   return {
     hero: label(rect(edge, Math.max(1, H - (p ? 329.5 : 325)), width, p ? 91.9 : 87.4), size),
@@ -92,8 +92,8 @@ function questionPanel(W: number, H: number, p: boolean, question: string, answe
   const textWidth = answerWidth - (p ? 28 : 36);
   const rows = Array.from({ length: 3 }, (_, i) =>
     wrappedRows(answers[i] ?? '', textWidth, answerSize * .6));
-  const heights = rows.map(n => (p ? 20 : 28) + n * (p ? 31 : 37));
-  const clockHeight = p ? 72 : 109;
+  const heights = rows.map(n => (p ? 20 : H < 400 && n === 1 ? 46 : 28) + n * (p ? 31 : 37));
+  const clockHeight = p ? 72 : H < 400 ? 72 : 109;
   const textHeight = lines * questionSize * 1.4;
   const total = 41 + clockHeight + (p ? 28 : 40) + textHeight + heights.reduce((a, b) => a + b) + 2 * gap;
   const scale = Math.min(1, (H - 4) / total);
@@ -124,7 +124,7 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   const cardY = Math.max(34, gutter + (hint ? 17 : 0));
   const tarot = screen === 'tarot';
   const span = (H - button - 20) / 3;
-  const cardH = p ? Math.min(span - 10, 143) : Math.min(H * .37, 200);
+  const cardH = p ? Math.min(span - 10, 143) : Math.min(H * (H < 400 ? .285 : .37), 200);
   const cardW = cardH * .7;
   const spreadW = W * .294;
   const cards = Array.from({ length: 4 }, (_, i) => {
@@ -149,7 +149,7 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   const hintY = (H - height - continueH - 30) / 2;
   const panel = {
     controls: [readingHint ? copy(centre(66 + size * 4.8, hintY + height + 30, continueH), size, 1, white, 700)
-      : hint ? copy(centre(144, p ? H / 2 - 72 : cardY - 34, 18), 16) :
+      : hint ? copy(centre(144, p ? H / 2 - 72 : cardY - 34, 32), 16) :
       copy(centre(Math.min(W - 20, 66 + size * 4.8), H - gutter - button, button), size)],
     log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
       readingHint ? copy(centre(width, hintY, height), size, rows, '#ffd700') :
@@ -171,7 +171,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const frame = rect(Math.floor((w - width) * 32) / 64 + border, snap((h - wrapper) / 2) + (p ? 83 : 64) + border,
     width - 2 * border, height - 2 * border);
   const { width: W, height: H } = frame;
-  const font = W * 1.18 * (p ? .03 : .013);
+  const font = Math.max(compact ? 12 : 0, W * 1.18 * (p ? .03 : .013));
   const frameType = W * 1.18 * .011;
   const header = p ? w * .045 + 8 : Math.max(32, Math.round(frameType * 1.13) + 10 + frameType * .4);
   const rows = Math.max(1, Math.min(lines ?? 3, Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
@@ -179,7 +179,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const y = H - (p ? 140 : 76) - box;
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
     align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
-  const button = p ? w * .035 : W * 1.18 * .012;
+  const button = p ? w * .035 : Math.max(compact ? 12 : 0, W * 1.18 * .012);
   const buttonH = Math.round(button * 1.12) + (compact ? 25 : 26);
   const actionY = H - (p ? 128 : 64);
   const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
@@ -210,7 +210,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       paddingX: scale < 1 ? 6 : padding / 2, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
   });
   const artY = H * (p ? .05 : .04);
-  const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
+  const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), y - header - 8 - artY);
   const sprite = Math.min(artH, W * .7, 400);
   const submenu = commands.includes('main');
   const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
@@ -227,7 +227,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
-  const backH = p ? 46 : Math.round(frameType * 1.12) + 18;
+  const backSize = p ? 17.6 : Math.max(compact ? 13 : 0, frameType);
+  const backH = p ? 46 : Math.round(backSize * 1.12) + 18;
   const backY = H - (p ? 20 : 24) - backH + (items ? 4 : 0);
   const itemTop = logY + 50;
   const itemH = Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
@@ -244,7 +245,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   };
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
-    if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : frameType);
+    if (action === 'main') return copy(rect(24, backY, W - 48, backH), backSize);
     if (items) {
       return { ...copy(rect(24, itemTop + i * itemH, W - 48, itemH - 4), 17.6), paddingX: 12, align: 'start' as const };
     }
@@ -299,12 +300,12 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
       skin: 'classic', frame,
-      crop: screen === 'battle' ? framing(frame, logEdge, p, stats) : framing(frame, y - header - 4, p),
+      crop: framing(frame, y - header - 4, logEdge, p, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
         'hit-y': hitY, 'hero-hit-y': Math.min(hitY, hero.y - 1.4 * logFont), 'compact-hit-y': hero.y + hero.height,
-        border, header, menu: frameType, button, 'back-size': p ? 17.6 : frameType, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
+        border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {

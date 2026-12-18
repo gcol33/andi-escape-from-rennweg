@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openGame } from 'sceneweaver/testing/e2e/game';
 
-import subjects from '../../subjects.json';
+import subjects from '../../subjects.json' with { type: 'json' };
 
 for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720],[1920,1080]] as const) {
   test('subjects clear the frame, status panels and speech at ' + width + 'x' + height, async ({ page }) => {
@@ -12,21 +12,25 @@ for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720
       clock.pause();
       const errors: string[] = [];
       const scenes = Object.values(game.context.story.scenes);
-      const seen = new Set<string>();
+      const frames = new Map<string,string>();
       for (const scene of scenes) {
         const battle = scene.actions.some(a => a.type === 'start_battle');
-        if (!battle && (!scene.background || seen.has(scene.background) || !pictures[scene.background])) continue;
+        if (!battle && (!scene.background || !pictures[scene.background])) continue;
         game.load(game.sceneState(scene.id));
         if (battle) while (game.state.run.phase === 'text') game.dispatch({ type: 'advance' });
         clock.step(battle ? 1800 : 8000);
         await game.artReady;
         const path = game.model.background;
         if (!path || !pictures[path]) continue;
-        if (!battle) seen.add(path);
+
         const [iw,ih,l,t,r,b] = pictures[path] as [number,number,number,number,number,number];
-        const layer = stage.element.querySelector('.sw-background')!;
+        const layer = stage.element.querySelector('.sw-background');
+        if (!layer) throw Error('Missing background');
         const { width, height, x, y } = layer.getBoundingClientRect();
         const style = getComputedStyle(layer);
+        const box = style.backgroundPosition + '/' + style.backgroundSize;
+        if (frames.has(path) && frames.get(path) !== box) errors.push(scene.id+' shifted '+path);
+        frames.set(path,box);
         const w = style.backgroundSize === 'cover' ? Math.max(width, height * iw/ih) : parseFloat(style.backgroundSize);
         const h = w * ih/iw;
         const offset = (value: string, extra: number) => parseFloat(value) * (value.endsWith('%') ? extra / 100 : 1);

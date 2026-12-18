@@ -166,6 +166,18 @@ body:has([data-skin=classic]) {
   & [data-part=undo][hidden] { display:none !important; }
   & [data-part=undo]:not([hidden]) { width:1.55em !important;padding:0 !important; }
   @media (orientation:landscape) { & [data-part=undo]:not([hidden]) { width:24px !important; } }
+  @media (orientation:portrait), (max-height:500px) and (max-width:950px) {
+    & .sw-browser[open] :is(button,input,select),
+    & .sw-dev :is(button,input:not([type=checkbox]),select,summary) {
+      min-width:32px;
+      min-height:32px;
+      box-sizing:border-box;
+    }
+    & .sw-dev summary { line-height:32px; }
+    & .sw-browser[open] header button { flex-shrink:0; }
+    & .sw-dev .sw-dev-badge { height:32px; }
+    & .sw-dev > div:not([hidden]) > input[list] { width:100%; }
+  }
   & .sw-prompt, & .sw-dev :is(button,select,input) { font-family:var(--typewriter); }
   & .sw-notices { font:bold 16px/18px var(--typewriter); }
   & .sw-notices div { justify-self:center;max-width:50vw;box-sizing:border-box;background:rgba(0,0,0,.85); }
