@@ -13,8 +13,8 @@ test.use({
   hasTouch: true,
 });
 
-async function enter(page: Page, theme: string) {
-  await page.goto('./?fresh=1&seed=1&theme=' + theme);
+async function enter(page: Page, theme: string, seed = 1) {
+  await page.goto('./?fresh=1&seed=' + seed + '&theme=' + theme);
   await page.locator('#password-inputs input').tap();
   await page.keyboard.type(code);
   await page.waitForFunction(() => !!window.sceneweaver);
@@ -59,6 +59,9 @@ async function capture(page: Page, name: string) {
   const filters = await page.locator('.sw-stage, .sw-background, .sw-sprite, .sw-card, [data-slot=banner]').evaluateAll(nodes =>
     nodes.flatMap(n => [getComputedStyle(n).filter, getComputedStyle(n).backdropFilter]).filter(v => v && v !== 'none'));
   expect.soft(filters, name).toEqual([]);
+  if (theme === 'manga' && name === 'sprite') {
+    expect.soft(await page.locator('.sw-sprite').first().evaluate(e => getComputedStyle(e, '::before').content)).toBe('none');
+  }
   if (name.startsWith('title')) {
     const banner = page.locator('[data-slot=banner]');
     await expect(banner).toHaveAttribute('data-shown', 'true');
@@ -92,7 +95,7 @@ async function capture(page: Page, name: string) {
         d[i+1] = -.077098*a + 1.659488*m - .582389*z;
         d[i+2] = -1.637247*a + .136983*m + 2.500264*z;
       } else {
-        for (let j = i; j < i+3; j++) d[j] = theme === 'dos' ? 1.15*y - 19.125 : 1.2*Number(d[j]) - 25.5;
+        for (let j = i; j < i+3; j++) d[j] = theme === 'dos' ? 1.15*y - 19.125 : Number(d[j]);
       }
     }
     ctx.putImageData(pixels, 0, 0);
@@ -149,6 +152,7 @@ async function play(page: Page, route: string, screens: string[]) {
     }
     if (state.result) continue;
     const name = state.scene === 'cat_scene_1' && state.phase === 'text' ? 'sprite' : state.kind;
+    if (state.kind === 'battle' && wants.delete(state.scene)) break;
     if (wants.delete(name)) {
       await capture(page, name);
       if (name === 'title') {
@@ -187,3 +191,73 @@ for (const theme of ['manga', 'gameboy', 'dos']) {
     await play(page, '0010002000011040011041104020', ['battle', 'flash', 'tarot']);
   });
 }
+
+const fights: [string, string, number?][] = [
+  ['AGNES_battle', '00100020000'],
+  ['AGNES_battle_coffee', '0010000000010101'],
+  ['ANNA_battle', '0010000000000'],
+  ['ANNA_battle_coffee', '0010000000001'],
+  ['MANU_battle', '00100020000110400'],
+  ['karl_battle', '00100000000010040000010000001000'],
+  ['MICHI_battle', '00100000000010040000010000001000040400400'],
+  ['MICHI_battle_coffee', '0010000000000000040000001000000100004000004001', 6],
+  ['johannes_battle', '00100000000010040000000010000001000', 2],
+  ['dnd_group_battle', '001000200001104001104110401000'],
+  ['dnd_group_battle_coffee', '00100000000101000040400000401001'],
+  ['STEFAN_battle', '0010002000011040011041104000'],
+  ['STEFAN_battle_coffee', '001000000001010000404000004001'],
+];
+
+async function frame(page: Page, name: string) {
+  await page.evaluate(() => window.sceneweaver?.game.artReady);
+  const dir = process.env.PAINT_OUT;
+  await page.screenshot({ path: dir && dir + '/' + test.info().project.name + '-' + name + '.png' });
+}
+
+async function panels(page: Page, name: string) {
+  await frame(page, name);
+  const errors = await page.evaluate(() => {
+    const issues: string[] = [];
+    for (const id of ['hero', 'foe']) {
+      const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']')!;
+      const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')];
+      const rect = panel.getBoundingClientRect();
+      if (fields.length !== (id === 'hero' ? 7 : 4)) issues.push(id + ' missing independent fields');
+      const boxes = fields.map(f => f.getBoundingClientRect());
+      for (const [i, a] of boxes.entries()) {
+        if (a.left < rect.left || a.top < rect.top || a.right > rect.right || a.bottom > rect.bottom) issues.push(id + ' outside');
+        for (const b of boxes.slice(i + 1)) {
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) issues.push(id + ' overlap');
+        }
+      }
+    }
+    const status = document.querySelector<HTMLElement>('.sw-status')!;
+    if (status.getBoundingClientRect().height < 13) issues.push('small status');
+    return issues;
+  });
+  expect.soft(errors, name).toEqual([]);
+}
+
+for (const [scene, route, seed] of fights) {
+  test('phone panels ' + scene, async ({ page }) => {
+    await enter(page, 'manga', seed);
+    await play(page, route, [scene]);
+    await panels(page, scene);
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.height, height: size.width });
+    await expect(page.locator('.sw-stage')).toHaveAttribute('data-orientation', 'landscape');
+    await panels(page, scene + '-wide');
+  });
+}
+
+test('phone dialogue fills the available lines and interface uses the theme face', async ({ page }) => {
+  await enter(page, 'manga');
+  await page.evaluate(() => window.sceneweaver?.clock.step(10000));
+  await frame(page, 'opening');
+  expect.soft(await page.locator('[data-slot=story]').textContent()).toContain('jacket.');
+  const faces = await page.evaluate(() => [
+    ...[...document.querySelectorAll('.sw-reading-tools button,.sw-game-title,.sw-status,.sw-prompt,.sw-notices')].map(e => getComputedStyle(e).fontFamily),
+    getComputedStyle(document.querySelector('.sw-stage')!, '::after').fontFamily,
+  ]);
+  for (const face of faces) expect.soft(face).toContain('Share Tech Mono');
+});
