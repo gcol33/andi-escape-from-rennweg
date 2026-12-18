@@ -46,7 +46,7 @@ body:has([data-skin=classic]) {
       background:#0003;
       border-bottom:1px solid #ffffff1a;
       & button {
-        flex:1 0 25%;
+        flex:1 0 25%;box-sizing:border-box;white-space:nowrap;min-width:max-content;
         background:transparent;
         border:0;
         border-radius:0;
@@ -72,6 +72,7 @@ body:has([data-skin=classic]) {
       & .sw-ability { border-color:#9c27b0; }
       & .sw-ability div { font-size:16px; opacity:.7; border:none; }
       & [aria-disabled] { opacity:.5; }
+      &[data-tab=Stats] .sw-entry { background:none;border-left:none;padding:3.2px 0;margin:0;white-space:pre; }
       & .sw-stat { padding:0 0 8px;border:0; }
       & .sw-stat span { float:right; }
       & progress { height:16px; border:0; border-radius:4px; margin-top:2.4px; overflow:hidden; appearance:none; background:#0005; --fill:linear-gradient(90deg,#e74c3c,#c0392b); }

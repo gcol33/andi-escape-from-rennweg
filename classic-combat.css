@@ -1,0 +1,44 @@
+#app [data-skin=classic][data-screen=battle]:not([data-menu]) {
+  & .sw-change { position:absolute;right:4px;top:50%;font:bold 24px/1 var(--mono);color:#ff5349;text-shadow:1px 1px 2px black; }
+  & .sw-change.heal { color:#6f6; }
+  &[data-rolling] [data-slot^=die-] { display:block;z-index:8;transform:none; }
+  &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { display:block;border-radius:12px;background:#fffffff5;z-index:6;box-shadow:0 2px 6px #0006; }
+  & [data-slot=taunt] .sw-slot-text { transform:scale(.94); }
+  &:has([data-action=main][data-shown=true]) {
+    & [data-slot=round] { display:block;z-index:8; }
+    & [data-slot^=log-], & [data-slot^=die-], & [data-slot=taunt], & .sw-status { display:none; }
+    & [data-slot^=control-] {
+      background:#ffffff1a;
+      border:0;
+      border-left:3px solid #9c27b0;
+      box-shadow:none;
+      border-radius:4px;
+      & .sw-slot-text { margin:0 -1.5px; }
+      &[data-action=""] { border:1px dashed #fff3;background:#ffffff08; }
+      &[data-action=main] { background:#646464b3;border:1px solid #ffffff4d; }
+      &[data-action=main]::before { display:block;background:white;width:12px;height:12px; }
+    }
+  }
+  & [data-action=limit], & [data-action=summon] { background:linear-gradient(#ffbd38,#b57200);border-color:#a96700; }
+  & .sw-status {
+    display:block;z-index:6;left:8px;top:8px;width:44%;font:13px/1.2 var(--mono);
+    color:white;background:#141414f2;white-space:normal;overflow-wrap:anywhere;max-height:70px;
+  }
+  & .sw-status:empty { display:none; }
+  &:has([data-action=main][data-shown=true]) [data-slot=taunt] { display:none; }
+  &:has([data-slot=control-0][data-action=main]) [data-part=combat]::before {
+    content:'No items available';position:absolute;top:50px;left:24px;right:24px;padding:8px;
+    background:#ffffff0d;color:#888;text-align:center;font:16px var(--mono);
+  }
+  & .sw-ally { z-index:5;left:auto;top:28%;right:5%;width:32%;height:21%;font:14px var(--mono); }
+  & .sw-meter:is(.charge,.stagger,.player-stagger) {
+    display:block;height:3px;top:auto;bottom:1px;left:4px;right:4px;background:none;
+    & span { background:gold; }
+    &.player-stagger { bottom:4px; }
+    &:is(.stagger,.player-stagger) span { background:#ff8c35; }
+  }
+  & [data-slot][data-low] .hp span { background:linear-gradient(#e74c3c,#c0392b); }
+  & [data-slot^=log-] .sw-slot-text { transform:none; }
+  &[data-result]::after, &[data-intro]::after { z-index:10;font:bold clamp(18px,4vw,36px)/1.4 var(--mono);background:#000d;color:gold; }
+  @media (max-height:500px) { & .sw-status { top:90px;left:12px;width:95%;z-index:7; } }
+}

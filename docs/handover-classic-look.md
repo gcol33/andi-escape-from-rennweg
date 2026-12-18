@@ -7,3 +7,5 @@ Set ANDI_BUILD_DIR to an absolute staging path for npm run build and npm run tes
 Additional screens and the 839 × 412 viewport are under review. The other themes keep the engine layout.
 
 Menu measurements come from atlas.py old. The live tab strip contains Items, Skills, Stats and Journal. Settings and Saves follow those tabs in the horizontal overflow to keep engine functions accessible. The empty live Abilities list and missing items come from unloaded game data. Keep functional inventory and skills. Reset uses the same native confirmation string.
+
+The same layout provider now sizes the quiz, tarot, memory, final titles, credits and combat slots. The phone quiz overflows at both ends in the reference. Tarot text overlaps later cards. Use bounded rows for both. At 839 × 412 the reference player panel starts above the frame and the 352 px submenu exceeds the 303 px frame. Keep both inside. Verify the atlas and battle feedback before promoting the candidate build.

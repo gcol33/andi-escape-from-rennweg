@@ -24,7 +24,7 @@ function panels(p: boolean, W: number, H: number) {
   const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 9.6 : size, '#d0d0d0'), align: 'start' as const });
   const ac = p ? 43.7 : 57.1;
   return {
-    hero: label(rect(edge, H - (p ? 329.5 : 325), width, p ? 91.9 : 87.4), size),
+    hero: label(rect(edge, Math.max(1, H - (p ? 329.5 : 325)), width, p ? 91.9 : 87.4), size),
     foe: label(rect(W - edge - width, edge, width, p ? 66.3 : 60.2), size),
     stats: {
       name: { ...label(rect(0, p ? 1.2 : 1.4, inner, size), size), align: 'start' as const },
@@ -39,10 +39,69 @@ function panels(p: boolean, W: number, H: number) {
   };
 }
 
-export const classic: LayoutProvider = (base, { width: w, height: h }, theme, style, lines, count) => {
-  if (theme !== 'manga' || style !== 'dnd') return base;
+function copy(box: Rect, size: number, lines = 1, color = white, weight = 400) {
+  const slot = label(box, Math.min(size, box.height / lines * .9), color, weight);
+  slot.type.uppercase = false;
+  return { ...slot, lines };
+}
+
+function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number) {
+  const compact = H < 400;
+  const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
+  const quizW = Math.min(480, (W - 32) * .9);
+  const gap = p ? 6 : 8;
+  const row = Math.min(p ? 82 : 102, H * .135);
+  const start = H - 12 - (row + gap) * 3;
+  const clockHeight = Math.min(H * .14, p ? 72 : 109);
+  const head = compact ? 22 : 33;
+  const questionY = 16 + head + clockHeight;
+  const quiz = {
+    controls: Array.from({ length: 3 }, (_, i) => ({
+      ...copy(centre(quizW, start + i * (row + gap), row), p ? 27.2 : 32, 2), paddingX: 10,
+    })),
+    log: [copy(centre(W * .86, questionY, start - questionY - 8), p ? 32 : 40, p ? 5 : 3),
+      copy(centre(W, head + 12, clockHeight), p ? 64 : 96, 1, white, 700)],
+  };
+  const button = Math.min(51, H * .1);
+  const tarot = screen === 'tarot';
+  const span = (H - button - 20) / 3;
+  const cardH = p ? Math.min(span - 10, 143) : Math.min(H * .37, 200);
+  const cardW = cardH * .7;
+  const spreadW = Math.min(840, W - 20) / 3;
+  const cards = Array.from({ length: 4 }, (_, i) => {
+    if (!tarot) return centre(Math.min(190, W * .45), H * .13, H * .3);
+    return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : 10, cardW, cardH);
+  });
+  const spread = cards.slice(0, 3).map(card => {
+    const x = p ? card.width + 20 : card.x + card.width / 2 - spreadW / 2 + 6;
+    const width = p ? W - x - 10 : spreadW - 12;
+    const y = p ? card.y : 18 + card.height;
+    const size = p ? span - 8 : H - y - button - 12;
+    const name = Math.min(56, size * .26);
+    return {
+      name: label(rect(x, y, width, name), Math.min(28.8, name * .75)),
+      detail: copy(rect(x, y + name, width, size - name), 25.6, p ? 5 : 7, '#ededed'),
+    };
+  });
+  const panel = {
+    controls: [copy(centre(Math.min(W - 20, p ? 162 : 170.5), H - button, button), p ? 20 : 21.76)],
+    log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
+      copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, tarot ? '#ffd700' : white)],
+  };
+  const width = Math.min(W - (p ? 12 : 64), title.length * 25 + 120);
+  const rows = Math.max(1, Math.ceil((title.length * 25 + 70) / Math.max(1, width - 54)));
+  const height = Math.min(reading - 8, rows * 36 + 22);
+  const ending = label(centre(width, Math.min(H * .35 - height / 2, reading - height - 4), height), 32, ink, 700, .1);
+  const endingTitle = screen === 'ending' ? { ...ending, lines: rows, paddingX: 20, paddingY: 10,
+    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(32, (height - 20) / rows * .88) } }
+    : label(centre(W, 4, head), head * .87, '#ddd', 400, .05);
+  return { quiz, panel, cards, spread, endingTitle };
+}
+
+export const classic: LayoutProvider = (base, { width: w, height: h }, theme, style, lines, count, screen, commands, labels, title) => {
+  if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
-  const border = p ? 3 : 4;
+  const border = p || h < 500 ? 3 : 4;
   const width = p ? .95 * w - 20 : Math.min(.95 * w - 40, h * 4 / 3);
   const height = p ? Math.min(width * 16 / 9, h * .8) : width * 9 / 16;
   const wrapper = height + (p ? 93 + h * .05 : 84);
@@ -52,7 +111,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const font = W * 1.18 * (p ? .03 : .013);
   const menu = W * 1.18 * .011;
   const header = p ? w * .045 + 8 : Math.max(32, Math.round(menu * 1.13) + 10 + menu * .4);
-  const rows = lines ?? 3;
+  const rows = Math.max(1, Math.min(lines ?? 3, Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
   const box = font * (1 + rows * 1.5) + 4;
   const y = H - (p ? 140 : 76) - box;
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
@@ -60,37 +119,60 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const button = p ? w * .035 : W * 1.18 * .012;
   const buttonH = Math.round(button * 1.12) + 26;
   const actionY = H - (p ? 128 : 64);
-  const columns = count === 1 || (p && count <= 2) ? 1 : 2;
+  const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
-  const choiceH = Math.min(p ? 48 : buttonH, (p ? 112 : 64) / choiceRows - 8);
-  const choiceW = (W - 8) / columns - 8;
+  const choiceH = Math.min(p && count > 1 ? 48 : buttonH, (p ? 136 : 64) / choiceRows - 8);
+  const single = !p && count === 1;
+  const choiceW = single ? Math.min(W - 16, Math.max(180, 54 + (labels[0]?.length ?? 0) * button * .65)) : (W - 8) / columns - 8;
   const choiceY = H - (p ? 72 : 36) - (choiceRows * (choiceH + 8) - 8) / 2;
   const choices = base.choices.slice(0, count).map((_, i) => ({
-    ...label(rect(8 + i % columns * (choiceW + 8), choiceY + Math.floor(i / columns) * (choiceH + 8),
-      choiceW, choiceH), Math.min(choiceH - 6, p ? 16 : button), ink, 700, .05), paddingX: 6,
+    ...label(rect(single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8), choiceY + Math.floor(i / columns) * (choiceH + 8),
+      choiceW, choiceH), Math.min(choiceH - 6, p && count > 1 ? 16 : button), ink, 700, .05), paddingX: 6,
+    lines: (labels[i]?.length ?? 0) * button * .65 > choiceW - 12 && choiceH >= 36 ? 2 : 1,
   }));
   const artY = H * (p ? .05 : .04);
   const artH = H * (p ? .55 : .56);
   const sprite = Math.min(artH, W * .7, 400);
-  const logFont = p ? 17.6 : Math.min(w * .016, 25.6);
+  const submenu = commands.includes('main');
+  const short = H < 400;
+  const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
-  const logY = H - logH - (p ? 113.4 : 137.4);
+  const logY = submenu ? Math.max(0, H - 352) : H - logH - (p ? 113.4 : 137.4);
   const rowH = logFont * (p ? 1.6 : 1.8);
   const log = base.log.map((_, i) => ({ ...label(rect(12 + .8 * logFont, logY + 11 + .4 * logFont + i * rowH,
-    W - 24 - 1.6 * logFont, rowH), logFont, white, 400), align: 'start' as const }));
+    W - 68 - 1.6 * logFont, rowH), logFont, white, 400), lines: p ? 2 : 1, align: 'start' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
-  const controls = base.controls.map((_, i) => ({
-    ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + (i < 4 ? Math.floor(i / 2) : -1) * (commandH + 8),
-      commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6,
-  }));
+  const backH = p ? 46 : Math.round(menu * 1.12) + 18;
+  const backY = H - (p ? 20 : 24) - backH;
+  const entryW = W / 2 - 30;
+  const listTop = logY + (short ? 43 : 54);
+  const entryH = (backY - listTop - 34) / 3;
+  const controls = base.controls.map((_, i) => {
+    const action = commands[i];
+    if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : menu);
+    if (submenu) {
+      const row = Math.floor(i / 2);
+      return copy(rect(26 + i % 2 * (entryW + 8), listTop + row * (entryH + 16), entryW, entryH),
+        logFont, 2, action ? white : '#888');
+    }
+    const row = i < 4 ? Math.floor(i / 2) : -1;
+    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + row * (commandH + 8),
+      commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
+  });
+  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4);
+  const round = label(rect(24, logY + 22, W - 48, 24), logFont, '#ffd700');
+  const taunt = copy(rect(10, short ? 5 : 84, short ? W - 20 : Math.min(W - 20, 350), short ? 70 : 85), 16, 3, ink);
+  const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
   const { gauges, ...stats } = panels(p, W, H);
   return {
-    ...base, ...stats, story, choices, controls, log, panels: { ...base.panels, battle: { controls, log } },
+    ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
+    caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
+    panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
-      skin: 'classic', frame, preferSentences: false, quietBattleStart: true, hiddenCommands: ['summon'], gauges,
+      skin: 'classic', frame, cards, spread, preferSentences: false, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
       variables: { border, header, menu, button, 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
@@ -98,6 +180,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
         picture: rect(frame.x - border, frame.y - border, width, height),
         reading: rect(0, y - header - 4, W, H - y + header + 4),
         actions: rect(0, actionY, W, p ? 120 : 64),
+        shade: rect(0, 0, W, screen === 'ending' ? H * .7 : H),
         combat: rect(0, logY, W, H - logY),
       },
       controls: p ? { normal: 'Play', auto: 'Auto', skip: 'Skip', advance: 'TAP TO CONTINUE' }
