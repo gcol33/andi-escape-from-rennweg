@@ -25,7 +25,7 @@ test('the Pages path serves all assets and all themes', async ({ page, request }
     if (await stage.getAttribute('data-skin')) {
       await page.locator('[data-part=menu]').click();
       await page.getByRole('button', { name: 'Settings' }).click();
-      await page.getByLabel('Theme', { exact: true }).selectOption(ids[(ids.indexOf('nes') + i) % ids.length] as string);
+      await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(ids[(ids.indexOf('nes') + i) % ids.length] as string);
       await page.getByLabel('Close menu').click();
     } else await page.locator('[data-slot="hud-theme"]').click();
     await expect(stage).toHaveAttribute('data-theme', ids[(ids.indexOf('nes') + i) % ids.length] as string);
