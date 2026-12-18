@@ -1,3 +1,4 @@
+import { chooseTheme } from './theme.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
 import { THEME_IDS } from 'sceneweaver/testing/e2e/matrix';
@@ -301,18 +302,18 @@ test('the audio manager follows the state: music per scene, nothing restarted fo
   expect(tracks.third).toBe(tracks.first);
 });
 
-test('the theme button switches to the next theme and keeps the game where it is', async ({ page }) => {
+test('the developer picker switches themes and keeps the game where it is', async ({ page }) => {
   await openGame(page, { theme: 'nes' });
   await pause(page);
   await readWithClicks(page);
   await page.locator('[data-slot="choice-0"]').click();
   const before = await snapshot(page);
-  await page.locator('[data-slot="hud-theme"]').click();
+  await chooseTheme(page, 'snes');
   await page.waitForFunction(() => window.sceneweaver?.stage.element.dataset.theme !== 'nes');
   const after = await snapshot(page);
   expect(after.theme).not.toBe('nes');
   expect(after).toMatchObject({ scene: before.scene, phase: before.phase, block: before.block, flags: before.flags });
-  await expect(page.locator('[data-slot="hud-theme"]')).not.toHaveText('NES');
+  expect(after.theme).toBe('snes');
 });
 
 test('no slot moves or changes size while the game is played with mouse and keyboard', async ({ page }) => {

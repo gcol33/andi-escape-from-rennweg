@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { chooseTheme } from './theme.ts';
 import { expect, test } from '@playwright/test';
 import { buildGame, fontRoot, THEMES } from 'sceneweaver';
 import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
@@ -22,12 +23,7 @@ test('the Pages path serves all assets and all themes', async ({ page, request }
   const stage = page.locator('.sw-stage');
   const ids = THEMES.map(theme => theme.id);
   for (let i = 1; i <= ids.length; i++) {
-    if (await stage.getAttribute('data-skin')) {
-      await page.locator('[data-part=menu]').click();
-      await page.getByRole('button', { name: 'Settings' }).click();
-      await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(ids[(ids.indexOf('nes') + i) % ids.length] as string);
-      await page.getByLabel('Close menu').click();
-    } else await page.locator('[data-slot="hud-theme"]').click();
+    await chooseTheme(page, ids[(ids.indexOf('nes') + i) % ids.length] as string);
     await expect(stage).toHaveAttribute('data-theme', ids[(ids.indexOf('nes') + i) % ids.length] as string);
   }
   expect(errors).toEqual([]);

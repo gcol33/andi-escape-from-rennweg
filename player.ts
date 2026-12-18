@@ -14,6 +14,7 @@ export const player: PlayerOptions = {
     ],
   },
   theme: 'manga',
+  developerThemeKey: 'andi_vn_theme',
   wakePrefix: 'Your eyes open. ',
   icons: Object.fromEntries(Object.entries({
     items: ['Beer', 'Birkenstock', 'Break Room Snacks', 'Charcoal', 'Flora Book', 'Lighter', 'Magnifying Glass', 'PI Pin'],

@@ -1,5 +1,13 @@
+import { chooseTheme } from './theme.ts';
 import { expect, test } from '@playwright/test';
 import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
+
+test('the preview preference does not override the live default', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme:Andi's Farewell", 'snes'));
+  await page.goto('./');
+  await enterPassword(page);
+  await expect(page.locator('.sw-stage')).toHaveAttribute('data-theme', 'manga');
+});
 
 test('inventory, theme persistence, deletion and reset confirmation', async ({ page }) => {
   await openGame(page);
@@ -18,7 +26,11 @@ test('inventory, theme persistence, deletion and reset confirmation', async ({ p
   await tab('Delete Slot 1');
   await expect(page.getByText('Delete Slot 1')).toHaveCount(0);
   await tab('Settings');
-  await page.locator('dialog select').first().selectOption('snes');
+  await expect(page.locator('dialog').getByLabel('Theme')).toHaveCount(0);
+  await page.getByLabel('Close menu').click();
+  await chooseTheme(page, 'snes');
+  await page.locator('[data-slot="hud-menu"]').click();
+  await tab('Settings');
   await expect(page.locator('.sw-stage')).toHaveAttribute('data-theme', 'snes');
   page.once('dialog', d => d.accept());
   await tab('Reset Progress');

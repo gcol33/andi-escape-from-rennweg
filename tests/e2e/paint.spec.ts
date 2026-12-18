@@ -257,12 +257,11 @@ async function allThemes(page: Page, name: string) {
   const start = THEMES.findIndex(theme => theme.id === 'manga');
   const cycle = [...THEMES.slice(start), ...THEMES.slice(0, start)];
   for (const [i, theme] of cycle.entries()) {
-    if (i === 1) await page.evaluate(id => window.sceneweaver?.game.setTheme(id), theme.id);
-    else if (i) await page.locator('[data-slot=hud-theme]').tap();
+    if (i) await page.evaluate(id => window.sceneweaver?.game.setTheme(id), theme.id);
     await expect(stage).toHaveAttribute('data-theme', theme.id);
     await panels(page, theme.id === 'manga' ? name : theme.id + '-' + name, theme.ui.family);
   }
-  await page.locator('[data-slot=hud-theme]').tap();
+  await page.evaluate(() => window.sceneweaver?.game.setTheme('manga'));
   await expect(stage).toHaveAttribute('data-theme', 'manga');
 }
 
