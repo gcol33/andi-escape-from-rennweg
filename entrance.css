@@ -67,6 +67,10 @@
 }
 #password-container .password-char.filled { background: #d0d0d0; }
 #password-container #lockout-message:not(:empty) {
+  inset:0;
+  margin:auto;
+  height:max-content;
+  transform:none;
   background: #4b3e2af2;
   color: #fffbe9;
   border-radius: 0;

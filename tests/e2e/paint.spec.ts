@@ -135,7 +135,7 @@ async function capture(page: Page, name: string) {
 
 async function play(page: Page, route: string, screens: string[]) {
   const wants = new Set(screens);
-  for (let n = 0; n < 350 && wants.size; n++) {
+  for (let n = 0; n < 800 && wants.size; n++) {
     const state = await page.evaluate(() => {
       const { clock, game, stage } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
       const marker = document.querySelector<HTMLElement>('.sw-timing i');
@@ -143,10 +143,20 @@ async function play(page: Page, route: string, screens: string[]) {
         const target = Number(marker.dataset.target);
         const normal = target + (target < 50 ? 32 : -32);
         clock.step(1450 - Math.asin((normal - 50) / 50) * 1150 / Math.PI);
-      } else clock.step(game.state.run.pending?.module === 'quiz' ? 650 : 4000);
-      return { kind: stage.element.dataset.screen as string, scene: game.state.run.scene, phase: game.state.run.phase,
+      } else {
+        const step = game.model.screen?.battle?.step;
+        clock.step(step ? step.duration - step.elapsed : game.state.run.pending?.module === 'quiz' ? 650 : 4000);
+      }
+      return { busy: stage.element.hasAttribute('data-turn'), kind: stage.element.dataset.screen as string, scene: game.state.run.scene, phase: game.state.run.phase,
         prompt: !!document.querySelector('.sw-prompt:not([hidden])'), result: stage.element.hasAttribute('data-result') };
     });
+    if (state.busy) {
+      if (wants.has('flash') && await page.evaluate(() => Number(window.sceneweaver?.stage.element.style.getPropertyValue('--flash')) > 0)) {
+        await capture(page, 'flash');
+        wants.delete('flash');
+      }
+      continue;
+    }
     if (state.prompt) {
       await page.locator('.sw-prompt:not([hidden])').tap();
       continue;

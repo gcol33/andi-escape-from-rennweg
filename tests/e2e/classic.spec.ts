@@ -140,7 +140,19 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }
     await expect(stage).toHaveAttribute('data-orientation', 'landscape');
     await expect(page.locator('[data-slot=hero-name]')).toBeVisible();
     await page.locator('[data-action=attack]').first().tap();
-    await expect.poll(() => page.evaluate(() => window.sceneweaver?.game.model.screen?.battle?.turn)).toBe(2);
+    const advance = (ms: number) => page.evaluate(t => {
+      const { clock, game } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+      clock.step(t);
+      const fight = game.model.screen?.battle;
+      return [fight?.turn, fight?.step?.phase, fight?.step?.side, fight?.step?.visible];
+    }, ms);
+    expect(await advance(299)).toMatchObject([1, 'action', 0, undefined]);
+    expect(await advance(1)).toMatchObject([1, 'roll', 0, undefined]);
+    expect(await advance(1800)).toMatchObject([1, 'dieHold', 0, undefined]);
+    expect(await advance(500)).toMatchObject([1, 'impact', 0, undefined]);
+    expect(await advance(300)).toEqual([1, 'log', 0, 0]);
+    expect(await advance(120)).toEqual([1, 'log', 0, 3]);
+    expect((await advance(60000))[0]).toBe(2);
     expect(errors).toEqual([]);
   });
 }

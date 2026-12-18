@@ -55,7 +55,7 @@ function endingBox(title: string, W: number, H: number, reading: number, advance
   const measure = (value: string) => advance(value, {
     family: 'UprightSerif', weight: 700, sizePx: size, color: ink, tracking: .1,
   });
-  const words = ('† ' + title.toUpperCase() + ' †').split(' ');
+  const words = ('†\u00a0' + title.toUpperCase() + '\u00a0†').split(' ');
   const widths = words.map(measure);
   const space = measure(' ');
   const total = widths.reduce((a, b) => a + b) + space * (words.length - 1);
@@ -161,7 +161,7 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   return { quiz, panel, cards, spread, endingTitle };
 }
 
-export const classic: LayoutProvider = (base, { width: w, height: h }, theme, style, lines, count, screen, commands, labels, title, advance) => {
+export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance) => {
   if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
   const border = p || h < 500 ? 3 : 4;
@@ -208,7 +208,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     const x = single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8);
     const lines = wraps[i] ?? 1;
     return { ...label(rect(x, row.top, choiceW, row.height), Math.min((row.height - 6) / lines * .9, choiceSize), ink, 700, .05),
-      paddingX: scale < 1 ? 6 : padding / 2, lines };
+      paddingX: scale < 1 ? 6 : padding / 2, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
   });
   const artY = H * (p ? .05 : .04);
   const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
@@ -219,10 +219,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
   const logY = submenu ? Math.max(0, H - 352) : H - logH - (p ? 113.4 : 137.4);
-  const extra = commands.includes('main') ? 0 : (style !== 'dnd' || labels[4] ? 1 : 0);
-  const rowH = Math.min(logFont * (p ? 1.6 : 1.8), (H - logY - (p ? 100 : 128) - extra * (p ? 44 : 56)) / 2);
-  const log = base.log.map((_, i) => ({ ...label(rect(12 + .8 * logFont, logY + (extra ? 4 : 11 + .4 * logFont) + i * rowH,
-    W - 24 - 1.6 * logFont, rowH), logFont, white, 400), paddingX: 24, lines: p ? 2 : 1, align: 'start' as const }));
+  const rowH = logFont * (p ? 1.6 : 1.8);
+  const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logY + 11 + .4 * logFont,
+    W - 24 - 1.6 * logFont, rowH * (p ? 3 : 2)), logFont, white, 400), paddingX: 0, lines: p ? 3 : 2, align: 'start' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
@@ -290,7 +289,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const speechY = short ? hero.y + hero.height + 4 : Math.max(78, bottom - speechHeight);
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
-  const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
+  const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
@@ -298,7 +297,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
       skin: 'classic', frame, cards, spread, controlFields,
-      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, gauges,
+      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
