@@ -70,7 +70,11 @@
   background: #4b3e2af2;
   color: #fffbe9;
   border-radius: 8px;
-  padding: 14px;
-  width: max-content;
-  max-width: 80%;
+  padding: 20px 30px;
+  font: 19.2px/1.2 'Courier Prime', var(--sw-ui);
+  text-align: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: min(50%, 280px);
+  max-width: 94%;
 }

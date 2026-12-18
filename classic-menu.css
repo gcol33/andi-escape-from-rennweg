@@ -1,0 +1,107 @@
+body:has([data-skin=classic]) {
+  --typewriter: 'Courier Prime', var(--sw-ui);
+  & .sw-browser[open] {
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    inset:var(--sw-frame-y) auto auto var(--sw-frame-x);
+    width:var(--sw-frame-width);
+    height:var(--sw-frame-height);
+    max-width:none;
+    max-height:none;
+    background:rgba(30,30,40,.9925);
+    color:white;
+    font:32px/37px var(--typewriter);
+    padding:0;
+    border:0;
+    border-radius:0;
+    margin:0;
+    overflow:clip;
+    &::backdrop { background:transparent; }
+    & header {
+      flex-direction:row-reverse;
+      justify-content:space-between;
+      background:#0000004d;
+      border-bottom:1px solid #fff3;
+      padding:6.4px 12px;
+      letter-spacing:.1em;
+      font:bold 16px/18px var(--typewriter);
+    }
+    & :is(button,input,select) {
+      border:1px solid #ffffff4d;
+      background:#646464b3;
+      color:white;
+      border-radius:4px;
+      padding:5px 9px;
+      min-height:0;
+      font:16px/1.2 var(--typewriter);
+    }
+    & header button { width:24px;height:24px;border-radius:50%;padding:0;line-height:16px; }
+    & nav {
+      flex:none;
+      flex-wrap:nowrap;
+      gap:0;
+      overflow:auto;
+      scrollbar-width:none;
+      background:#0003;
+      border-bottom:1px solid #ffffff1a;
+      & button {
+        flex:1 0 25%;
+        background:transparent;
+        border:0;
+        border-radius:0;
+        border-bottom:2px solid transparent;
+        font:inherit;
+        color:#fff9;
+        padding:8px;
+      }
+      & button[aria-pressed=true] { border-color:white;color:white;background:#ffffff1a; }
+    }
+    & section {
+      overflow:auto;
+      padding:16px;
+      scrollbar-width:thin;
+      font-size:18.4px;
+      line-height:21px;
+      & div { padding:3.2px 0; border-bottom:1px solid #ffffff1a; }
+      & h3 { font:bold 18.4px/21px var(--typewriter);color:#ffffffb3;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #fff3; }
+      & h3:first-child { margin-top:0; }
+      & img { display:none; }
+      & .sw-empty { font:italic 32px/37px var(--typewriter); opacity:.5; text-align:center; padding:32px; border:none; }
+      & :is(.sw-entry,.sw-ability) { padding:8px 12px;background:#ffffff0d;border-left:3px solid gold;margin-bottom:4px; }
+      & .sw-ability { border-color:#9c27b0; }
+      & .sw-ability div { font-size:16px; opacity:.7; border:none; }
+      & [aria-disabled] { opacity:.5; }
+      & .sw-stat { padding:0 0 8px;border:0; }
+      & .sw-stat span { float:right; }
+      & progress { height:16px; border:0; border-radius:4px; margin-top:2.4px; overflow:hidden; appearance:none; background:#0005; --fill:linear-gradient(90deg,#e74c3c,#c0392b); }
+      & .sw-stat + .sw-stat progress { --fill:linear-gradient(90deg,#3498db,#2980b9); }
+      & progress::-webkit-progress-bar { background:transparent; }
+      & progress::-webkit-progress-value { background:var(--fill); }
+      & progress::-moz-progress-bar { background:var(--fill); }
+      & label { margin-bottom:12px; }
+      &[data-tab=Journal] div { font-size:22.4px;line-height:1.6;border:0; }
+    }
+    @media (orientation:portrait) {
+      & header { font-size:32px;line-height:37px; }
+      & nav button { font:28.8px/33px var(--typewriter);padding:6.4px; }
+      & section { padding:12px; }
+    }
+  }
+  & .sw-dev { font:14px/1.4 var(--typewriter);background:#16161aee;border:1px solid #fff5;color:white; }
+  & .sw-prompt, & .sw-dev :is(button,select,input) { font-family:var(--typewriter); }
+  & .sw-notices { font:bold 16px/18px var(--typewriter); }
+  & .sw-notices div { background:#000d; }
+  & .sw-prompt.sw-obtain {
+    --glow:#ffd700;
+    &.sw-learn { --glow:#ce93d8; }
+    background:#000000f2;
+    box-shadow:none;
+    justify-items:center;
+    padding:8px;
+    & img { width:120px;height:120px; margin:0 0 24px; box-shadow:0 0 36px color-mix(in srgb,var(--glow) 40%,transparent); }
+    & strong { font:14.4px/16px var(--typewriter); color:#ffffffb3; letter-spacing:.15em; }
+    & div { color:var(--glow); font:bold 28.8px/33px var(--typewriter);margin-top:8px; }
+    & small { font:20.8px/23px var(--typewriter);margin-top:32px;color:#fff9; }
+  }
+}

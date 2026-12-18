@@ -5,3 +5,5 @@ Manga uses the viewport provider in classic.ts. The comparison lives in ../andi-
 Set ANDI_BUILD_DIR to an absolute staging path for npm run build and npm run test:e2e. Both game and editor share that directory. Keep the existing preview intact until checks pass.
 
 Additional screens and the 839 × 412 viewport are under review. The other themes keep the engine layout.
+
+Menu measurements come from atlas.py old. The live tab strip contains Items, Skills, Stats and Journal. Settings and Saves follow those tabs in the horizontal overflow to keep engine functions accessible. The empty live Abilities list and missing items come from unloaded game data. Keep functional inventory and skills. Reset uses the same native confirmation string.
