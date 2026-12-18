@@ -47,3 +47,10 @@ The archived engine renders story choices in js/engine.js at renderBattleChoices
 Andi pins the engine locally for the full check. The clock stages the attack prefix, attack roll and hold, verdict, damage roll and hold, impact, log and reply. The main command keeps its name through the result. The default theme uses a 600 ms tarot flip, a 400 ms pause on the last card, and a 300 ms hint lead-in with 45 ms per character. Last-page choices appear on reveal. Quiz success includes a 500 ms flash on the final answer. The click prompt pulses on the acquisition clock with the previous picture behind it.
 
 The fixed-roll script covers opening basic attacks for all 13 encounters across three styles. Its 1,456 samples include minimum and maximum damage dice, every d20 face and all Pokémon variance and critical combinations. Coffee reduces initial health and leaves the maximum intact. The skill cost comparison includes Coal Dust even though Andi consumes Charcoal. See out/look/balance.md and balance.json. These results cover opening attacks, costs and destination data. Longer fights need separate checks of skill effects, timing grades, status ticks and enemy behaviour.
+
+
+### Verification of the clocked build
+
+The local pin is d12ab8127cb240e85998770ccb27d5f8af2546bb. The 1,800 ms spin budget advances by 70 ms per draw. The live delay between draws doubles above 70% of the budget and triples above 90%, giving 2,590 ms of elapsed time. The 500 ms die hold follows. The classic test checks 2,589 ms and the following millisecond. Quiz feedback uses the same paused animation clock as the result and acquisition panels.
+
+SceneWeaver passed 331 unit tests and Andi passed 92. Both builds, both TypeScript checks and both ESLint runs passed. The browser runs and comparisons are in progress. The earlier capture code finished paused fades and hid the result. The atlas now leaves paused animations on the requested clock frame. The served build stays in place during review.
