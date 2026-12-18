@@ -17,7 +17,7 @@ for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720
         const battle = scene.actions.some(a => a.type === 'start_battle');
         if (!battle && (!scene.background || !pictures[scene.background])) continue;
         game.load(game.sceneState(scene.id));
-        if (battle) while (game.state.run.phase === 'text') game.dispatch({ type: 'advance' });
+        if (battle || scene.ending) while (game.state.run.phase === 'text') game.dispatch({ type: 'advance' });
         clock.step(battle ? 1800 : 8000);
         await game.artReady;
         const path = game.model.background;
@@ -38,10 +38,11 @@ for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720
         const top = offset(style.backgroundPositionY, height - h);
         const a = left+l*w/iw, z = left+r*w/iw, u = top+t*h/ih, v = top+b*h/ih;
         if (!(a>=0 && z<=width && u>=0 && v<=height)) errors.push(scene.id+' clipped');
-        for (const el of stage.element.querySelectorAll('[data-slot=hero],[data-slot=foe],[data-slot=taunt],[data-part=reading],[data-part=combat]')) {
+        const fixed = '[data-slot=hero],[data-slot=foe],[data-slot=taunt],[data-part=reading],[data-part=combat],[data-slot=endingTitle]';
+        for (const el of stage.element.querySelectorAll(fixed + (scene.ending ? ',.sw-sprite' : ''))) {
           const box = el.getBoundingClientRect();
           if (box.width && box.left<x+z && box.right>x+a && box.top<y+v && box.bottom>y+u)
-            errors.push(scene.id+' covered by '+(el.getAttribute('data-slot') || el.getAttribute('data-part')));
+            errors.push(scene.id+' covered by '+(el.getAttribute('data-slot') || el.getAttribute('data-part') || el.className));
         }
       }
       return errors;

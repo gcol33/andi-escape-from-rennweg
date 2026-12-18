@@ -35,3 +35,18 @@ test('phone MENU matches the speed controls and opens from the full touch target
   }
   await page.close();
 });
+
+test('Files keeps only the active controls visible and gives Close a phone target', async ({ page }) => {
+  await page.setViewportSize({ width:839, height:412 });
+  await page.goto('./?fresh');
+  await page.locator('#password-inputs input').fill(player.gate?.password ?? '');
+  await page.locator('[data-part=menu]').click();
+  await page.getByRole('button', { name:'Saves', exact:true }).click();
+  await page.getByRole('button', { name:'Save, load and battle style' }).click();
+  await expect(page.locator('.sw-stage > .sw-slot[inert]:visible')).toHaveCount(0);
+  const close = page.locator('[data-slot=close]');
+  const box = await close.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(32);
+  await close.click();
+  await expect(page.locator('[data-part=menu]')).toBeVisible();
+});

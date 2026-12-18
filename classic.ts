@@ -295,6 +295,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
+    hud: compact ? { ...base.hud, menu: { ...base.hud.menu, x: base.hud.menu.x - 32, width: 96, height: 96 } } : base.hud,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .84 : .5), y: artH },
