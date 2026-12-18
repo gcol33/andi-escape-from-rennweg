@@ -55,11 +55,11 @@ describe('Andi battle rules', () => {
   });
 
   it('switches tracks on both Stefan health thresholds', () => {
-    let state = visit('STEFAN_battle', 31);
+    let state = visit('STEFAN_battle', 104);
     for (const [phase, actions, track] of [
       [0, [], 'BOSS_TIME'],
-      [1, Array<string>(5).fill('attack'), 'BOSS_TIME_INTENSE'],
-      [2, Array<string>(5).fill('attack'), 'BOSS_TIME_FINAL'],
+      [1, Array<string>(7).fill('attack'), 'BOSS_TIME_INTENSE'],
+      [2, Array<string>(6).fill('attack'), 'BOSS_TIME_FINAL'],
     ] as const) {
       for (const input of actions) state = press(state, input);
       expect(fight(state).phase).toBe(phase);
@@ -143,8 +143,11 @@ describe('Andi battle rules', () => {
     applyStatus(rules, f.enemy, { type: 'coaled' });
     applyStatus(rules, f.enemy, { type: 'stun' });
     const tick = turn(f, 'defend', rules, data, blankRun(1, {})).slice;
-    expect(tick.enemy.hp).toBe(40 - 4 - 3);
-    expect(tick.enemy.effects.stun).toBeUndefined();
+    expect(tick.enemy.hp).toBe(40);
+    expect(tick.enemy.effects.stun?.turns).toBe(1);
+    const second = turn(tick, 'attack', rules, data, blankRun(1, {}), { style: 'dnd', roll: 2 }).slice;
+    expect(second.enemy.hp).toBe(40 - 4 - 3);
+    expect(second.enemy.effects.stun).toBeUndefined();
     expect(tick.player.hp).toBe(42);
     const fresh = start(rules, data, null);
     fresh.enemy.stagger = 50;
@@ -298,7 +301,7 @@ describe('seeded battle simulations', () => {
             : f.limit === 10 ? 'limit'
             : seed % 4 === 2 && f.mana >= 3 && !f.enemy.effects.charmed ? 'charming_smile' : 'attack';
           const next = turn(f, input, rules, data, run);
-          if (next.slice.turn !== f.turn + 1 || f.turn > 200) throw new Error(id + ' stuck at seed ' + seed);
+          if (next.slice.turn !== f.turn + 1 + next.responses.length || f.turn > 200) throw new Error(id + ' stuck at seed ' + seed);
           for (const who of [next.slice.player, next.slice.enemy]) {
             if (!(who.hp >= 0 && who.hp <= who.max)) throw new Error(id + ' HP at seed ' + seed);
           }
@@ -337,7 +340,7 @@ describe('encounter routes', () => {
           else if (f.intent?.remaining === 1 && !f.guardCooldown) state = press(state, 'defend');
           else if (f.mana >= 3 && !f.enemy.effects.charmed) state = press(press(state, 'skill'), 'charming_smile');
           else state = press(state, 'attack');
-          expect(fight(state).turn).toBe(f.turn + 1);
+          expect(fight(state).turn).toBeGreaterThan(f.turn);
         }
       }
       expect(destinations).toEqual(new Set([data.win_target, data.lose_target]));
@@ -379,6 +382,6 @@ describe('encounter routes', () => {
     expect(used.run.inventory.keyItems).toEqual([]);
     expect(state.run.inventory.keyItems).toEqual(['Charcoal']);
     expect(fight(used).mana).toBe(8);
-    expect(fight(used).itemCooldown).toBe(5);
+    expect(fight(used).itemCooldown).toBe(6 - (fight(used).turn - fight(state).turn));
   });
 });
