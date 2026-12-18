@@ -15,7 +15,7 @@
   &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { display:block;border-radius:16px;background:#fffffff5;z-index:9;box-shadow:0 4px 15px #0005; }
   & [data-slot=taunt]::after {
     content:'';display:block;position:absolute;inset:100% auto auto calc(50% - 10px);
-    border:10px solid transparent;border-top-color:#fffffff5;
+    width:20px;height:10px;background:#fffffff5;clip-path:polygon(0 0,100% 0,50% 100%);
   }
   & [data-slot=taunt] .sw-slot-text { transform:skewX(-7deg); }
   &:has([data-action=main][data-shown=true]) {
