@@ -111,39 +111,41 @@ function questionPanel(W: number, H: number, p: boolean, question: string, answe
 function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure, labels: readonly string[]) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
   const quiz = questionPanel(W, H, p, screen === 'quiz' ? title : '', screen === 'quiz' ? labels : []);
-  const button = Math.min(51, H * .1);
+  const size = p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
+  const continueH = 26 + Math.round(size * 1.14);
+  const button = Math.min(continueH, H * .13);
+  const hint = screen === 'tarot' && labels[0] === 'Click to reveal';
+  const gutter = p ? 0 : Math.max(0, (H - 505 - continueH) / 2);
+  const cardY = Math.max(34, gutter + (hint ? 17 : 0));
   const tarot = screen === 'tarot';
   const span = (H - button - 20) / 3;
   const cardH = p ? Math.min(span - 10, 143) : Math.min(H * .37, 200);
   const cardW = cardH * .7;
-  const spreadW = Math.min(840, W - 20) / 3;
+  const spreadW = W * .294;
   const cards = Array.from({ length: 4 }, (_, i) => {
     if (!tarot) return centre(Math.min(190, W * .45), H * .13, H * .3);
-    return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : 30, cardW, cardH);
+    return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : cardY, cardW, cardH);
   });
   const spread = cards.slice(0, 3).map(card => {
     const x = p ? card.width + 20 : card.x + card.width / 2 - spreadW / 2 + 6;
     const width = p ? W - x - 10 : spreadW - 12;
-    const y = p ? card.y : 38 + card.height;
-    const size = p ? span - 8 : H - y - button - 12;
+    const y = p ? card.y : cardY + 12 + card.height;
+    const size = p ? span - 8 : H - gutter - y - button - 12;
     const name = Math.min(56, size * .26);
     return {
       name: label(rect(x, y, width, name), Math.min(28.8, name * .75)),
       detail: copy(rect(x, y + name, width, size - name), 25.6, p ? 5 : 7, '#ededed'),
     };
   });
-  const hint = tarot && labels[0] === 'Click to reveal';
   const readingHint = tarot && title !== '';
-  const size = p ? 20 : Math.max(19.2, W * .0228);
-  const continueH = 26 + Math.round(size * 1.14);
   const width = Math.min((W - 40) * .9, title.length * size * .6 + 1);
   const rows = readingHint ? wrappedRows(title, width, size * .6) : 1;
   const height = Math.min(H - 48 - continueH, rows * 1.8 * size);
   const hintY = (H - height - continueH - 30) / 2;
   const panel = {
     controls: [readingHint ? copy(centre(66 + size * 4.8, hintY + height + 30, continueH), size, 1, white, 700)
-      : hint ? copy(centre(144, p ? H / 2 - 72 : 0, 18), 16) :
-      copy(centre(Math.min(W - 20, p ? 162 : 170.5), H - button, button), p ? 20 : 21.76)],
+      : hint ? copy(centre(144, p ? H / 2 - 72 : cardY - 34, 18), 16) :
+      copy(centre(Math.min(W - 20, 66 + size * 4.8), H - gutter - button, button), size)],
     log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
       readingHint ? copy(centre(width, hintY, height), size, rows, '#ffd700') :
         copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, white)],
@@ -220,8 +222,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const backH = p ? 46 : Math.round(menu * 1.12) + 18;
   const backY = H - (p ? 20 : 24) - backH;
   const entryW = W / 2 - 30;
-  const listTop = logY + (short ? 43 : 54);
-  const first = Math.min(p ? 73.6 : 79.6, (backY - listTop - 34) / 3 + 10);
+  const listTop = logY + (short ? 43 : 34 + Math.round(logFont * 1.125));
+  const first = Math.min(73.6 + Math.max(0, logFont - 17.6) * 2.2, (backY - listTop - 34) / 3 + 10);
   const rest = Math.min(59.2, (backY - listTop - 34 - first) / 2);
   const entry = (i: number) => {
     const row = Math.floor(i / 2);
@@ -238,7 +240,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
       commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
   });
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
-  const round = label(rect(24, logY + 22, W - 48, 24), logFont, '#ffd700');
+  const round = label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
   const speechSize = p ? 19.2 : Math.max(19.2, W * .0228);
   const speechWidth = Math.min(.95 * W, Math.max(120, title.length * .6 * speechSize + 40));
   const speechRows = Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
@@ -256,7 +258,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     viewport: {
       skin: 'classic', frame, cards, spread,
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
-      variables: { border, header, menu, button, 'combat-font': speechSize, 'button-h': buttonH, 'header-y': y - header,
+      variables: { border, header, menu, button, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {

@@ -50,7 +50,10 @@
   & [data-slot][data-low] .hp span { background:linear-gradient(#e74c3c,#c0392b); }
   & [data-slot^=log-] .sw-slot-text { transform:none; }
   &[data-result] :is([data-slot^=log-],[data-slot^=die-],[data-slot=taunt],.sw-status,.sw-change) { opacity:0; }
-  &[data-result] [data-slot=hero] { opacity:.15; }
+  &[data-result] [data-slot=control-0] {
+    background:linear-gradient(#e74c3c,#c0392b);
+    border-color:#a93226;
+  }
   &:has(.sw-outcome)[data-result]::after { display:none; }
   & .sw-outcome {
     position:absolute;text-align:center;pointer-events:none;gap:20px;
@@ -67,7 +70,7 @@
     color:white;text-shadow:2px 2px 4px #000d;
     background:linear-gradient(135deg,#ffd7004d,#4caf5066,#ffd7004d);
   }
-  & .sw-outcome[data-outcome=lose] { background:linear-gradient(135deg,#8b000080,#000b,#8b000080); }
+  & .sw-outcome[data-outcome=lose] { background:rgba(0,0,0,.8); }
   & .sw-outcome[data-outcome=flee] { background:#64646480; }
   &[data-intro]::after { background:#0009;font-size:clamp(20px,6vw,43px);text-shadow:0 0 20px red; }
   &[data-rolling] [data-slot^=control-] { opacity:.5; }
