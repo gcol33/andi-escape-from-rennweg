@@ -4,6 +4,7 @@ import { checkThemeFits } from 'sceneweaver/check/node';
 import { checkGlyphs } from 'sceneweaver/check/text-check';
 import type { StoryText } from 'sceneweaver/compiler/compile';
 import { coverageOf, readFontCoverage } from 'sceneweaver/compiler/node';
+import type { Encounter, Fight, Rules } from 'sceneweaver/modules/battle/rules';
 import type { GameState } from 'sceneweaver/game/state';
 import { ENDING_TITLE_SLOT } from 'sceneweaver/story/slots';
 import { THEMES } from 'sceneweaver/theme/themes';
@@ -25,7 +26,7 @@ it('fits dynamic module text from every route and the fully equipped battle menu
     };
     add(screen.title, screen.battle ? 'round' : ENDING_TITLE_SLOT);
     if (screen.battle) {
-      for (const key of ['hero', 'foe', 'taunt'] as const) add(screen.battle[key], key);
+      for (const key of ['hero', 'foe', 'heroHP', 'heroMP', 'foeHP', 'taunt'] as const) add(screen.battle[key], key);
     }
     screen.log.forEach(message => add(message, 'log'));
     screen.buttons.forEach(button => add(button.label, 'control'));
@@ -40,6 +41,14 @@ it('fits dynamic module text from every route and the fully equipped battle menu
       },
     });
     if (state.run.pending) {
+      const { run } = state;
+      const fight = run.modules.battle as Fight;
+      const rules = story.content as unknown as Rules;
+      const encounter = story.scenes[scene]?.actions.find(action => action.type === 'start_battle')?.data as Encounter;
+      const enemy = rules.enemies[encounter.enemy_id];
+      for (let phase = 0; phase < (enemy?.phases?.length ?? 1); phase++) {
+        collect({ ...state, run: { ...run, modules: { ...run.modules, battle: { ...fight, phase } } } });
+      }
       for (const menu of ['item', 'skill', 'summon']) collect(press(state, menu));
     }
   }

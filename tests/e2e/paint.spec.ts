@@ -211,7 +211,10 @@ const fights: [string, string, number?][] = [
 async function frame(page: Page, name: string) {
   await page.evaluate(() => window.sceneweaver?.game.artReady);
   const dir = process.env.PAINT_OUT;
-  await page.screenshot({ path: dir && dir + '/' + test.info().project.name + '-' + name + '.png' });
+  const bytes = await page.screenshot({ path: dir && dir + '/' + test.info().project.name + '-' + name + '.png' });
+  const size = page.viewportSize();
+  if (!size) throw Error('Missing viewport');
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([size.width * 3, size.height * 3]);
 }
 
 async function panels(page: Page, name: string) {
@@ -219,7 +222,8 @@ async function panels(page: Page, name: string) {
   const errors = await page.evaluate(() => {
     const issues: string[] = [];
     for (const id of ['hero', 'foe']) {
-      const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']')!;
+      const panel = document.querySelector<HTMLElement>('[data-slot=' + id + ']');
+      if (!panel) throw Error('Missing ' + id);
       const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')];
       const rect = panel.getBoundingClientRect();
       if (fields.length !== (id === 'hero' ? 7 : 4)) issues.push(id + ' missing independent fields');
@@ -231,7 +235,8 @@ async function panels(page: Page, name: string) {
         }
       }
     }
-    const status = document.querySelector<HTMLElement>('.sw-status')!;
+    const status = document.querySelector<HTMLElement>('.sw-status');
+    if (!status) throw Error('Missing status');
     if (status.getBoundingClientRect().height < 13) issues.push('small status');
     return issues;
   });
@@ -243,7 +248,8 @@ for (const [scene, route, seed] of fights) {
     await enter(page, 'manga', seed);
     await play(page, route, [scene]);
     await panels(page, scene);
-    const size = page.viewportSize()!;
+    const size = page.viewportSize();
+    if (!size) throw Error('Missing viewport');
     await page.setViewportSize({ width: size.height, height: size.width });
     await expect(page.locator('.sw-stage')).toHaveAttribute('data-orientation', 'landscape');
     await panels(page, scene + '-wide');
@@ -257,7 +263,7 @@ test('phone dialogue fills the available lines and interface uses the theme face
   expect.soft(await page.locator('[data-slot=story]').textContent()).toContain('jacket.');
   const faces = await page.evaluate(() => [
     ...[...document.querySelectorAll('.sw-reading-tools button,.sw-game-title,.sw-status,.sw-prompt,.sw-notices')].map(e => getComputedStyle(e).fontFamily),
-    getComputedStyle(document.querySelector('.sw-stage')!, '::after').fontFamily,
+    getComputedStyle(document.querySelector('.sw-stage') as HTMLElement, '::after').fontFamily,
   ]);
   for (const face of faces) expect.soft(face).toContain('Share Tech Mono');
 });
