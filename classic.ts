@@ -54,10 +54,11 @@ function endingBox(title: string, W: number, H: number, reading: number, advance
   const widths = words.map(measure);
   const space = measure(' ');
   const total = widths.reduce((a, b) => a + b) + space * (words.length - 1);
-  const width = Math.min(W - 8, Math.max(Math.max(...widths) + 54, Math.min(W - 64, total + 54)));
+  const intrinsic = Math.max(Math.max(...widths) + 54, Math.min(W - 64, total + 54));
+  const width = Math.min(W - 4, intrinsic);
   let rows = 1, line = 0;
   for (const word of widths) {
-    if (line && line + space + word > width - 53.9) { rows++; line = 0; }
+    if (line && line + space + word > intrinsic - 53.9) { rows++; line = 0; }
     line += (line ? space : 0) + word;
   }
   const height = Math.min(reading - 8, rows * 36 + 22);

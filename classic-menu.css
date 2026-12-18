@@ -20,6 +20,7 @@ body:has([data-skin=classic]) {
     &::backdrop { background:transparent; }
     & header {
       flex-direction:row-reverse;
+      margin:0;
       justify-content:space-between;
       background:#0000004d;
       border-bottom:1px solid #fff3;
@@ -36,7 +37,7 @@ body:has([data-skin=classic]) {
       min-height:0;
       font:16px/1.2 var(--typewriter);
     }
-    & header button { width:24px;height:24px;border-radius:50%;padding:0;line-height:16px; }
+    & header button { margin:0;width:24px;height:24px;border-radius:50%;padding:0;line-height:16px; }
     & nav {
       flex:none;
       flex-wrap:nowrap;
@@ -46,7 +47,7 @@ body:has([data-skin=classic]) {
       background:#0003;
       border-bottom:1px solid #ffffff1a;
       & button {
-        flex:1 0 25%;box-sizing:border-box;white-space:nowrap;min-width:max-content;
+        margin:0;flex:1 0 25%;box-sizing:border-box;white-space:nowrap;min-width:max-content;
         background:transparent;
         border:0;
         border-radius:0;
@@ -58,6 +59,7 @@ body:has([data-skin=classic]) {
       & button[aria-pressed=true] { border-color:white;color:white;background:#ffffff1a; }
     }
     & section {
+      flex:1;
       overflow:auto;
       padding:16px;
       scrollbar-width:thin;
