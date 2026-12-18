@@ -70,7 +70,7 @@
       position:absolute;inset:50% auto auto 10px;transform:translateY(-50%);
       width:28.5625px;height:min(28px,100%);object-fit:contain;pointer-events:none;
     }
-    & .sw-control-icon[src$="/1f48a.svg"] { scale:-1 1; }
+    & .sw-control-icon[src$="/1f48a.svg"] { transform:translateY(-50%) scaleY(-1); }
     & .sw-slot-text { margin:0; }
   }
   &:has([data-slot=control-0][data-action=main]) [data-part=inventory]::before {
