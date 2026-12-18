@@ -141,7 +141,7 @@ async function play(page: Page, route: string, screens: string[]) {
       const marker = document.querySelector<HTMLElement>('.sw-timing i');
       if (marker) {
         const target = Number(marker.dataset.target);
-        const normal = target + (target < 50 ? 32 : -32);
+        const normal = target + (target < 50 ? 32 : -32) * Number(marker.dataset.zone);
         clock.step(1450 - Math.asin((normal - 50) / 50) * 1150 / Math.PI);
       } else {
         const step = game.model.screen?.battle?.step;
@@ -187,6 +187,9 @@ async function play(page: Page, route: string, screens: string[]) {
     if (state.phase === 'text') await page.locator('[data-slot=story]').tap();
     else {
       if (!route) throw Error(JSON.stringify({ state, remaining: [...wants] }));
+      if (state.kind === 'tarot' && !await page.locator('[data-slot=control-0]').isVisible()) {
+        await page.locator('.sw-stage').tap({ position: { x: 8, y: 30 } });
+      }
       const i = route[0];
       route = route.slice(1);
       await page.locator('[data-shown=true]:is([data-slot=choice-' + i + '],[data-slot=control-' + i + '])').tap();
