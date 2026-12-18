@@ -229,7 +229,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   });
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
   const round = label(rect(24, logY + 22, W - 48, 24), logFont, '#ffd700');
-  const taunt = copy(rect(10, short ? 5 : 84, short ? W - 20 : Math.min(W - 20, 350), short ? 70 : 85), 16, 3, ink);
+  const speechSize = p ? 19.2 : Math.max(19.2, W * .0228);
+  const speechWidth = Math.min(.95 * W, Math.max(120, title.length * .6 * speechSize + 40));
+  const speechRows = Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
+  const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
+  const speechY = short ? 7 : Math.max(78, H - (p ? 338 : 334) - speechHeight);
+  const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
+    speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
   const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
   const { gauges, ...stats } = panels(p, W, H);
   return {
@@ -239,8 +245,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
       skin: 'classic', frame, cards, spread,
-      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
-      variables: { border, header, menu, button, 'button-h': buttonH, 'header-y': y - header,
+      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
+      variables: { border, header, menu, button, 'combat-font': speechSize, 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {

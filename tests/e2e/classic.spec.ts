@@ -3,6 +3,21 @@ import { player } from '../../player.ts';
 
 test.use({ hasTouch: true, deviceScaleFactor: 3 });
 
+test('Manga developer badge opens the portrait controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('./?dev&fresh');
+  const panel = page.locator('.sw-dev');
+  const badge = panel.getByRole('button', { name: /DEV MODE/ });
+  await expect(badge).toBeVisible();
+  await expect(panel.getByPlaceholder('Search scenes')).toBeHidden();
+  await badge.tap();
+  await expect(panel.getByPlaceholder('Search scenes')).toBeVisible();
+  await badge.tap();
+  await expect(page.getByLabel('Undo to previous scene')).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(panel.getByPlaceholder('Search scenes')).toBeVisible();
+});
+
 test('Manga keeps the selected answer until feedback ends and reserves the tarot footer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?fresh=1&seed=1');
