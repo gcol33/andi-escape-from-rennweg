@@ -12,10 +12,11 @@
   display: grid;
   place-content: center;
 }
-#password-container #password-inputs { gap: min(2vw, 20px); }
+#password-container #password-inputs {
+  --gap: min(2vw, 20px);
+  --cell: min(12vw, 16vh, 100px);
+}
 #password-container .password-char {
-  box-sizing: border-box;
-  width: min(12vw, 16vh, 100px);
   height: min(14.4vw, 19.2vh, 120px);
   font: bold min(9vw, 11vh, 4rem) 'Courier New', monospace;
   color: #0a0a0a;
@@ -23,7 +24,7 @@
   border: 3px solid #0a0a0a;
   box-shadow: 4px 4px #0a0a0a;
 }
-#password-container .password-char:focus {
+#password-container .password-char.active {
   outline: none;
   box-shadow: 4px 4px #0a0a0a, inset 0 0 10px #0003;
 }
