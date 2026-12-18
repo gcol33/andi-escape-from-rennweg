@@ -34,3 +34,29 @@ export const artwork: Record<string, Artwork> = {
   'assets/bg/rooftop_bbq_fire.jpg': group,
   'assets/bg/THANKS.png': group,
 };
+
+// These pictures also appear behind an ending heading. Reserve its space on every page.
+export const bannerArt = new Set([
+  'assets/bg/basement.png',
+  'assets/bg/coffee_high.png',
+  'assets/bg/elevator_path.png',
+  'assets/bg/gate_exit.png',
+  'assets/bg/lunch_room.png',
+  'assets/bg/office_corridor.png',
+  'assets/bg/rooftop_bbq.png',
+  'assets/bg/rooftop_bbq_fire.jpg',
+  'assets/bg/staircase_elevator.png',
+  'assets/char/agnes_robot_phase.png',
+  'assets/char/charly.png',
+  'assets/char/jen_cop.png',
+  'assets/char/johannes_neutral.png',
+  'assets/char/karl_neutral.png',
+  'assets/char/manuela_annoyed_with_code.png',
+  'assets/char/siegrun_thumbs_up.png',
+]);
+
+export const spriteArt = new Set([
+  'assets/bg/gate_exit.png',
+  'assets/bg/rooftop_bbq.png',
+  'assets/bg/rooftop_bbq_fire.jpg',
+]);

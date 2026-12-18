@@ -1,4 +1,4 @@
-import { framing } from './framing.ts';
+import { bannerTop, framing } from './framing.ts';
 import { itemIcons } from './item-icons.ts';
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
@@ -47,28 +47,27 @@ function copy(box: Rect, size: number, lines = 1, color = white, weight = 400) {
   return { ...slot, lines };
 }
 
-function endingBox(title: string, W: number, H: number, reading: number, advance: Measure) {
-  const size = 32;
-  const measure = (value: string) => advance(value, {
-    family: 'UprightSerif', weight: 700, sizePx: size, color: ink, tracking: .1,
-  });
+function endingBox(title: string, W: number, reading: number, advance: Measure) {
+  const maxHeight = reading - bannerTop(reading) - 8;
+  const paddingY = Math.min(10, maxHeight * .11);
+  const paddingX = Math.min(20, W * .04);
   const words = ('†\u00a0' + title.toUpperCase() + '\u00a0†').split(' ');
-  const widths = words.map(measure);
-  const space = measure(' ');
-  const total = widths.reduce((a, b) => a + b) + space * (words.length - 1);
-  const longest = Math.max(...widths);
-  const intrinsic = Math.max(longest + 54, Math.min(W - 64, total + 54));
-  const width = Math.min(W - 4, intrinsic);
-  let rows = 1, line = 0;
-  for (const word of widths) {
-    if (line && line + space + word > intrinsic - 53.9) { rows++; line = 0; }
-    line += (line ? space : 0) + word;
+  for (let sizePx = 32; ; sizePx--) {
+    const type = { family: 'UprightSerif', weight: 700, sizePx, color: ink, tracking: .1, uppercase: true };
+    const widths = words.map(word => advance(word, type));
+    const space = advance(' ', type);
+    const limit = W - 20 - 2 * paddingX;
+    let rows = 1, line = 0;
+    for (const word of widths) {
+      if (line && line + space + word > limit) { rows++; line = 0; }
+      line += (line ? space : 0) + word;
+    }
+    const height = rows * sizePx * 1.15 + 2 * paddingY;
+    if (sizePx > 10 && (height > maxHeight || Math.max(...widths) > limit)) continue;
+    const width = (rows === 1 ? line : limit) + 2 * paddingX + 4;
+    const box = rect((W - width) / 2, reading - height - 8, width, height);
+    return { ...label(box, sizePx), lines: rows, paddingX, paddingY, type };
   }
-  const height = Math.min(reading - 8, rows * 36 + 22);
-  const y = Math.max(0, Math.min(H * .35 - height / 2, reading - height - 4));
-  const ending = label(rect((W - width) / 2, y, width, height), size, ink, 700, .1);
-  return { ...ending, lines: rows, paddingX: 20, paddingY: 10,
-    type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(size, size * (width - 44) / longest, (height - 20) / rows * .88) } };
 }
 
 function wrappedRows(text: string, width: number, step: number) {
@@ -155,7 +154,7 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
       readingHint ? copy(centre(width, hintY, height), size, rows, '#ffd700') :
         copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, white)],
   };
-  const endingTitle = screen === 'ending' && title ? endingBox(title, W, H, reading, advance)
+  const endingTitle = screen === 'ending' && title ? endingBox(title, W, reading, advance)
     : screen === 'quiz' ? quiz.progress : label(centre(W, 4, 33), 28.8, '#ddd', 400, .05);
   return { quiz, panel, cards, spread, endingTitle };
 }
@@ -210,8 +209,9 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       paddingX: scale < 1 ? 6 : padding / 2, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
   });
   const artY = H * (p ? .05 : .04);
-  const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), y - header - 8 - artY);
-  const sprite = Math.min(artH, W * .7, 400);
+  const reading = y - header - 4;
+  const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
+  const sprite = Math.min(artH, W * (screen === 'ending' ? .56 : .7), 400);
   const submenu = commands.includes('main');
   const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
   const short = H < 400;
@@ -297,10 +297,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
-    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
+    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .84 : .5), y: artH },
     viewport: {
       skin: 'classic', frame,
-      crop: framing(frame, y - header - 4, logEdge, p, stats),
+      crop: framing(frame, reading, logEdge, p, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
