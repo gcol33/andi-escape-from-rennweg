@@ -83,6 +83,19 @@ describe('Andi battle rules', () => {
     expect(viewModel(final, withMusic).music).toBe(intense.music);
   });
 
+  it('keeps the opening phase through healing and switches on damage in weakened fights', () => {
+    for (const [scene, enemy] of [['ANNA_battle_coffee', 'anna'], ['STEFAN_battle_coffee', 'stefan']] as const) {
+      const inventory = { ...EMPTY_INVENTORY, consumables: { Aspirin: 1 } };
+      const state = visit(scene, 1, { inventory });
+      const f = fight(state);
+      const data = encounter(enemy);
+      const dice = { spin: 1800, roll: 14, damage: 1 };
+      const hurt = { ...f, player: { ...f.player, hp: 4 } };
+      expect(turn(hurt, 'aspirin', rules, data, state.run, dice).first).toMatchObject({ phase: 0, player: { hp: 10 } });
+      expect(turn(f, 'attack', rules, data, state.run, dice).first?.phase).toBe(1);
+    }
+  });
+
   it('initializes the player and applies coffee to the encounter only', () => {
     const regular = fight(visit('AGNES_battle'));
     expect(regular).toMatchObject({
