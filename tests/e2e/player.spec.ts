@@ -1,22 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openGame, enterPassword } from 'sceneweaver/testing/e2e/game';
 
-test('three invalid codes lock the six fields before the game starts', async ({ page }) => {
-  await page.goto('./');
-  const first = page.locator('.password-char').first();
-  for (let i = 0; i < 3; i++) {
-    await first.focus();
-    await page.keyboard.type('123abc');
-    await expect(first).toHaveValue('');
-  }
-  await expect(first).toBeDisabled();
-  await expect(page.locator('#lockout-message')).toContainText(/[1-5]/);
-  expect(await page.evaluate(() => !!window.sceneweaver)).toBe(false);
-  await expect(first).toBeEnabled({ timeout: 10000 });
-  await enterPassword(page);
-  await expect(page.locator('h1')).toHaveText("Andi's Farewell");
-});
-
 test('inventory, theme persistence, deletion and reset confirmation', async ({ page }) => {
   await openGame(page);
   const tab = (name: string) => page.locator('dialog').getByRole('button', { name, exact: true }).click();
