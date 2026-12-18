@@ -158,10 +158,10 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }
       const fight = game.model.screen?.battle;
       return [fight?.turn, fight?.step?.phase, fight?.step?.side, fight?.step?.visible];
     }, ms);
-    expect(await advance(299)).toEqual([1, 'action', 0, 0]);
-    expect(await advance(1)).toEqual([1, 'log', 0, 0]);
-    expect(await advance(120)).toEqual([1, 'log', 0, 3]);
-    expect((await advance(360))[1]).toBe('roll');
+    expect(await advance(0)).toEqual([1, 'log', 0, 1]);
+    expect(await advance(50)).toEqual([1, 'log', 0, 3]);
+    expect(await advance(249)).toEqual([1, 'log', 0, 12]);
+    expect((await advance(1))[1]).toBe('roll');
     expect((await advance(2589))[1]).toBe('roll');
     expect((await advance(1))[1]).toBe('dieHold');
     expect((await advance(500))[1]).toBe('log');
