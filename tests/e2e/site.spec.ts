@@ -52,7 +52,11 @@ test('edit and reimport a scene, keeping the quiz and case-sensitive IDs', async
   const dialog = page.waitForEvent('dialog').then(d => d.accept());
   const chooser = page.waitForEvent('filechooser');
   await page.locator('#import-scenes-btn').click();
-  await (await chooser).setFiles('scenes/ANNA.md');
+  await (await chooser).setFiles({
+    name: 'ANNA.md',
+    mimeType: 'text/markdown',
+    buffer: await readFile('scenes/ANNA.md'),
+  });
   await dialog;
   await expect(page.locator('#preview-text')).toHaveValue(/drop by Anna/);
   await page.goto('./editor/?scene=quiz_excursion');
