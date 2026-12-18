@@ -22,3 +22,30 @@ test('all six menu tabs fit the phone and activate by touch', async ({page}) => 
     await page.getByLabel('Close menu').tap();
   }
 });
+
+test('one tap completes the active battle line and consumes no command',async({page})=>{
+  await page.setViewportSize({width:390,height:664});
+  await openGame(page,{theme:'manga'});
+  await page.evaluate(()=>{
+    const {game,clock}=window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    clock.pause();
+    game.load(game.sceneState('AGNES_battle'));
+    while(game.state.run.phase==='text')game.dispatch({type:'advance'});
+    clock.step(4000);
+  });
+  const button=page.locator('[data-action=attack]:visible');
+  await button.tap();
+  await expect.soft(page.locator('.sw-stage')).toHaveAttribute('data-acting','hero',{timeout:500});
+  for (const id of ['hero-hp','foe-hp','hero-mp']) {
+    const size = await page.locator('[data-slot='+id+'] .sw-glyph').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+    expect.soft(size).toBeGreaterThanOrEqual(13);
+  }
+  const rect=await button.boundingBox();
+  if(!rect)throw Error("Missing command");
+  await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+  const state=await page.evaluate(()=>{
+    const battle=window.sceneweaver?.game.model.screen?.battle;
+    return [battle?.turn,battle?.step?.phase,battle?.step?.side];
+  });
+  expect(state).toEqual([1,'linger',0]);
+});

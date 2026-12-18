@@ -241,6 +241,9 @@
   & [data-part=combat] { background: rgba(0,0,0,.85); border-top: 3px solid rgba(255,255,255,.3); }
   & [data-slot=ac], & [data-slot=log-0] { opacity: .7; }
   & [data-slot^=log-] { color: white; }
+  &[data-acting=hero] [data-slot=hero], &[data-acting=foe] [data-slot=foe] {
+    border-color: #ffd700;
+  }
   & [data-slot=hero], & [data-slot=foe] {
     background: rgba(20,20,20,.95);
     border: 2px solid #3a3a3a;
@@ -257,7 +260,7 @@
     box-shadow: none;
     border-radius: 4.6px;
     left: 25.5px;
-    right: 58px;
+    right: 64px;
     height: 9.2px;
     top: 7.3px;
     & span { display: block; height: 100%; width: var(--level); border-radius: 3px; }
@@ -267,7 +270,7 @@
   }
   &[data-orientation=portrait] .sw-meter {
     left: 33.2px;
-    right: 52px;
+    right: 60px;
     height: 10.4px;
     top: 4.7px;
   }

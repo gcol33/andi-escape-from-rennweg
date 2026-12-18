@@ -17,12 +17,12 @@ function panels(p: boolean, W: number, H: number) {
   const width = H < 400 ? W * .30 : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
-  const number = p ? 47 : 54;
+  const number = p ? 56 : 59;
   const row = p ? 25.6 : 27.2;
   const top = p ? 28.8 : 24.3;
   const size = p ? 12 : 13.6;
-  const line = p ? 13 : 15;
-  const amount = () => ({ ...label(rect(inner - number, p ? 3.2 : 4.4, number, line), p ? 11.5 : 12.5), align: 'end' as const });
+  const line = p ? 15 : 16;
+  const amount = () => ({ ...label(rect(inner - number, p ? 2 : 3.6, number, line), p ? 13 : 14), align: 'end' as const });
   const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 11 : size, '#d0d0d0'), align: 'start' as const });
   const ac = p ? 43.7 : 57.1;
   return {
