@@ -14,11 +14,13 @@ const encounter = (enemy_id: string): Encounter => ({
 
 describe('Andi battle rules', () => {
   it('charges move points in Pokémon and uses recoil for Struggle', () => {
-    const state = visit('AGNES_battle');
+    const inventory = { ...EMPTY_INVENTORY, keyItems: ['Lighter'] };
+    const state = visit('AGNES_battle', 1, { inventory });
     const move = (id: string) => turn(fight(state), id, rules, encounter('agnes_hr'), state.run, { style: 'pokemon' }).slice;
-    const rest = move('short_rest');
-    const ability = rules.playerConfig.skills.find(skill => skill.id === 'short_rest');
-    expect(rest.pp.short_rest).toBe((ability?.pp ?? 10) - 1);
+    const flick = move('lighter_ignite');
+    const ability = rules.playerConfig.skills.find(skill => skill.id === 'lighter_ignite');
+    expect(flick.pp.lighter_ignite).toBe((ability?.pp ?? 10) - 1);
+    expect(() => move('short_rest')).toThrow('Unavailable skill');
     expect(move('attack').log[0]).toContain('Recoil damage!');
     expect(fight(state).pp).toEqual({});
   });
@@ -152,6 +154,14 @@ describe('Andi battle rules', () => {
     const guard = press(game, 'defend');
     expect(press(guard, 'defend')).toBe(guard);
     expect(fight(guard).guardCooldown).toBe(2);
+  });
+
+  it('resolves simultaneous Struggle recoil and enemy defeat in the player’s favour', () => {
+    const state = visit('AGNES_battle');
+    const initial = fight(state);
+    const outcome = turn({ ...initial, player: { ...initial.player, hp: 1 } }, 'attack', rules, encounter('agnes_hr'),
+      state.run, { style: 'pokemon' }).slice;
+    expect(outcome).toMatchObject({ player: { hp: 0 }, enemy: { hp: 0 }, outcome: 'win' });
   });
 
   it('uses the timed skill threshold, actual mana cost and base damage against resistances', () => {
