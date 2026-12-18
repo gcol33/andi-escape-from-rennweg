@@ -11,12 +11,12 @@
     & :is([data-slot=hero],[data-slot=foe]) .sw-change { left:40%;right:auto;top:24px;z-index:3; }
   }
   & .sw-change.heal { color:#6f6; }
-  & [data-tone=hit] { color:#ffd700; }
-  & [data-tone=damage] { color:#ff4444; }
-  & [data-tone=heal] { color:#4caf50; }
-  & [data-tone=status] { color:#ff9800; }
-  & [data-tone=neutral] { color:#888; }
-  & [data-face] { color:#aaa; }
+  & [data-tone=hit] svg { color:#ffd700; }
+  & [data-tone=damage] svg { color:#ff4444; }
+  & [data-tone=heal] svg { color:#4caf50; }
+  & [data-tone=status] svg { color:#ff9800; }
+  & [data-tone=neutral] svg { color:#888; }
+  & [data-face]::after { color:#aaa; }
   & [data-face] svg { opacity:0; }
   & [data-face]::after { content:attr(data-face);position:absolute;inset:0; }
   &[data-turn] [data-slot^=control-] { opacity:.5; }
