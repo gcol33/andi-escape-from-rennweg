@@ -12,7 +12,7 @@ function label(box: Rect, sizePx: number, color = white, weight = 700, tracking 
 
 function panels(p: boolean, W: number, H: number) {
   const edge = p ? 8 : 12;
-  const width = p ? (W - 25.6) / 2 : Math.min(256, (W - 132) / 2);
+  const width = p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
   const number = p ? 40 : 40.8;
@@ -158,9 +158,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const p = base.orientation === 'portrait';
   const border = p || h < 500 ? 3 : 4;
   const width = p ? .95 * w - 20 : Math.min(.95 * w - 40, h * 4 / 3);
-  const height = p ? Math.min(width * 16 / 9, h * .8) : width * 9 / 16;
+  const compact = !p && w <= 900;
+  const height = p ? Math.min(width * 16 / 9, h * .8) : Math.floor(Math.floor(width * 64) * 9 / 16) / 64;
   const wrapper = height + (p ? 93 + h * .05 : 84);
-  const frame = rect(snap((w - width) / 2) + border, snap((h - wrapper) / 2) + (p ? 83 : 64) + border,
+  const frame = rect(Math.floor((w - width) * 32) / 64 + border, snap((h - wrapper) / 2) + (p ? 83 : 64) + border,
     width - 2 * border, height - 2 * border);
   const { width: W, height: H } = frame;
   const font = W * 1.18 * (p ? .03 : .013);
@@ -172,7 +173,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
     align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
   const button = p ? w * .035 : W * 1.18 * .012;
-  const buttonH = Math.round(button * 1.12) + 26;
+  const buttonH = Math.round(button * 1.12) + (compact ? 25 : 26);
   const actionY = H - (p ? 128 : 64);
   const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
@@ -212,7 +213,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const extra = commands.includes('main') ? 0 : (style !== 'dnd' || labels[4] ? 1 : 0);
   const rowH = Math.min(logFont * (p ? 1.6 : 1.8), (H - logY - (p ? 100 : 128) - extra * (p ? 44 : 56)) / 2);
   const log = base.log.map((_, i) => ({ ...label(rect(12 + .8 * logFont, logY + (extra ? 4 : 11 + .4 * logFont) + i * rowH,
-    W - 68 - 1.6 * logFont, rowH), logFont, white, 400), lines: p ? 2 : 1, align: 'start' as const }));
+    W - 24 - 1.6 * logFont, rowH), logFont, white, 400), paddingX: 24, lines: p ? 2 : 1, align: 'start' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
@@ -267,7 +268,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
         combat: rect(0, logY, W, H - logY),
       },
       controls: p ? { normal: 'Play', auto: 'Auto', skip: 'Skip', advance: 'TAP TO CONTINUE' }
-        : { normal: '▶', auto: '▶|', skip: '▶▶|', advance: 'CONTINUE' },
+        : { normal: '▶', auto: '▶|', skip: '▶▶|', advance: compact ? 'TAP TO CONTINUE' : 'CONTINUE' },
     },
   };
 };

@@ -7,6 +7,9 @@
     &::before { content:'???'; }
     &::after { content:'Locked';font-size:11px; }
   }
+  @media (orientation:landscape) and (max-height:500px) {
+    & :is([data-slot=hero],[data-slot=foe]) .sw-change { left:40%;right:auto;top:24px;z-index:3; }
+  }
   & .sw-change.heal { color:#6f6; }
   &[data-rolling] [data-slot^=die-] { display:block;z-index:8;transform:none; }
   &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { display:block;border-radius:16px;background:#fffffff5;z-index:9;box-shadow:0 4px 15px #0005; }

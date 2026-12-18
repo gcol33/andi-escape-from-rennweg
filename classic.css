@@ -191,6 +191,11 @@
     /* The path uses 2048 font units per em. Small raster sizes need more thinning. */
     stroke-width: clamp(26px, 162px - 8.25em, 51px);
   }
+  @media (orientation:landscape) and (max-width:900px) {
+    --action-shadow: 3px 3px var(--black);
+    & [data-part=picture] { box-shadow:6px 6px var(--black); }
+    & [data-slot^=choice-] path { stroke-width:24px; }
+  }
   & .sw-reading-tools button.sw-continue {
     position: absolute;
     z-index: 6;
