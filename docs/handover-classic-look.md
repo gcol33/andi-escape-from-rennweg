@@ -17,3 +17,7 @@ SceneWeaver 37ace78 carries prior health across submenu rebuilds and has a stati
 SceneWeaver 065bb2f holds quiz selections through feedback and recalculates the footer when the tarot action changes. Portrait cards reserve a column for the flavour text. Desktop shows face-down cards. Quiz heights follow the question and answer line counts, compressed together if they would overflow the frame. The touch test checks selection, the next prompt and all three card bottoms.
 
 The inspection build passed 331 engine tests, 92 game tests, TypeScript, lint and both builds. Browser runs and visual acceptance are separate gates. The original dist remains in service.
+
+Andi pins SceneWeaver 5bd3f5cea6466661568ea058416229f59caba791. The battle model clears the current log when opening a submenu. The tarot footer accepts taps after the last hint. Three journey.py routes through the gate, quiz failure, defeat and early exit passed on both phone profiles. The early exit path wins against Agnes and Manu and reads two spreads. Use out/look/preview for the static candidate. At 839 × 412 the reference crops the outside password cells and the top 23 px of the player panel. Keep both fixes in the visual exception list.
+
+The five opening comparisons cover all viewports. Lockout, result and tarot sizing follow the running reference. The broader atlas includes individual encounter styles and scripted outcome fixtures. Pending checks include the final contact sheets, rule and control differences, and full browser counts.
