@@ -1,5 +1,15 @@
 # Andi classic look
 
+## Current clock and combat review
+
+The candidate uses SceneWeaver 299eec1fedaf39d2ca691331c535ad797e4d501e. The staged build is in ../andi-compare-2026/out/look/preview. The served dist is unchanged. Earlier verification notes below describe their respective builds.
+
+The player and enemy each have a separate message and impact. The dice result stays on screen for 500 ms after typing. Ordinary messages stay for 1,200 ms. The 300 ms shake starts at damage, within that hold. The Aspirin check goes through the item menu at 4/42 HP. The live dice style rolls 6, displays HEALED! and sets a five-turn cooldown. The two other styles only look up BattleData skills. Short Rest and the five consumable skills defined on the character are disabled there. BattleCore.checkBattleEnd checks enemy HP first. A simultaneous knockout from recoil is a win.
+
+The opening attack probes cover 13 encounters across three styles. The normal-grade D&D skill probes cover five moves. I also compare both-zero results, skill availability and configured destinations. I keep samples with different health, phase, or roll states out of the matched count. See out/look/balance.md, state-review.json, panel-ink.json and index.html in the comparison repo.
+
+The heading check covers 21 ending panels at five sizes and verifies both crosses and the width of every line. The final credits screen has its own caption. The 43 displaced headings avoid 16 isolated crosses and 27 live text panel overlaps.
+
 Manga uses the viewport provider in classic.ts. The comparison lives in ../andi-compare-2026/out/look. The accepted slice covers the gate, opening, cat, Charly and Agnes commands. The upright serif preserves Gelasio advances. Phone gate edges intentionally fit inside the panel.
 
 Set ANDI_BUILD_DIR to an absolute staging path for npm run build and npm run test:e2e. Both game and editor share that directory. Keep the existing preview intact until checks pass.
@@ -51,9 +61,9 @@ The fixed-roll script covers opening basic attacks for all 13 encounters across 
 
 ### Verification of the clocked build
 
-The local pin is 77a3191459f993a6fbab5159af5206cf9bd83632. The 1,800 ms spin budget advances by 70 ms per draw. The live delay between draws doubles above 70% of the budget and triples above 90%, giving 2,590 ms of elapsed time. The 500 ms die hold follows. The classic test checks 2,589 ms and the following millisecond. Quiz feedback uses the same paused animation clock as the result and acquisition panels.
+The earlier timing check used 77a3191459f993a6fbab5159af5206cf9bd83632. The 1,800 ms spin budget advances by 70 ms per draw. The live delay between draws doubles above 70% of the budget and triples above 90%, giving 2,590 ms of elapsed time. The 500 ms die hold follows. The classic test checks 2,589 ms and the following millisecond. Quiz feedback uses the same paused animation clock as the result and acquisition panels.
 
-SceneWeaver passed 331 unit tests and Andi passed 92. Both builds, both TypeScript checks and both ESLint runs passed. The browser runs and comparisons are in progress. The earlier capture code finished paused fades and hid the result. The atlas now leaves paused animations on the requested clock frame. The served build stays in place during review.
+SceneWeaver passed 331 unit tests and Andi passed 92. Both builds, both TypeScript checks and both ESLint runs passed. The earlier capture code finished paused fades and hid the result. The atlas now leaves paused animations on the requested clock frame. The served build stays in place during review.
 
 
 ### Live skill checks
