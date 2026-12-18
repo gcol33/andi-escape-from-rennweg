@@ -222,7 +222,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const rowH = logFont * (p ? 1.6 : 1.8);
   const logTop = logY + 11 + .4 * logFont + (p ? rowH + 4 : 0);
   const log = base.log.map(() => ({ ...label(rect(12 + .8 * logFont, logTop,
-    W - 24 - 1.6 * logFont, rowH * (p ? 3 : 2)), logFont, white, 400), paddingX: 0, lines: p ? 3 : 2, align: 'start' as const }));
+    W - 24 - 1.6 * logFont, rowH * (p ? 3 : 2)), logFont, white, 400), paddingX: 0, lines: p ? 3 : 2,
+    align: 'start' as const, blockAlign: p ? 'start' as const : 'end' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
   const commandH = p ? 36 : 48;
