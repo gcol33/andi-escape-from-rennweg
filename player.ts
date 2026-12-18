@@ -1,6 +1,7 @@
 import type { PlayerOptions } from 'sceneweaver/story/types';
 
 export const player: PlayerOptions = {
+  storyCommandsOnly: true,
   gate: {
     password: 'STRAHD',
     messages: [

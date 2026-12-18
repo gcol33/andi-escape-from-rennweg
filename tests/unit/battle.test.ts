@@ -53,11 +53,11 @@ describe('Andi battle rules', () => {
   });
 
   it('switches tracks on both Stefan health thresholds', () => {
-    let state = visit('STEFAN_battle', 6);
+    let state = visit('STEFAN_battle', 31);
     for (const [phase, actions, track] of [
       [0, [], 'BOSS_TIME'],
-      [1, ['attack', 'attack', 'limit', 'attack', 'attack', 'limit'], 'BOSS_TIME_INTENSE'],
-      [2, ['attack', 'attack', 'attack', 'limit'], 'BOSS_TIME_FINAL'],
+      [1, Array<string>(5).fill('attack'), 'BOSS_TIME_INTENSE'],
+      [2, Array<string>(5).fill('attack'), 'BOSS_TIME_FINAL'],
     ] as const) {
       for (const input of actions) state = press(state, input);
       expect(fight(state).phase).toBe(phase);
@@ -143,7 +143,8 @@ describe('Andi battle rules', () => {
     expect(fight(used).buffs.immune).toEqual(['stun', 'confusion']);
     expect(press(used, 'item')).toBe(used);
     expect(fight(press(press(game, 'skill'), 'lighter_ignite')).mana).toBe(8);
-    expect(press(game, 'limit')).toBe(game);
+    expect(viewModel(game, context).screen?.buttons.filter(b => b.input).map(b => b.input))
+      .toEqual(['attack', 'skill', 'defend', 'item']);
     const guard = press(game, 'defend');
     expect(press(guard, 'defend')).toBe(guard);
     expect(fight(guard).guardCooldown).toBe(2);
@@ -168,7 +169,12 @@ describe('Andi battle rules', () => {
 
   it('spawns a protecting ally, intercepts lethal damage and expires', () => {
     const game = visit('AGNES_battle');
-    const joined = press(press(game, 'summon'), 'office_intern');
+    const recruit = (state: GameState, input: string) => {
+      const ctx = { ...context, story: { ...story, player: { ...story.player, storyCommandsOnly: false } } };
+      const send = (s: GameState, id: string) => reduce(s, { type: 'module', module: 'battle', input: id }, ctx);
+      return send(send(state, 'summon'), input);
+    };
+    const joined = recruit(game, 'office_intern');
     const f = fight(joined);
     expect(f.summon).toEqual({ id: 'office_intern', hp: 8, turns: 3 });
     const intent = rules.enemies.agnes_hr?.intents?.[0];
@@ -178,7 +184,7 @@ describe('Andi battle rules', () => {
     const saved = fight(press(press(joined, 'skill'), 'short_rest'));
     expect(saved.summon).toBeNull();
     expect(saved.player.hp).toBe(1);
-    let ally = press(press(visit('STEFAN_battle'), 'summon'), 'sentient_keyboard');
+    let ally = recruit(visit('STEFAN_battle'), 'sentient_keyboard');
     for (let t = 0; t < 4; t++) ally = press(ally, 'attack');
     expect(fight(ally).summon).toBeNull();
   });
@@ -286,7 +292,6 @@ describe('encounter routes', () => {
             break;
           }
           if (seed === 0) state = press(press(state, 'skill'), 'short_rest');
-          else if (f.limit === rules.combat.limitChargeMax) state = press(state, 'limit');
           else if (f.mana >= 3 && !f.enemy.effects.charmed) state = press(press(state, 'skill'), 'charming_smile');
           else state = press(state, 'attack');
           expect(fight(state).turn).toBe(f.turn + 1);

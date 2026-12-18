@@ -49,7 +49,7 @@ it('fits dynamic module text from every route and the fully equipped battle menu
       for (let phase = 0; phase < (enemy?.phases?.length ?? 1); phase++) {
         collect({ ...state, run: { ...run, modules: { ...run.modules, battle: { ...fight, phase } } } });
       }
-      for (const menu of ['item', 'skill', 'summon']) collect(press(state, menu));
+      for (const menu of ['item', 'skill']) collect(press(state, menu));
     }
   }
   const texts = [...unique.values()];

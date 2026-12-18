@@ -298,7 +298,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
       skin: 'classic', frame, cards, spread, controlFields,
-      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
+      timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, gauges,
       variables: { border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },

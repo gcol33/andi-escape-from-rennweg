@@ -196,7 +196,7 @@ for (const theme of ['manga', 'gameboy', 'dos']) {
   });
   test(theme + ' phone artwork through combat and tarot', async ({ page }) => {
     await enter(page, theme);
-    await play(page, '0010002000011040011041104020', ['battle', 'flash', 'tarot']);
+    await play(page, '00100020000111100000100101100020', ['battle', 'flash', 'tarot']);
   });
 }
 
@@ -215,19 +215,19 @@ for (const [ending, route] of [
 }
 
 const fights: [string, string, number?][] = [
-  ['AGNES_battle', '00100020000'],
-  ['AGNES_battle_coffee', '0010000000010101'],
-  ['ANNA_battle', '0010000000000'],
-  ['ANNA_battle_coffee', '0010000000001'],
-  ['MANU_battle', '00100020000110400'],
-  ['karl_battle', '00100000000010040000010000001000'],
-  ['MICHI_battle', '00100000000010040000010000001000040400400'],
-  ['MICHI_battle_coffee', '0010000000000000040000001000000100004000004001', 6],
-  ['johannes_battle', '00100000000010040000000010000001000', 2],
-  ['dnd_group_battle', '001000200001104001104110401000'],
-  ['dnd_group_battle_coffee', '00100000000101000040400000401001'],
-  ['STEFAN_battle', '0010002000011040011041104000'],
-  ['STEFAN_battle_coffee', '001000000001010000404000004001'],
+  ['AGNES_battle', '00100020000', 1],
+  ['AGNES_battle_coffee', '0010000000010101', 1],
+  ['ANNA_battle', '0010000000000', 1],
+  ['ANNA_battle_coffee', '0010000000001', 1],
+  ['MANU_battle', '0010002000011110000', 1],
+  ['MICHI_battle', '00100000000010000000000010000001000200000000000', 11],
+  ['MICHI_battle_coffee', '00100000000000200000000001000000100000020002002001', 4],
+  ['STEFAN_battle', '00100020000111100000100101100000', 1],
+  ['STEFAN_battle_coffee', '00100000000101001111100000200110001', 1],
+  ['dnd_group_battle', '0010002000011110000010010110001000', 1],
+  ['dnd_group_battle_coffee', '0010000000010100111110000020011001001', 1],
+  ['johannes_battle', '00100000000012002000000010000001000', 2],
+  ['karl_battle', '001000000000100020000000010000001000', 10],
 ];
 
 async function frame(page: Page, name: string) {
