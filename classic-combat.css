@@ -13,6 +13,8 @@
   & .sw-change.heal { color:#6f6; }
   & [data-tone=hit] { color:#ffd700; }
   & [data-tone=damage] { color:#ff4444; }
+  & [data-tone=heal] { color:#4caf50; }
+  & [data-tone=status] { color:#ff9800; }
   & [data-tone=neutral] { color:#888; }
   & [data-face] { color:#aaa; }
   & [data-face] svg { opacity:0; }
