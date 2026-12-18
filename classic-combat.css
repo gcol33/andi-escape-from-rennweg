@@ -5,7 +5,7 @@
     text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;
     animation:damage-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age));
   }
-  & .sw-change[data-target=foe] { left:55.5%; }
+  & .sw-change[data-target=foe] { left:75%; }
   & .sw-change::before { content:attr(data-hit);position:absolute;top:0;left:50%;color:#ffd700;
     animation:hit-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age)); }
   & .sw-change[data-hit="CRIT!"]::before { color:#ff4444; }
