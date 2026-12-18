@@ -24,8 +24,9 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
         const check = () => {
           if (boxes() !== fixed) problems.push(id + ' moved');
           for (const slot of stage.element.querySelectorAll('[data-shown="true"]')) {
-            const box = slot.querySelector('.sw-slot-text')?.getBoundingClientRect();
-            if (!box) throw new Error(id);
+            const text = slot.querySelector(':scope > .sw-slot-text');
+            if (!text && !slot.querySelector(':scope > .sw-slot')) throw new Error(id);
+            const box = (text ?? slot).getBoundingClientRect();
             for (const glyph of slot.querySelectorAll('.sw-glyph')) {
               const r = glyph.getBoundingClientRect();
               if (r.left < box.left - 0.05 || r.right > box.right + 0.05 ||
