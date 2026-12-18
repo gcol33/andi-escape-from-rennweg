@@ -161,7 +161,8 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }
     expect(await advance(1)).toEqual([1, 'log', 0, 0]);
     expect(await advance(120)).toEqual([1, 'log', 0, 3]);
     expect((await advance(360))[1]).toBe('roll');
-    expect((await advance(1800))[1]).toBe('dieHold');
+    expect((await advance(2589))[1]).toBe('roll');
+    expect((await advance(1))[1]).toBe('dieHold');
     expect((await advance(500))[1]).toBe('log');
     expect((await advance(60000))[0]).toBe(2);
     expect(errors).toEqual([]);

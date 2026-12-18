@@ -11,6 +11,10 @@
     & :is([data-slot=hero],[data-slot=foe]) .sw-change { left:40%;right:auto;top:24px;z-index:3; }
   }
   & .sw-change.heal { color:#6f6; }
+  & [data-tone=hit] { color:#ffd700; }
+  & [data-tone=damage] { color:#ff4444; }
+  & [data-tone=neutral] { color:#888; }
+  & [data-face] { color:#aaa; }
   & [data-face] svg { opacity:0; }
   & [data-face]::after { content:attr(data-face);position:absolute;inset:0; }
   &[data-turn] [data-slot^=control-] { opacity:.5; }
@@ -73,7 +77,7 @@
   & .sw-outcome {
     position:absolute;text-align:center;pointer-events:none;gap:20px;
     animation:result-fade .3s ease-out calc(2500ms - var(--outcome-age)) both paused;
-    & strong { animation:result-pop .8s ease-out calc(0ms - var(--outcome-age)) both paused; }
+    & strong { animation:result-pop .8s ease-out calc(200ms - var(--outcome-age)) both paused; }
     & span { animation:result-subtitle .5s ease-out calc(800ms - var(--outcome-age)) both paused; }
     & i { position:absolute;width:8px;height:8px;background:gold;border-radius:50%;
       animation:result-spark 2s ease-out calc(var(--birth) - var(--outcome-age)) both paused; }
@@ -94,7 +98,10 @@
     & .sw-outcome { justify-content:flex-start;padding-top:min(22%, 100px);gap:10px; }
     & .sw-outcome span { font-size:clamp(16px,4.7vw,22px); }
   }
-  & .sw-outcome[data-outcome=lose] { background:rgba(0,0,0,.8); }
+  & .sw-outcome[data-outcome=lose] {
+    animation:result-fade .3s ease-out calc(2500ms - var(--outcome-age)) both paused,
+      defeat-background 2s ease-out calc(0ms - var(--outcome-age)) both paused;
+  }
   & .sw-outcome[data-outcome=flee] { background:#64646480; }
   &[data-intro]::after { background:#0009;font-size:clamp(20px,6vw,43px);text-shadow:0 0 20px red; }
   &[data-rolling]:not([data-result]) [data-slot^=control-] { opacity:.5; }
@@ -105,6 +112,7 @@
   @media (max-height:500px) { & .sw-status { top:90px;left:12px;width:95%;z-index:7; } }
 }
 
+@keyframes defeat-background { from { background:rgba(139,0,0,.3); } to { background:rgba(0,0,0,.8); } }
 @keyframes result-pop {
   from { opacity:0;transform:translateY(-30px) scale(.8); }
   60% { opacity:1;transform:translateY(5px) scale(1.05); }

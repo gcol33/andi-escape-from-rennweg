@@ -178,7 +178,15 @@ body:has([data-skin=classic]) {
     @media (orientation:portrait) { font-size:28.8px;line-height:33px; }
     text-shadow:0 2px 4px #0008;
     &[data-sound=victory] { background:linear-gradient(135deg,#27ae60d9,#2ecc71b3,#27ae60d9); }
-    &.sw-correct { background:#27ae6033; }
+    &.sw-correct { background:transparent; }
+    &:not(.sw-correct) {
+      overflow:clip;
+      animation:quiz-outro .5s ease-out calc(0ms - var(--prompt-age)) both paused;
+      & strong { animation:quiz-pop .6s ease-out calc(0ms - var(--prompt-age)) both paused; }
+      & div { animation:result-subtitle .8s ease-out calc(0ms - var(--prompt-age)) both paused; }
+      & i { position:absolute;width:8px;height:8px;background:gold;border-radius:50%;
+        animation:result-spark 1.5s ease-out calc(var(--birth) - var(--prompt-age)) both paused; }
+    }
     &:not([hidden]) { display:grid;place-content:center; }
     & strong {
       font-size:min(80px,var(--sw-frame-width) * .17);
@@ -245,7 +253,7 @@ body:has([data-skin=classic]) {
     @media (max-resolution:1.5dppx) { & strong { -webkit-text-stroke-width:.009em; } }
     & small {
       font:20.8px/23px var(--typewriter);margin-top:32px;color:rgba(255,255,255,.5);
-      animation:acquisition-pulse 2s ease-in-out calc(0ms - var(--acquisition-age)) infinite paused;
+      animation:acquisition-pulse 2s ease-in-out calc(0ms - var(--prompt-age)) infinite paused;
       -webkit-text-stroke:.014em #090909;
     }
   }

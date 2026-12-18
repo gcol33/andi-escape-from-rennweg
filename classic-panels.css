@@ -42,6 +42,11 @@
       & [data-slot^=control-] path { stroke-width:36px; }
     }
     & [data-slot=log-1] { animation:quiz-pulse .3s ease-out calc(0ms - var(--pulse-age)) both paused; }
+    &:has([data-selected]) [data-part=shade] { animation:quiz-success .4s ease-out calc(0ms - var(--answer-age)) both paused; }
+    &[data-urgency=critical] [data-slot=log-1] {
+      animation:quiz-pulse .3s ease-out calc(0ms - var(--pulse-age)) both paused,
+        quiz-shake .1s ease calc(0ms - var(--pulse-age)) infinite paused;
+    }
     &[data-urgency=urgent] [data-slot=log-1] path { fill:#f39c12; }
     &[data-urgency=critical] [data-slot=log-1] path { fill:#e74c3c; }
     body:has(.sw-prompt:is([data-sound=victory],[data-sound=failure]):not([hidden])) & :is([data-slot],[data-part=shade]) { visibility:hidden; }
@@ -80,4 +85,8 @@
   }
 }
 
+@keyframes quiz-success { 0%,100% { background:#000000d9; } 30% { background:#27ae6099; } }
+@keyframes quiz-shake { 0%,100% { transform:none; } 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+@keyframes quiz-outro { from { opacity:0;transform:scale(.95); } to { opacity:1;transform:none; } }
+@keyframes quiz-pop { from { opacity:0;transform:scale(.5); } 60% { transform:scale(1.1); } to { opacity:1;transform:none; } }
 @keyframes quiz-pulse { from { transform:scale(1.3);opacity:.7; } to { transform:none;opacity:1; } }
