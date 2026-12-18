@@ -56,7 +56,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const box = font * (1 + rows * 1.5) + 4;
   const y = H - (p ? 140 : 76) - box;
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
-    align: 'start' as const, type: { family: 'Gelasio', weight: 400, color: ink, sizePx: font } };
+    align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
   const button = p ? w * .035 : W * 1.18 * .012;
   const buttonH = Math.round(button * 1.12) + 26;
   const actionY = H - (p ? 128 : 64);
@@ -65,7 +65,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const choiceH = Math.min(p ? 48 : buttonH, (p ? 112 : 64) / choiceRows - 8);
   const choiceW = (W - 8) / columns - 8;
   const choiceY = H - (p ? 72 : 36) - (choiceRows * (choiceH + 8) - 8) / 2;
-  const choices = base.choices.map((_, i) => ({
+  const choices = base.choices.slice(0, count).map((_, i) => ({
     ...label(rect(8 + i % columns * (choiceW + 8), choiceY + Math.floor(i / columns) * (choiceH + 8),
       choiceW, choiceH), Math.min(choiceH - 6, p ? 16 : button), ink, 700, .05), paddingX: 6,
   }));
@@ -92,10 +92,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     viewport: {
       skin: 'classic', frame, preferSentences: false, quietBattleStart: true, hiddenCommands: ['summon'], gauges,
       variables: { border, header, menu, button, 'button-h': buttonH, 'header-y': y - header,
-        'reset-x': (p ? 12 : w - 56) - frame.x, 'reset-y': (p ? 10 : h - 56) - frame.y,
+        'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
-        picture: rect(-border, -border, width, height),
+        picture: rect(frame.x - border, frame.y - border, width, height),
         reading: rect(0, y - header - 4, W, H - y + header + 4),
         actions: rect(0, actionY, W, p ? 120 : 64),
         combat: rect(0, logY, W, H - logY),

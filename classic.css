@@ -22,6 +22,7 @@
   }
   & *, & *::after, & *::before { box-sizing: border-box; }
   & [data-part=picture] {
+    position: fixed !important;
     background: #f0ebe0;
     border: var(--border) solid var(--black);
     box-shadow: 8px 8px var(--black), inset 0 0 50px rgba(0,0,0,.08);
@@ -39,13 +40,14 @@
   }
   & .sw-game-title {
     visibility: visible;
-    top: auto;
-    bottom: calc(100% + var(--border) + 14px);
+    position: fixed;
+    top: calc(var(--sw-frame-top) - var(--border) - 14px);
+    bottom: auto;
     left: 50%;
-    transform: translateX(-50%);
-    width: min(377px, 100% + 2 * var(--border));
+    transform: translate(-50%, -100%);
+    width: min(377px, 100% - 2 * (var(--sw-frame-left) - var(--border)));
     text-align: center;
-    font: bold 25.6px/29px Gelasio;
+    font: bold 25.6px/29px UprightSerif;
     font-synthesis: none;
   }
   &[data-orientation=portrait] .sw-game-title { padding: 0 12%; }
@@ -102,7 +104,7 @@
     }
     & button[aria-pressed=true]:not([data-part=sound]) { background: var(--black); color: var(--white); }
     & [data-part=reset] {
-      position: absolute;
+      position: fixed;
       z-index: 1000;
       left: var(--reset-x);
       top: var(--reset-y);
@@ -183,6 +185,12 @@
     box-shadow: var(--action-shadow);
     & .sw-slot-text { margin: -3px; }
   }
+  & [data-slot^=choice-] path {
+    stroke: var(--white);
+    stroke-linejoin: round;
+    /* The path uses 2048 font units per em. Small raster sizes need more thinning. */
+    stroke-width: clamp(26px, 162px - 8.25em, 51px);
+  }
   & .sw-reading-tools button.sw-continue {
     position: absolute;
     z-index: 6;
@@ -193,6 +201,8 @@
     height: var(--button-h);
     font-size: var(--button);
     letter-spacing: .05em;
+    -webkit-text-stroke: clamp(0px, .115px - .005em, .005em) var(--white);
+    @media (min-resolution: 2dppx) { -webkit-text-stroke-width: .005em; }
     box-shadow: var(--shadow);
   }
   &[data-orientation=portrait] .sw-reading-tools button.sw-continue { width: calc(9.75em + 42px); left: calc(50% - 4.875em - 21px); }
