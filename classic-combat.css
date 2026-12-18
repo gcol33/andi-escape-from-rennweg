@@ -1,5 +1,12 @@
 #app [data-skin=classic][data-screen=battle]:not([data-menu]) {
-  & .sw-change { position:absolute;right:4px;top:50%;font:bold 24px/1 var(--mono);color:#ff5349;text-shadow:1px 1px 2px black; }
+  & .sw-change { position:absolute;left:calc(100% + 6px);top:50%;font:bold 24px/1 var(--mono);color:#ff5349;text-shadow:1px 1px 2px black; }
+  & [data-slot=foe] .sw-change { left:auto;right:calc(100% + 6px); }
+  & [data-part=locked] {
+    display:grid;place-content:center;border:1px dashed #fff3;border-radius:4px;background:#ffffff08;
+    font:16px/1.2 var(--mono);color:#888;text-align:center;z-index:7;opacity:.5;
+    &::before { content:'???'; }
+    &::after { content:'Locked';font-size:11px; }
+  }
   & .sw-change.heal { color:#6f6; }
   &[data-rolling] [data-slot^=die-] { display:block;z-index:8;transform:none; }
   &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { display:block;border-radius:12px;background:#fffffff5;z-index:6;box-shadow:0 2px 6px #0006; }
@@ -21,7 +28,7 @@
   }
   & [data-action=limit], & [data-action=summon] { background:linear-gradient(#ffbd38,#b57200);border-color:#a96700; }
   & .sw-status {
-    display:block;z-index:6;left:8px;top:8px;width:44%;font:13px/1.2 var(--mono);
+    display:block;z-index:6;left:8px;top:8px;width:calc(50% - 64px);font:13px/1.2 var(--mono);
     color:white;background:#141414f2;white-space:normal;overflow-wrap:anywhere;max-height:70px;
   }
   & .sw-status:empty { display:none; }
@@ -39,6 +46,15 @@
   }
   & [data-slot][data-low] .hp span { background:linear-gradient(#e74c3c,#c0392b); }
   & [data-slot^=log-] .sw-slot-text { transform:none; }
-  &[data-result]::after, &[data-intro]::after { z-index:10;font:bold clamp(18px,4vw,36px)/1.4 var(--mono);background:#000d;color:gold; }
+  &[data-result]::after, &[data-intro]::after {
+    z-index:10;inset:0;padding:0 8px;display:grid;place-content:center;
+    font:bold clamp(16px,5vw,25.6px)/1.4 var(--mono);
+    color:white;text-shadow:2px 2px 4px #000d;
+    background:linear-gradient(135deg,#ffd7004d,#4caf5066,#ffd7004d);
+  }
+  &[data-result^=Defeated]::after { background:linear-gradient(135deg,#8b000080,#000b,#8b000080); }
+  &[data-result^=Escaped]::after { background:#64646480; }
+  &[data-intro]::after { background:#0009;font-size:clamp(20px,6vw,43px);text-shadow:0 0 20px red; }
+  &[data-rolling] [data-slot^=control-] { opacity:.5; }
   @media (max-height:500px) { & .sw-status { top:90px;left:12px;width:95%;z-index:7; } }
 }

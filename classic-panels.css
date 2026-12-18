@@ -22,7 +22,7 @@
   &:is([data-screen=quiz],[data-screen=memory],[data-screen=tarot]) {
     & [data-part=shade] { background:rgba(0,0,0,.85); }
     & [data-slot^=control-] {
-      background:linear-gradient(#ffffff24,#ffffff12);
+      background:linear-gradient(#ffffff26,#ffffff0d);
       border:2px solid #ffffff4d;
       border-radius:8px;
       box-shadow:none;
@@ -32,10 +32,25 @@
     & [data-slot=log-0] { opacity:1; }
     & .sw-card { z-index:5; }
   }
+  &[data-screen=quiz] {
+    & [data-slot=endingTitle] { background:none;border:0;box-shadow:none; }
+    & [data-slot^=control-][data-selected] {
+      background:linear-gradient(#6496ff66,#6496ff33);
+      border-color:#6496ff;
+      box-shadow:0 0 20px #6496ff66;
+    }
+    &:has([data-selected]) [data-slot^=control-] { opacity:.5; }
+  }
   &[data-screen=tarot] {
-    & [data-part=shade] { background:linear-gradient(#18082be6,#342041ed); }
+    & .sw-card { border-radius:6px;box-shadow:0 4px 15px #0008,0 0 20px #8a2be266; }
+    &[data-orientation=portrait] {
+      &:has([data-slot=card-name-0][data-shown=false]) .sw-card:nth-child(1 of .sw-card),
+      &:has([data-slot=card-name-1][data-shown=false]) .sw-card:nth-child(2 of .sw-card),
+      &:has([data-slot=card-name-2][data-shown=false]) .sw-card:nth-child(3 of .sw-card) { display:none; }
+    }
+    & [data-part=shade] { background:linear-gradient(135deg,#16052cdd,#2c1642dd); }
     & [data-slot=endingTitle], &[data-spread] :is([data-slot=log-0],[data-slot=log-1]) { display:none; }
-    &[data-spread]:not([data-complete]) [data-action=next] { top:45% !important; background:none; border:none; }
+    &[data-spread]:not([data-complete]) [data-action=next] { background:none; border:none; }
     &[data-revealed]:not([data-complete]) [data-action=next] { opacity:0; }
     & [data-slot^=card-detail] .sw-slot-text { transform:skewX(-7deg); }
   }

@@ -12,7 +12,7 @@ function label(box: Rect, sizePx: number, color = white, weight = 700, tracking 
 
 function panels(p: boolean, W: number, H: number) {
   const edge = p ? 8 : 12;
-  const width = p ? (W - 25.6) / 2 : 256;
+  const width = p ? (W - 25.6) / 2 : Math.min(256, (W - 132) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
   const number = p ? 40 : 40.8;
@@ -68,23 +68,49 @@ function endingBox(title: string, W: number, H: number, reading: number, advance
     type: { ...ending.type, family: 'UprightSerif', sizePx: Math.min(size, (height - 20) / rows * .88) } };
 }
 
-function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure) {
-  const compact = H < 400;
+function wrappedRows(text: string, width: number, step: number) {
+  let row = 1, n = 0;
+  for (const word of text.split(' ')) {
+    if (n && (n + 1 + word.length) * step > width) { row++; n = 0; }
+    n += (n ? 1 : 0) + word.length;
+  }
+  return row;
+}
+
+function questionPanel(W: number, H: number, p: boolean, question: string, answers: readonly string[]) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
-  const quizW = Math.min(480, (W - 32) * .9);
+  const inner = W - (p ? 32 : 64);
+  const questionWidth = inner * (p ? .95 : .9);
+  const answerWidth = Math.min(480, inner * .9);
+  const questionSize = p ? 32 : 40;
+  const answerSize = p ? 27.2 : 32;
   const gap = p ? 6 : 8;
-  const row = Math.min(p ? 82 : 102, H * .135);
-  const start = H - 12 - (row + gap) * 3;
-  const clockHeight = Math.min(H * .14, p ? 72 : 109);
-  const head = compact ? 22 : 33;
-  const questionY = 16 + head + clockHeight;
-  const quiz = {
-    controls: Array.from({ length: 3 }, (_, i) => ({
-      ...copy(centre(quizW, start + i * (row + gap), row), p ? 27.2 : 32, 2), paddingX: 10,
-    })),
-    log: [copy(centre(W * .86, questionY, start - questionY - 8), p ? 32 : 40, p ? 5 : 3),
-      copy(centre(W, head + 12, clockHeight), p ? 64 : 96, 1, white, 700)],
-  };
+  const lines = wrappedRows(question, questionWidth, questionSize * .6);
+  const rows = Array.from({ length: 3 }, (_, i) =>
+    wrappedRows(answers[i] ?? '', answerWidth - (p ? 28 : 36), answerSize * .6));
+  const heights = rows.map(n => (p ? 20 : 28) + n * (p ? 31 : 37));
+  const clockHeight = p ? 72 : 109;
+  const textHeight = lines * questionSize * 1.4;
+  const total = 41 + clockHeight + (p ? 28 : 40) + textHeight + heights.reduce((a, b) => a + b) + 2 * gap;
+  const scale = Math.min(1, (H - 4) / total);
+  let y = (H - total * scale) / 2;
+  function take(width: number, height: number, space: number) {
+    const box = centre(width, y, height * scale);
+    y += (height + space) * scale;
+    return box;
+  }
+  const progress = label(take(226.6, 33, 8), 28.8 * scale, '#ddd', 400, 1.6 / 28.8);
+  const timer = copy(take(115.2, clockHeight, p ? 12 : 16), (p ? 64 : 96) * scale, 1, white, 700);
+  const prompt = copy(take(questionWidth, textHeight, p ? 16 : 24), questionSize * scale, lines);
+  const controls = heights.map((height, i) => ({
+    ...copy(take(answerWidth, height, gap), answerSize * scale, rows[i]), paddingX: p ? 14 : 18,
+  }));
+  return { progress, controls, log: [prompt, timer] };
+}
+
+function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure, labels: readonly string[]) {
+  const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
+  const quiz = questionPanel(W, H, p, screen === 'quiz' ? title : '', screen === 'quiz' ? labels : []);
   const button = Math.min(51, H * .1);
   const tarot = screen === 'tarot';
   const span = (H - button - 20) / 3;
@@ -93,12 +119,12 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   const spreadW = Math.min(840, W - 20) / 3;
   const cards = Array.from({ length: 4 }, (_, i) => {
     if (!tarot) return centre(Math.min(190, W * .45), H * .13, H * .3);
-    return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : 10, cardW, cardH);
+    return rect(p ? 10 : W / 2 + (i - 1) * spreadW - cardW / 2, p ? 10 + span * i : 30, cardW, cardH);
   });
   const spread = cards.slice(0, 3).map(card => {
     const x = p ? card.width + 20 : card.x + card.width / 2 - spreadW / 2 + 6;
     const width = p ? W - x - 10 : spreadW - 12;
-    const y = p ? card.y : 18 + card.height;
+    const y = p ? card.y : 38 + card.height;
     const size = p ? span - 8 : H - y - button - 12;
     const name = Math.min(56, size * .26);
     return {
@@ -106,13 +132,15 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
       detail: copy(rect(x, y + name, width, size - name), 25.6, p ? 5 : 7, '#ededed'),
     };
   });
+  const hint = tarot && labels[0] === 'Click to reveal';
   const panel = {
-    controls: [copy(centre(Math.min(W - 20, p ? 162 : 170.5), H - button, button), p ? 20 : 21.76)],
+    controls: [hint ? copy(centre(144, p ? H / 2 - 72 : 0, 26), 16) :
+      copy(centre(Math.min(W - 20, p ? 162 : 170.5), H - button, button), p ? 20 : 21.76)],
     log: [copy(centre(W - 40, H * .45, H * .19), 20, 4),
       copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, tarot ? '#ffd700' : white)],
   };
   const endingTitle = screen === 'ending' && title ? endingBox(title, W, H, reading, advance)
-    : label(centre(W, 4, head), head * .87, '#ddd', 400, .05);
+    : screen === 'quiz' ? quiz.progress : label(centre(W, 4, 33), 28.8, '#ddd', 400, .05);
   return { quiz, panel, cards, spread, endingTitle };
 }
 
@@ -139,15 +167,31 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const actionY = H - (p ? 128 : 64);
   const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
-  const choiceH = Math.min(p && count > 1 ? 48 : buttonH - (w <= 900 && !p && count > 1 ? 4 : 0), (p ? 136 : 64) / choiceRows - 8);
   const single = !p && count === 1;
   const choiceW = single ? Math.min(W - 16, Math.max(180, 54 + (labels[0]?.length ?? 0) * button * .65)) : (W - 8) / columns - 8;
-  const choiceY = H - (p ? 72 : 36) - (choiceRows * (choiceH + 8) - 8) / 2;
-  const choices = base.choices.slice(0, count).map((_, i) => ({
-    ...label(rect(single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8), choiceY + Math.floor(i / columns) * (choiceH + 8),
-      choiceW, choiceH), Math.min(choiceH - 6, p && count > 1 ? 16 : button), ink, 700, .05), paddingX: 6,
-    lines: (labels[i]?.length ?? 0) * button * .65 > choiceW - 12 && choiceH >= 36 ? 2 : 1,
-  }));
+  const choiceSize = p && count > 1 ? 16 : button;
+  const padding = p ? count > 1 ? 34 : 42 : w <= 900 ? 26 : 54;
+  const wraps = labels.slice(0, count).map(text => wrappedRows(text, choiceW - padding, choiceSize * .65));
+  const desired = Array.from({ length: choiceRows }, (_, i) => {
+    const n = Math.max(1, ...wraps.slice(i * columns, (i + 1) * columns));
+    const extra = p && count > 1 ? 30 : !p && w <= 900 && count > 1 ? 22 : 26;
+    return n * Math.round(choiceSize * 1.12) + extra;
+  });
+  const space = (p ? 128 : 64) - (choiceRows - 1) * 8;
+  const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
+  let next = H - (p ? 72 : 36) - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
+  const positions = desired.map(height => {
+    const top = next;
+    next += height * scale + 8;
+    return { top, height: height * scale };
+  });
+  const choices = base.choices.slice(0, count).map((_, i) => {
+    const row = positions[Math.floor(i / columns)] as { top: number; height: number };
+    const x = single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8);
+    const lines = wraps[i] ?? 1;
+    return { ...label(rect(x, row.top, choiceW, row.height), Math.min((row.height - 6) / lines * .9, choiceSize), ink, 700, .05),
+      paddingX: scale < 1 ? 6 : padding / 2, lines };
+  });
   const artY = H * (p ? .05 : .04);
   const artH = H * (p ? .55 : w <= 900 ? .60 : .56);
   const sprite = Math.min(artH, W * .7, 400);
@@ -167,20 +211,23 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const backY = H - (p ? 20 : 24) - backH;
   const entryW = W / 2 - 30;
   const listTop = logY + (short ? 43 : 54);
-  const entryH = (backY - listTop - 34) / 3;
+  const first = Math.min(p ? 73.6 : 79.6, (backY - listTop - 34) / 3 + 10);
+  const rest = (backY - listTop - 34 - first) / 2;
+  const entry = (i: number) => {
+    const row = Math.floor(i / 2);
+    return rect(26 + i % 2 * (entryW + 8), listTop + (row ? first + 16 + (row - 1) * (rest + 16) : 0), entryW, row ? rest : first);
+  };
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
     if (action === 'main') return copy(rect(24, backY, W - 48, backH), p ? 17.6 : menu);
     if (submenu) {
-      const row = Math.floor(i / 2);
-      return copy(rect(26 + i % 2 * (entryW + 8), listTop + row * (entryH + 16), entryW, entryH),
-        logFont, 2, action ? white : '#888');
+      return copy(entry(i), logFont, 2, action ? white : '#888');
     }
     const row = i < 4 ? Math.floor(i / 2) : -1;
     return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + row * (commandH + 8),
       commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
   });
-  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance);
+  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
   const round = label(rect(24, logY + 22, W - 48, 24), logFont, '#ffd700');
   const taunt = copy(rect(10, short ? 5 : 84, short ? W - 20 : Math.min(W - 20, 350), short ? 70 : 85), 16, 3, ink);
   const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
@@ -197,6 +244,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
+        ...(submenu && labels[4] === '??? Locked' ? { locked: entry(5) } : {}),
         picture: rect(frame.x - border, frame.y - border, width, height),
         reading: rect(0, y - header - 4, W, H - y + header + 4),
         actions: rect(0, actionY, W, p ? 120 : 64),
