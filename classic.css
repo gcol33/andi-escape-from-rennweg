@@ -1,0 +1,243 @@
+#app:has([data-skin=classic]) { background: #0a0a0a; }
+#app [data-skin=classic]:not([data-menu]) {
+  --black: #0a0a0a;
+  --white: #f5f5f0;
+  --mono: "Courier Prime", var(--sw-ui);
+  --shadow: 4px 4px var(--black);
+  --edge-size: 12px;
+  --speed: 12px;
+  --speed-h: 24px;
+  --advance: 38px;
+  --reset: 44px;
+  --action-shadow: var(--shadow);
+  background: none;
+  font: 16px var(--mono);
+  &[data-orientation=portrait] {
+    --edge-size: 8px;
+    --speed: 2.5vw;
+    --speed-h: 4.5vw;
+    --advance: 74px;
+    --reset: 36px;
+    --action-shadow: 2px 2px var(--black);
+  }
+  & *, & *::after, & *::before { box-sizing: border-box; }
+  & [data-part=picture] {
+    background: #f0ebe0;
+    border: var(--border) solid var(--black);
+    box-shadow: 8px 8px var(--black), inset 0 0 50px rgba(0,0,0,.08);
+    pointer-events: none;
+  }
+  &[data-orientation=portrait] [data-part=picture] { box-shadow: 6px 6px var(--black); }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: radial-gradient(transparent 50%, rgba(0,0,0,.15) 100%),
+      repeating-linear-gradient(45deg, transparent 0 1px, rgba(0,0,0,.02) 1px 2px);
+    pointer-events: none;
+  }
+  & .sw-game-title {
+    visibility: visible;
+    top: auto;
+    bottom: calc(100% + var(--border) + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(377px, 100% + 2 * var(--border));
+    text-align: center;
+    font: bold 25.6px/29px Gelasio;
+    font-synthesis: none;
+  }
+  &[data-orientation=portrait] .sw-game-title { padding: 0 12%; }
+  & .sw-game-title {
+    font-variation-settings: "wght" 700 !important;
+    letter-spacing: 7.68px;
+    color: var(--white);
+    text-shadow: 2px 2px var(--black), -1px -1px #3a3a3a;
+  }
+  & .sw-background {
+    height: 100%;
+    background-color: #d0d0d0;
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: normal;
+    z-index: 1;
+  }
+  & .sw-sprites {
+    position: absolute;
+    top: var(--art-y);
+    width: 100%;
+    height: var(--art-h);
+    pointer-events: none;
+    z-index: 2;
+  }
+  & .sw-background::before, & .sw-cursor, & [data-slot^=hud-], & .sw-slot::before, & .sw-slot::after,
+  & [data-slot=round], & [data-slot=taunt], & [data-slot^=die-], & .sw-status, &[data-read]:not([data-result],[data-intro])::after {
+    display: none;
+  }
+  & [data-part=reading], & [data-part=actions], & [data-part=combat] { z-index: 4; }
+  & [data-part=reading] { background: var(--white); border-top: 4px solid var(--black); }
+  &[data-screen=battle] :is([data-part=reading],[data-part=actions],[data-part=header],.sw-continue),
+  &[data-art] :is([data-part=reading],[data-part=actions],[data-part=header],.sw-continue),
+  &:not([data-screen=battle]) [data-part=combat] { display: none; }
+  & .sw-slot { background: none; box-shadow: none; border-radius: 0; z-index: 5; }
+  & [data-slot=story] {
+    background: #f0ebe0;
+    border: 2px solid var(--black);
+    box-shadow: inset 2px 2px 8px rgba(0,0,0,.1);
+    & .sw-slot-text { margin: -1.25px -2px; }
+  }
+  & .sw-reading-tools {
+    display: contents;
+    & button {
+      background: var(--white);
+      color: var(--black);
+      min-width: 0;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 2px solid var(--black);
+      font: bold var(--speed)/1 var(--mono);
+      cursor: pointer;
+    }
+    & button[aria-pressed=true]:not([data-part=sound]) { background: var(--black); color: var(--white); }
+    & [data-part=reset] {
+      position: absolute;
+      z-index: 1000;
+      left: var(--reset-x);
+      top: var(--reset-y);
+      width: var(--reset);
+      height: var(--reset);
+      box-shadow: 3px 3px var(--black);
+      font-size: 0;
+      &::before {
+        display: block;
+        content: "";
+        width: calc(.33 * var(--reset));
+        aspect-ratio: 1;
+        margin: auto;
+        background: var(--black);
+        mask: url("./reset.svg") center/contain no-repeat;
+      }
+    }
+    & header {
+      position: absolute;
+      left: 0;
+      top: var(--header-y);
+      height: var(--header);
+      width: 100%;
+      background: var(--white);
+      padding: 0 var(--edge-size);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 6;
+    }
+    & [data-part=spacer] { display: flex; }
+    & [data-part=menu] {
+      font: var(--menu)/1.12 var(--mono);
+      padding: .2em .5em;
+      border: 1px solid black;
+      color: black;
+      background: transparent;
+    }
+    & [data-part=speeds], & [data-part=volume] {
+      display: flex;
+      gap: 4px;
+      height: var(--speed-h);
+      & button { display: grid; place-items: center; padding: 0 .6em; }
+    }
+    & [data-part=sound] {
+      font-size: 0;
+      width: 30.4px;
+      & [data-part=speaker] {
+        width: var(--speed);
+        height: var(--speed);
+        &::before {
+          content: "";
+          display: block;
+          height: 100%;
+          background: currentColor;
+          mask: url("./speaker.svg") center/contain no-repeat;
+        }
+      }
+      &[aria-pressed=true] [data-part=speaker]::before { mask-image: url("./silent.svg"); }
+    }
+    & input { margin: 0 0 0 2px; width: 60px; opacity: 0; }
+    & [data-part=volume]:is(:hover,:focus-within) input { opacity: 1; }
+  }
+  &[data-orientation=landscape] [data-part=speeds] {
+    & [data-part=normal] { width: 28.72px; }
+    & [data-part=auto] { width: 35.92px; }
+    & [data-part=skip] { width: 46.25px; }
+  }
+  &[data-orientation=portrait] [data-part=speeds] {
+    & button { padding: 0; width: calc(3.2em + 4px); }
+    & [data-part=sound] { width: calc(var(--speed) * 1.8 + 4px); }
+    & input { display: none; }
+  }
+  & .sw-reading-tools .sw-continue, & [data-slot^=choice-], & [data-slot^=control-] {
+    background: var(--white);
+    color: var(--black);
+    border: 3px solid var(--black);
+    box-shadow: var(--action-shadow);
+    & .sw-slot-text { margin: -3px; }
+  }
+  & .sw-reading-tools button.sw-continue {
+    position: absolute;
+    z-index: 6;
+    transform: none;
+    left: calc(50% - 90px);
+    top: calc(100% - var(--advance) - var(--button-h) / 2);
+    width: 180px;
+    height: var(--button-h);
+    font-size: var(--button);
+    letter-spacing: .05em;
+    box-shadow: var(--shadow);
+  }
+  &[data-orientation=portrait] .sw-reading-tools button.sw-continue { width: calc(9.75em + 42px); left: calc(50% - 4.875em - 21px); }
+  &:not([data-advance]) .sw-continue { visibility: hidden; }
+  & [data-part=combat] { background: rgba(0,0,0,.85); border-top: 3px solid rgba(255,255,255,.3); }
+  & [data-slot=ac], & [data-slot=log-0] { opacity: .7; }
+  & [data-slot^=log-] { color: white; }
+  & [data-slot=hero], & [data-slot=foe] {
+    background: rgba(20,20,20,.95);
+    border: 2px solid #3a3a3a;
+    border-radius: 4px;
+  }
+  & :is([data-slot$="-health-row"],[data-slot$="-mana-row"]) {
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  &[data-screen=battle] [data-part=combat] { z-index: 6; }
+  &[data-screen=battle] :is([data-slot^=log-],[data-slot^=control-]) { z-index: 7; }
+  & .sw-meter {
+    display: none;
+    background: rgba(0,0,0,.3);
+    box-shadow: none;
+    border-radius: 4.6px;
+    left: 25.5px;
+    right: 50px;
+    height: 9.2px;
+    top: 7.3px;
+    & span { display: block; height: 100%; width: var(--level); border-radius: 3px; }
+    &.hp, &.mana { display: block; }
+    &.hp span { background: linear-gradient(#4caf50,#388e3c); }
+    &.mana span { background: linear-gradient(#2196f3,#1976d2); }
+  }
+  &[data-orientation=portrait] .sw-meter {
+    left: 33.2px;
+    right: 49.2px;
+    height: 10.4px;
+    top: 4.7px;
+  }
+  & [data-slot^=control-] {
+    color: white;
+    background: linear-gradient(#9b59b6,#8e44ad);
+    border-color: #7d3c98;
+    filter: none;
+    &[data-action=attack] { background: linear-gradient(#e74c3c,#c0392b); border-color: #a93226; }
+    &[data-action=defend] { background: linear-gradient(#3498db,#2980b9); border-color: #2471a3; }
+    &[data-action=item] { background: linear-gradient(#f39c12,#d68910); border-color: #b9770e; }
+  }
+}
+#app [data-skin][data-menu] :is([data-part],.sw-reading-tools) { display:none; }
