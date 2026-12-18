@@ -16,3 +16,11 @@ References use game revision 9b366be, before removing the JavaScript. I checked 
 | Ending fields | engine.js:3642 stores the title. The choices branch at 4464 bypasses the ending overlay at 4564–4590. Remove title and no_restart from win_screen.md:5–6 and no_restart from victory_screen.md:5. Keep credits.md:5 as the terminal screen. |
 
 The d2 threshold in jk_r5_roll.md now records the playable value of 1 directly, as in the SceneWeaver adapter at 807a605. This keeps both Karl and Johannes reachable.
+
+## Live bugs fixed in NEW
+
+On 2026-12-18 I decided to keep the fixes in all seven scenes.
+
+- In `DIDI`, `squirrel_garden_transition` and `wake_up`, render emphasis on PLING and the Latin names. The live game displays the asterisks literally.
+- In `memory_start`, show earned memories before waking up. The live game leaves the inventory manager unloaded, so the empty queue sends the player straight to `wake_up`.
+- In `FRANZ_tarot`, `quiz_excursion` and `quiz_excursion2`, keep the ending overlay and Play Again hidden during the encounter. The live game shows them behind the cards or questions.
