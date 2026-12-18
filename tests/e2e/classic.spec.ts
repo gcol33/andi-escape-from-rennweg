@@ -18,6 +18,37 @@ test('Manga developer badge opens the portrait controls', async ({ page }) => {
   await expect(panel.getByPlaceholder('Search scenes')).toBeVisible();
 });
 
+test('Manga command fields fit their button across rotations', async ({ page }) => {
+  await page.goto('./?fresh=1&seed=1');
+  await page.locator('#password-inputs input').tap();
+  await page.keyboard.type(player.gate?.password ?? '');
+  await page.waitForFunction(() => !!window.sceneweaver);
+  await page.evaluate(() => {
+    const { game, clock } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    clock.pause();
+    const base = game.sceneState('AGNES_battle');
+    const inventory = { ...base.run.inventory, consumables: { Aspirin: 1 } };
+    game.load({ ...base, run: { ...base.run, inventory } });
+    while (game.state.run.phase === 'text') game.dispatch({ type: 'advance' });
+    clock.step(2500);
+  });
+  for (const [width, height] of [[390, 664], [412, 839], [839, 412], [1280, 720], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const action of ['skill', 'item']) {
+      await page.locator('[data-action=' + action + ']:visible').tap();
+      const button = page.locator('[data-slot=control-0]:visible');
+      const fields = button.locator('[data-slot^=field-]');
+      await expect(fields).toHaveCount(2);
+      const names = await fields.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label')));
+      expect(names).toEqual(action === 'skill' ? ['Short Rest', '0 MP'] : ['Aspirin', '+6 HP']);
+      await expect(button).toHaveAccessibleName(names.join(' '));
+      const [a, b] = await fields.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+      expect(action === 'skill' ? b.top - a.bottom : b.left - a.right).toBeGreaterThanOrEqual(0);
+      await page.locator('[data-action=main]:visible').tap();
+    }
+  }
+});
+
 test('Manga keeps the selected answer until feedback ends and reserves the tarot footer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?fresh=1&seed=1');

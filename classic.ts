@@ -231,12 +231,15 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const itemTop = logY + 50;
   const itemH = Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
   const entryW = W / 2 - 30;
-  const listTop = logY + (short ? 43 : 34 + Math.round(logFont * 1.125));
-  const first = Math.min(73.6 + Math.max(0, logFont - 17.6) * 2.2, (backY - listTop - 34) / 3 + 10);
-  const rest = Math.min(59.2, (backY - listTop - 34 - first) / 2);
+  const skillLine = Math.round(logFont * 1.125);
+  const listTop = logY + (short ? 43 : 33 + skillLine);
+  const listH = backY - listTop - 2;
+  const first = Math.min(33.6 + 2 * skillLine, listH / 3 + 18);
+  const rest = Math.min(Math.max(59.2, skillLine + 32), (listH - first - 12) / 2);
+  const gap = Math.min(16, (listH - first - rest * 2) / 2);
   const entry = (i: number) => {
     const row = Math.floor(i / 2);
-    return rect(26 + i % 2 * (entryW + 8), listTop + (row ? first + 16 + (row - 1) * (rest + 16) : 0), entryW, row ? rest : first);
+    return rect(26 + i % 2 * (entryW + 8), listTop + (row ? first + gap + (row - 1) * (rest + gap) : 0), entryW, row ? rest : first);
   };
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
@@ -251,6 +254,28 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
     return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + row * (commandH + 8),
       commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
   });
+  const controlFields = submenu ? controls.map((slot, i) => {
+    const action = commands[i];
+    if (action === 'main' || action === 'more') return;
+    const { width, height } = slot;
+    if (items) {
+      const start = action === 'aspirin' ? 46.6 : 10;
+      const benefit = Math.min(92, width * .32);
+      return [
+        { ...copy(rect(start, 0, width - start - benefit - 16, height), 17.6), align: 'start' as const },
+        { ...copy(rect(width - benefit - 10, 0, benefit, height), 16, 1, '#d0d0d0'), align: 'end' as const },
+      ];
+    }
+    const gap = action ? Math.min(18, height * .24) : 2;
+    const nameHeight = Math.min(skillLine, (height - gap - 4) / 2);
+    const costHeight = action ? nameHeight : Math.min(12, nameHeight);
+    const y = (height - nameHeight - costHeight - gap) / 2;
+    const color = action ? white : '#808080';
+    return [
+      copy(rect(4, y, width - 12, nameHeight), logFont, 1, color),
+      copy(rect(4, y + nameHeight + gap, width - 12, costHeight), action ? logFont : 10.4, 1, color),
+    ];
+  }) : undefined;
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
   const round = items ? label(rect(24, logY + 20, W - 48, 25), 16, '#f39c12')
     : label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
@@ -258,20 +283,23 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, st
   const speechWidth = Math.min(.95 * W, Math.max(120, title.length * .6 * speechSize + 40));
   const speechRows = Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
   const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
-  const speechY = short ? 7 : Math.max(78, H - (p ? 338 : 334) - speechHeight);
+  const { gauges, ...stats } = panels(p, W, H);
+  const hero = stats.hero;
+  const clear = (W - speechWidth) / 2 >= hero.x + hero.width;
+  const bottom = clear ? hero.y + hero.height : hero.y - 8;
+  const speechY = short ? hero.y + hero.height + 4 : Math.max(78, bottom - speechHeight);
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
   const dice = [0, 1].map(i => label(rect(W - 56, logY + 10 + i * rowH, 42, rowH), logFont, '#ffd700'));
-  const { gauges, ...stats } = panels(p, W, H);
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W / 2, y: artH },
     viewport: {
-      skin: 'classic', frame, cards, spread,
+      skin: 'classic', frame, cards, spread, controlFields,
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: false, developerTools: true, quietBattleStart: true, hiddenCommands: style === 'dnd' ? ['summon'] : [], gauges,
-      variables: { border, header, menu, button, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
+      variables: { border, header, menu, button, 'back-size': p ? 17.6 : menu, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
