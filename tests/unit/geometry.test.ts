@@ -1,3 +1,4 @@
+import { classic } from '../../classic.ts';
 import { bannerArt, spriteArt } from '../../artwork.ts';
 import subjects from '../../subjects.json';
 import { expect, it } from 'vitest';
@@ -31,3 +32,27 @@ it('reserves the heading and sprite spaces for every shared ending picture', () 
     if (scene.background && !scene.background.endsWith('.svg')) expect(Object.hasOwn(subjects, scene.background), scene.id).toBe(true);
   }
 });
+
+it.each([[390,664],[390,844],[412,839],[839,412],[664,390],[844,390],[1280,720],[1920,1080]] as const)(
+  'frames all source pictures at %i by %i with centred black bars only for groups', (width,height) => {
+    const base = LAYOUTS.dnd[width < height ? 'portrait' : 'landscape'];
+    const layout = classic(base,{width,height},'manga','dnd',undefined,1,'',[],[],'',()=>0);
+    const view = layout.viewport;
+    if (!view?.crop || !view.parts.reading) throw Error('Missing picture layout');
+    for (const [source, bounds] of Object.entries(subjects)) {
+      const crop = view.crop(source);
+      if (!crop) throw Error('No safe crop for '+source);
+      const {x,y,width:w,height:h} = crop;
+      const W = view.frame.width;
+      const H = source.endsWith('/THANKS.png') ? view.frame.height : view.parts.reading.y;
+      const [iw,ih,l,t,r,b] = bounds as [number,number,number,number,number,number];
+      expect(w/h,source).toBeCloseTo(iw/ih);
+      const gaps = [x,W-w-x,y,H-h-y].map(value=>Math.max(0,value));
+      if (Math.max(...gaps) > .001) {
+        expect(story.artwork?.[source]?.group,source).toBe(true);
+        expect(gaps[0],source).toBeCloseTo(gaps[1] as number);
+        expect(gaps[2],source).toBeCloseTo(gaps[3] as number);
+      }
+      expect(Math.min(x+l*w/iw, W-x-r*w/iw, y+t*h/ih, H-y-b*h/ih),source).toBeGreaterThanOrEqual(0);
+    }
+  });

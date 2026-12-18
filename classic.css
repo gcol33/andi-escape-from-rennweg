@@ -59,7 +59,7 @@
   }
   & .sw-background {
     height: 100%;
-    --paper: #d0d0d0;
+    --paper: #000;
     background-color: var(--paper);
     background-size: cover;
     background-position: center;

@@ -3,7 +3,7 @@ import { openGame } from 'sceneweaver/testing/e2e/game';
 
 import subjects from '../../subjects.json' with { type: 'json' };
 
-for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720],[1920,1080]] as const) {
+for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[664,390],[1280,720],[1920,1080]] as const) {
   test('subjects clear the frame, status panels and speech at ' + width + 'x' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openGame(page, { theme:'manga', seed:3 });
@@ -36,6 +36,15 @@ for (const [width, height] of [[390,664],[390,844],[412,839],[839,412],[1280,720
         const offset = (value: string, extra: number) => parseFloat(value) * (value.endsWith('%') ? extra / 100 : 1);
         const left = offset(style.backgroundPositionX, width - w);
         const top = offset(style.backgroundPositionY, height - h);
+        const panel = [...stage.element.querySelectorAll('[data-part=reading],[data-part=combat]')]
+          .map(el => el.getBoundingClientRect()).find(rect => rect.width);
+        const limit = panel ? panel.top - y : height;
+        const gaps = [left, width-left-w, top, limit-top-h];
+        if (gaps.some(gap => gap > .1)) {
+          const groups = ['THANKS.png','rooftop_bbq_fire.jpg','dnd_group.png','dnd_group_dancing.png'];
+          if (style.backgroundColor !== 'rgb(0, 0, 0)' || !groups.some(file=>path.endsWith('/'+file)) || Math.abs(Math.max(0,left)-Math.max(0,width-left-w))>.1 ||
+              Math.abs(Math.max(0,top)-Math.max(0,limit-top-h))>.1) errors.push(scene.id+' uncovered');
+        }
         const a = left+l*w/iw, z = left+r*w/iw, u = top+t*h/ih, v = top+b*h/ih;
         if (!(a>=0 && z<=width && u>=0 && v<=height)) errors.push(scene.id+' clipped');
         const fixed = '[data-slot=hero],[data-slot=foe],[data-slot=taunt],[data-part=reading],[data-part=combat],[data-slot=endingTitle]';

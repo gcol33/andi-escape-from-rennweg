@@ -12,9 +12,10 @@ function label(box: Rect, sizePx: number, color = white, weight = 700, tracking 
     type: { family: 'Courier Prime', weight, sizePx, color, uppercase: true, tracking } };
 }
 
-function panels(p: boolean, W: number, H: number) {
-  const edge = p ? 8 : 12;
-  const width = H < 400 ? W * .30 : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
+function panels(p: boolean, W: number, H: number, bottom: number) {
+  const narrow = !p && H < 400;
+  const edge = narrow ? 4 : p ? 8 : 12;
+  const width = narrow ? Math.max(120, W * .31) : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
   const x = p ? 9.6 : 8;
   const inner = width - 2 * (x + 2);
   const number = p ? 56 : 59;
@@ -26,8 +27,8 @@ function panels(p: boolean, W: number, H: number) {
   const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 11 : size, '#d0d0d0'), align: 'start' as const });
   const ac = p ? 43.7 : 57.1;
   return {
-    hero: label(rect(edge, Math.max(1, H - (p ? 329.5 : 325)), width, p ? 91.9 : 87.4), size),
-    foe: label(rect(W - edge - width, edge, width, p ? 66.3 : 60.2), size),
+    hero: label(rect(edge, Math.max(1, bottom - (p ? 93 : 90)), width, p ? 91.9 : 87.4), size),
+    foe: label(rect(narrow ? edge : W - edge - width, narrow ? edge : bottom - 69, width, p ? 66.3 : 60.2), size),
     stats: {
       name: { ...label(rect(0, p ? 1.2 : 1.4, inner, size), size), align: 'start' as const },
       heroHP: amount(), heroMP: amount(), foeHP: amount(),
@@ -163,19 +164,20 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
   const border = p || h < 500 ? 3 : 4;
-  const width = p ? .95 * w - 20 : Math.min(.95 * w - 40, h * 4 / 3);
+  const phone = !p && h <= 500;
+  const width = p ? .95 * w - 20 : Math.min(.95 * w - 40, h * (phone ? .98 : 1.2));
   const compact = !p && w <= 900;
-  const height = p ? Math.min(width * 16 / 9, h * .8) : Math.floor(Math.floor(width * 64) * 9 / 16) / 64;
-  const wrapper = height + (p ? 93 + h * .05 : 84);
-  const frame = rect(Math.floor((w - width) * 32) / 64 + border, snap((h - wrapper) / 2) + (p ? 83 : 64) + border,
+  const height = p ? Math.min(width * 16 / 9, h * .8) : Math.min(width * .92, h - (phone ? 48 : 84));
+  const wrapper = height + (p ? 93 + h * .05 : phone ? 48 : 84);
+  const frame = rect(Math.floor((w - width) * 32) / 64 + border, snap((h - wrapper) / 2) + (p ? 83 : phone ? 45 : 64) + border,
     width - 2 * border, height - 2 * border);
   const { width: W, height: H } = frame;
   const font = Math.max(compact ? 12 : 0, W * 1.18 * (p ? .03 : .013));
   const frameType = W * 1.18 * .011;
   const header = p ? w * .045 + 8 : Math.max(32, Math.round(frameType * 1.13) + 10 + frameType * .4);
-  const rows = Math.max(1, Math.min(lines ?? (p ? 4 : 3), Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
+  const rows = Math.max(1, Math.min(lines ?? (p ? 4 : phone ? 2 : 3), Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
   const box = font * (1 + rows * 1.5) + 4;
-  const y = H - (p ? 140 : 76) - box;
+  const y = H - (p ? 140 : phone ? 72 : 76) - box;
   const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
     align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
   const button = p ? w * .035 : Math.max(compact ? 12 : 0, W * 1.18 * .012);
@@ -211,13 +213,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const artY = H * (p ? .05 : .04);
   const reading = y - header - 4;
   const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
-  const sprite = Math.min(artH, W * (screen === 'ending' ? .56 : .7), 400);
+  const sprite = screen === 'ending' ? Math.min(reading*.22, W*.28) : Math.min(artH, W * .7, 400);
   const submenu = commands.includes('main');
   const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
   const short = H < 400;
-  const logFont = p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
+  const logFont = p ? 17.6 : phone ? 15 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logH = p ? 126.72 : logFont * 4.4;
-  const logEdge = H - logH - (p ? 113.4 : 137.4);
+  const logEdge = Math.min(reading, H - logH - (p ? 113.4 : phone ? 94 : 123.4));
   const logY = submenu ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
   const logTop = logY + 11 + .4 * logFont + (p ? rowH + 4 : 0);
@@ -226,7 +228,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     align: 'start' as const, blockAlign: p ? 'start' as const : 'end' as const }));
   for (const slot of log) slot.type.uppercase = false;
   const commandW = W / 2 - (p ? 24 : 20);
-  const commandH = p ? 36 : 48;
+  const commandH = p || phone ? 36 : 48;
   const backSize = p ? 17.6 : Math.max(compact ? 13 : 0, frameType);
   const backH = p ? 46 : Math.round(backSize * 1.12) + 18;
   const backY = H - (p ? 20 : 24) - backH + (items ? 4 : 0);
@@ -253,8 +255,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       return copy(entry(i), logFont, 2, action ? white : '#888');
     }
     const row = i < 4 ? Math.floor(i / 2) : -1;
-    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p ? 88 : 116) + row * (commandH + 8),
-      commandW, commandH), p ? 12 : 19.2, white, 700, .05), paddingX: 6 };
+    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), H - (p || phone ? 88 : 116) + row * (commandH + 8),
+      commandW, commandH), p ? 12 : phone ? 15 : 19.2, white, 700, .05), paddingX: 6 };
   });
   const controlFields = submenu ? controls.map((slot, i) => {
     const action = commands[i];
@@ -286,7 +288,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const speechWidth = Math.min(.95 * W, naturalWidth);
   const speechRows = speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
   const speechHeight = Math.min(short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
-  const { gauges, ...stats } = panels(p, W, H);
+  const { gauges, ...stats } = panels(p, W, H, logEdge);
   const hero = stats.hero;
   const speechY = logEdge + (logH + 10 - speechHeight) / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
@@ -298,10 +300,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     hud: compact ? { ...base.hud, menu: { ...base.hud.menu, x: base.hud.menu.x - 32, width: 96, height: 96 } } : base.hud,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
-    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .84 : .5), y: artH },
+    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
       skin: 'classic', frame,
-      crop: framing(frame, reading, logEdge, p, stats),
+      crop: framing(frame, reading, logEdge, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,

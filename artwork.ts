@@ -15,7 +15,7 @@ export const artwork: Record<string, Artwork> = {
   'assets/char/stefan_super.png': fighter(0.52, 0.18, 0.36, 2110, 1890),
   'assets/char/stefan_ultra.png': fighter(0.52, 0.19, 0.28, 1790, 1610),
   'assets/char/dnd_group.png': { ...fighter(0.5, 0.16, 0, 1180, 1140), group: true },
-  'assets/char/dnd_group_dancing.png': { ...fighter(0.5, 0.16, 0, 1120, 1140), group: true },
+  'assets/char/dnd_group_dancing.png': group,
   'assets/char/johannes_neutral.png': fighter(0.54, 0.2, 0.18, 1190, 1200),
   'assets/char/karl_neutral.png': fighter(0.56, 0.155, 0.44, 2850, 2320),
   'assets/char/charly.png': { focus: 0.79 },
