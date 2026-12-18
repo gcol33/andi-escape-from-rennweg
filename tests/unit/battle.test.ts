@@ -89,7 +89,7 @@ describe('Andi battle rules', () => {
       const state = visit(scene, 1, { inventory });
       const f = fight(state);
       const data = encounter(enemy);
-      const dice = { spin: 1800, roll: 14, damage: 1 };
+      const dice = { style: 'dnd', spin: 1800, roll: 14, damage: 1 };
       const hurt = { ...f, player: { ...f.player, hp: 4 } };
       expect(turn(hurt, 'aspirin', rules, data, state.run, dice).first).toMatchObject({ phase: 0, player: { hp: 10 } });
       expect(turn(f, 'attack', rules, data, state.run, dice).first?.phase).toBe(1);
