@@ -72,14 +72,19 @@ body:has([data-skin=classic]) {
       & h3 { font:bold 18.4px/21px var(--typewriter);color:#ffffffb3;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #fff3; }
       & h3:first-child { margin-top:0; }
       & img { display:none; }
-      & .sw-empty { font:italic 32px/37px var(--typewriter); opacity:.5; text-align:center; padding:32px; border:none; }
+      & .sw-empty { -webkit-text-stroke:.017em #1e1e28; font:italic 32px/37px var(--typewriter); opacity:.5; text-align:center; padding:32px; border:none; }
       & :is(.sw-entry,.sw-ability) { padding:8px 12px;background:#ffffff0d;border-left:3px solid gold;margin-bottom:4px; }
       & .sw-ability { border-color:#9c27b0; }
       & .sw-ability div { font-size:16px; opacity:.7; border:none; }
       & [aria-disabled] { opacity:.5; }
       &[data-tab=Stats] .sw-entry { background:none;border-left:none;padding:3.2px 0;margin:0;white-space:pre; }
       & .sw-stat { padding:0 0 8px;border:0; }
-      & .sw-stat { text-transform:uppercase; }
+      & .sw-stat { text-transform:uppercase;color:#d0d0d0;font-weight:700; }
+      &[data-tab=Stats] {
+        & .sw-entry { -webkit-text-stroke:.02em #1e1e28; }
+        & .sw-entry span { font:bold 13.6px var(--typewriter);-webkit-text-stroke:0; }
+        & h3, & .sw-stat { -webkit-text-stroke:.012em #1e1e28; }
+      }
       & .sw-stat span { float:right; }
       & progress { height:16px; border:0; border-radius:4px; margin-top:2.4px; overflow:hidden; appearance:none; background:#0005; --fill:linear-gradient(90deg,#e74c3c,#c0392b); }
       & .sw-stat + .sw-stat progress { --fill:linear-gradient(90deg,#3498db,#2980b9); }
@@ -229,6 +234,14 @@ body:has([data-skin=classic]) {
     & img { width:120px;height:120px; margin:0 0 24px; box-shadow:0 0 36px color-mix(in srgb,var(--glow) 40%,transparent); }
     & strong { font:14.4px/16px var(--typewriter); color:#ffffffb3; letter-spacing:.15em; }
     & div { color:var(--glow); font:bold 28.8px/33px var(--typewriter);margin-top:8px; }
-    & small { font:20.8px/23px var(--typewriter);margin-top:32px;color:#fff9; }
+    & strong { -webkit-text-stroke:.018em #090909; }
+    & div { -webkit-text-stroke:.012em #090909; }
+    & small {
+      font:20.8px/23px var(--typewriter);margin-top:32px;color:rgba(255,255,255,.5);
+      animation:acquisition-pulse 2s ease-in-out calc(0ms - var(--acquisition-age)) infinite paused;
+      -webkit-text-stroke:.014em #090909;
+    }
   }
 }
+
+@keyframes acquisition-pulse { from,to { opacity:.5; } 50% { opacity:1; } }

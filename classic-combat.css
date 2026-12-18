@@ -11,7 +11,9 @@
     & :is([data-slot=hero],[data-slot=foe]) .sw-change { left:40%;right:auto;top:24px;z-index:3; }
   }
   & .sw-change.heal { color:#6f6; }
-  &[data-rolling] [data-slot^=die-] { display:block;z-index:8;transform:none; }
+  & [data-face] svg { opacity:0; }
+  & [data-face]::after { content:attr(data-face);position:absolute;inset:0; }
+  &[data-turn] [data-slot^=control-] { opacity:.5; }
   &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { display:block;border-radius:16px;background:#fffffff5;z-index:9;box-shadow:0 4px 15px #0005; }
   & [data-slot=taunt]::after {
     all:unset;content:'';display:block;position:absolute;inset:100% auto auto calc(50% - 10px);

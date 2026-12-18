@@ -273,7 +273,7 @@ async function panels(page: Page, name: string, family: string) {
       if (!panel) throw Error('Missing ' + id);
       const fields = [...panel.querySelectorAll('.sw-line, .sw-meter')].filter(e => e.getClientRects().length);
       const rect = panel.getBoundingClientRect();
-      if (fields.length !== (id === 'hero' ? (classic ? 8 : 7) : (4))) issues.push(id + ' missing independent fields');
+      if (fields.length !== (id === 'hero' ? (classic ? 8 : 7) : 4)) issues.push(id + ' missing independent fields');
       for (const path of panel.querySelectorAll('.sw-line path')) {
         const ink = path.getBoundingClientRect();
         for (const bar of fields.filter(e => e.matches('.sw-meter'))) {
