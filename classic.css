@@ -238,7 +238,7 @@
   }
   &[data-orientation=portrait] .sw-reading-tools button.sw-continue { width: calc(9.75em + 42px); left: calc(50% - 4.875em - 21px); }
   &:not([data-advance]) .sw-continue { visibility: hidden; }
-  & [data-part=combat] { background: rgba(0,0,0,.85); border-top: 3px solid rgba(255,255,255,.3); }
+  & [data-part=combat] { background: #171717; border-top: 3px solid rgba(255,255,255,.3); }
   & [data-slot=ac], & [data-slot=log-0] { opacity: .7; }
   & [data-slot^=log-] { color: white; }
   &[data-acting=hero] [data-slot=hero], &[data-acting=foe] [data-slot=foe] {

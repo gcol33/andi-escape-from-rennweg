@@ -293,7 +293,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const speechY = logEdge + (logH + 10 - speechHeight) / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
-  const hitY = Math.max(3 * logFont, H * (.85 - Math.round(H - logY) / height));
+  const hitY = Math.min(stats.foe.y, hero.y) - 1.5 * logFont;
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
@@ -307,7 +307,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
-        'hit-y': hitY, 'hero-hit-y': Math.min(hitY, hero.y - 1.4 * logFont), 'compact-hit-y': hero.y + hero.height,
+        'hit-y': hitY, 'compact-hit-y': stats.foe.y + stats.foe.height + 2,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },

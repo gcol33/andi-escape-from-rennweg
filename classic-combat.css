@@ -9,13 +9,12 @@
   & .sw-change::before { content:attr(data-hit);position:absolute;top:0;left:50%;color:#ffd700;
     animation:hit-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age)); }
   & .sw-change[data-hit="CRIT!"]::before { color:#ff4444; }
-  & .sw-change[data-target=hero] { top:var(--hero-hit-y); }
   @media (orientation:landscape) and (max-height:520px) {
     & .sw-change {
       top:var(--compact-hit-y);font-size:14px;animation-name:hit-fade;
       &::before { left:calc(100% + 6px);animation:none; }
     }
-    & .sw-change[data-target=hero] { top:var(--compact-hit-y); }
+    & .sw-change[data-target=hero] { left:calc(var(--hit-player) * 2 + 4px); }
   }
   & .sw-change.miss { color:#888; }
   & [data-part=locked] {

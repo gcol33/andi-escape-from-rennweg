@@ -48,6 +48,14 @@ test('one tap completes the active battle line and consumes no command',async({p
     return [battle?.turn,battle?.step?.phase,battle?.step?.side];
   });
   expect(state).toEqual([1,'linger',0]);
+  const overlap = await page.locator('.sw-change').evaluateAll(changes => changes.some(el => {
+    const r = el.getBoundingClientRect();
+    return [...document.querySelectorAll('[data-slot=hero],[data-slot=foe]')].some(panel => {
+      const box = panel.getBoundingClientRect();
+      return r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+    });
+  }));
+  expect(overlap).toBe(false);
 });
 
 test('phone opening fits the entire first paragraph',async({page})=>{
