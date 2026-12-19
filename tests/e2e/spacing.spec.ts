@@ -79,6 +79,9 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         edges('[data-slot^=choice-][data-shown=true]',left,innerWidth,true);
         check('story y',bounds('[data-slot=story]').y,y);
       }
+      load('stairs_1');
+      check('stair choices', game.model.choices.length, 3);
+      edges('[data-slot^=choice-][data-shown=true]',left,innerWidth,true);
       load('AGNES_battle');
       const hero=bounds('[data-slot=hero]'), foe=bounds('[data-slot=foe]');
       const image=bounds('.sw-background'), panel=bounds('[data-part=combat]');
@@ -93,6 +96,13 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       }
       edges('[data-slot^=control-][data-shown=true]',panel.left,innerWidth,true);
       check('commands bottom',innerHeight-bounds('[data-slot=control-3]').bottom);
+      for(const meter of nodes('.sw-meter'))check('meter height',meter.getBoundingClientRect().height,14);
+      const command=nodes('[data-slot=control-3]')[0];
+      if(command) {
+        const shadow=getComputedStyle(command).boxShadow;
+        if(!shadow.includes('inset') && shadow!=='none' && parseFloat(shadow.split(') ')[1]?.split(' ')[1]??'0')>0)
+          errors.add('command shadow inside bottom inset');
+      }
       audit();
       for(const slot of [...game.layout.log,game.layout.taunt]){
         if((slot.type?.sizePx??0)<17) errors.add('message type '+slot.type?.sizePx);
@@ -106,6 +116,14 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         const fields=nodes('[data-slot^=field-control-] .sw-glyph');
         if(!fields.length || fields.some(el=>parseFloat(getComputedStyle(el).fontSize)<17))
           errors.add(action+' row font');
+        for(const icon of nodes('.sw-control-icon')){
+          const box=icon.getBoundingClientRect();
+          for(const glyph of fields){
+            const r=glyph.getBoundingClientRect();
+            if(r.right>box.left && r.left<box.right && r.bottom>box.top && r.top<box.bottom)
+              errors.add('item icon covers '+glyph.parentElement?.textContent);
+          }
+        }
         if(bounds('[data-part=combat]').left===0 && bounds('[data-part=combat]').top<hero.bottom)
           errors.add(action+' overlaps HP');
         edges('[data-slot^=control-][data-shown=true]',panel.left,innerWidth,true);

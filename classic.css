@@ -243,7 +243,7 @@
     &[data-orientation] {
       --reset:var(--phone-touch);
       --edge-size:var(--phone-margin);
-      --shadow:0 2px var(--black);
+      --shadow:inset 0 -2px var(--black);
       --action-shadow:var(--shadow);
       & .sw-reading-tools [data-part=reset] {
         box-shadow:var(--shadow);
@@ -273,7 +273,7 @@
         left:calc(var(--column) + var(--edge-size));
         width:calc(100% - var(--column) - 2 * var(--edge-size));
       }
-      & .sw-meter { left:24px;right:72px;top:3px;height:14px; }
+      & [data-slot] .sw-meter { left:24px;right:72px;top:3px;height:var(--phone-secondary); }
       --advance:var(--button-centre);
       & .sw-game-title {
         display:grid;

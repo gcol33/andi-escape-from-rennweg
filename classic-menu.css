@@ -290,7 +290,8 @@ body:has([data-skin=classic]) {
 @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
   body:has([data-skin=classic]) .sw-browser[open] {
     inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    & header { padding:var(--phone-gap) var(--phone-margin); }
+    & header { padding:var(--phone-gap) var(--phone-margin);font-size:var(--phone-story); }
+    & button:focus-visible { outline-offset:-3px; }
     & header button { width:var(--phone-touch);height:var(--phone-touch); }
     & nav {
       margin-inline:var(--phone-margin);

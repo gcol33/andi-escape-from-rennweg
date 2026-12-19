@@ -357,18 +357,24 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     next += height * scale + 8;
     return { top, height: height * scale };
   });
+  const pairedWidth = (W - 2 * ui.margin - ui.gap) / 2;
+  const pairedLabels = count >= 3 ? labels.slice(count === 3 ? 1 : 0, count) : [];
+  const columnsNeeded = Math.max(1, ...pairedLabels.map(text => columnsFor(text, 3)));
+  const pairedPadding = ui.gap / 2;
+  const advanceEm = advance('0', { family: 'Courier Prime', weight: 700, sizePx: 1, color: ink });
+  const tracking = Math.min(0, (pairedWidth - 2 * pairedPadding - 1) / (columnsNeeded * ui.label) - advanceEm);
   const choices = base.choices.slice(0, count).map((_, i) => {
     if (mobile) {
       const pair = count === 4 || (count === 3 && i > 0);
       const full = W - 2 * ui.margin;
-      const width = pair ? (full - ui.gap) / 2 : full;
+      const width = pair ? pairedWidth : full;
       const right = pair && (count === 3 ? i === 2 : i % 2 === 1);
       const second = count === 4 ? i > 1 : i > 0;
       const height = count === 1 ? buttonH : cellH;
       const top = count === 1 ? H - buttonCentre - height / 2 : actionY + (second ? cellH + ui.gap : 0);
-      const slot = label(rect(ui.margin + (right ? width + ui.gap : 0), top, width, height), ui.label, ink);
+      const slot = label(rect(ui.margin + (right ? width + ui.gap : 0), top, width, height), ui.label, ink, 700, tracking);
       const lines = pair ? 3 : 2;
-      return { ...slot, paddingX: 6, paddingY: Math.max(0, (height - lines * 17) / 2), lines, blockAlign: 'center' as const };
+      return { ...slot, paddingX: pair ? pairedPadding : 6, paddingY: Math.max(0, (height - lines * ui.body) / 2), lines, blockAlign: 'center' as const };
     }
     const row = positions[Math.floor(i / columns)] as { top: number; height: number };
     const x = single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8);
@@ -465,7 +471,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
     if (tiled && i > 0) {
-      const name = copy(rect(3, 2, width - 6, height - 23), itemSize, 2);
+      const name = copy(rect(3, 1, width - 6, height - 23), itemSize, 2);
       name.type.sizePx = itemSize;
       return [{ ...name, blockAlign: 'center' as const },
         copy(rect(28, height - 21, width - 32, 19), itemSize)];
@@ -474,7 +480,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       const start = action && itemIcons.has(action) ? 46.6 : 10;
       const benefit = Math.min(6 * itemSize * cell + 1, width * .32);
       return [
-        { ...copy(rect(start, 0, width - start - benefit - 16, height), itemSize, 2), align: 'start' as const, blockAlign: 'center' as const },
+        { ...copy(rect(start, 0, width - start - benefit - 16, height), itemSize, 2), paddingY: mobile ? Math.max(0, (height - 40) / 2) : 0, align: 'start' as const, blockAlign: 'center' as const },
         { ...copy(rect(width - benefit - 10, 0, benefit, height), itemSize, 1, '#d0d0d0'), align: 'end' as const },
       ];
     }
@@ -482,7 +488,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     if (!row) return;
     if (mobile) {
       const field = width - 12;
-      const name = copy(rect(4, 2, field, height - 23), skillSize, 2, action ? white : '#aaa');
+      const name = copy(rect(4, 1, field, height - 23), skillSize, 2, action ? white : '#aaa');
       name.type.sizePx = skillSize;
       return [{ ...name, blockAlign:'center' as const }, copy(rect(4, height - 21, field, 19), skillSize)];
     }
