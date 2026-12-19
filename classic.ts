@@ -1,4 +1,4 @@
-import { bannerTop, framing } from './framing.ts';
+import { bannerTop, framing, portraitAspect } from './framing.ts';
 import content from './content.json' with { type: 'json' };
 import { itemIcons } from './item-icons.ts';
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
@@ -208,24 +208,40 @@ function printGeometry(w: number, h: number, p: boolean, lines?: number) {
 export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance) => {
   if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
-  const { frame, border, header, font: printSize, legacyStory } = printGeometry(w, h, p, lines);
+  const print = printGeometry(w, h, p, lines);
+  const { legacyStory } = print;
   const phone = !p && h <= 500;
   const compact = !p && w <= 900;
-  const { width: W, height: H } = frame;
-  const frameType = W * 1.18 * .011;
   const mobile = phone || (p && w <= 600);
-  const font = mobile ? (w < 400 || phone ? 19 : 20) : printSize;
+  const titleH = phone ? 40 : Math.min(46, Math.max(38, h - 560));
+  const frame = mobile ? rect(0, titleH, w, h - titleH) : print.frame;
+  const border = mobile ? 0 : print.border;
+  const H = frame.height;
+  const column = phone ? Math.min(Math.floor(w * .54), w - 308) : 0;
+  const W = frame.width - column;
+  const fullArt = ['quiz', 'tarot', 'memory'].includes(screen);
+  const artFrame = fullArt ? frame : { ...frame, width: column || frame.width };
+  const fileWidth = Math.max(p ? 1080 : 1920, w * (p ? 1920 : 1080) / h);
+  const frameType = W * 1.18 * .011;
+  const font = mobile ? (w < 400 || phone ? 19 : 20) : print.font;
   const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
-  const story = textBox(W, H, font, rows, p ? 140 : phone ? 72 : 76);
+  const footer = mobile && p ? Math.min(140, Math.max(116, H - 430)) : phone || p ? 140 : 76;
+  const story = textBox(W, H, font, rows, footer);
   const y = story.y;
+  const logFont = p ? 17.6 : phone ? 15 : Math.min(Math.max(17.6, w * .016), 25.6);
+  // One picture edge keeps the same crop and symmetric group mattes going into combat.
+  const logSpace = p ? 240.12 : logFont * 4.4 + 123.4;
+  const header = phone ? y : Math.max(mobile ? 42 : print.header, y - 4 - Math.min(portraitAspect * W, H - logSpace));
   const button = p ? w * .035 : Math.max(compact ? 12 : 0, W * 1.18 * .012);
   const buttonH = Math.round(button * 1.12) + (compact ? 25 : 26);
-  const actionY = H - (p ? 128 : 64);
-  const columns = p ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
+  const stacked = p || phone;
+  const actionH = stacked ? footer - 8 : 64;
+  const actionY = H - actionH;
+  const columns = stacked ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
-  const single = !p && count === 1;
+  const single = !stacked && count === 1;
   const choiceW = single ? Math.min(W - 16, Math.max(180, 54 + (labels[0]?.length ?? 0) * button * .65)) : (W - 8) / columns - 8;
-  const choiceSize = p && count > 1 ? 16 : button;
+  const choiceSize = stacked && count > 1 ? 16 : button;
   const padding = p ? count > 1 ? 34 : 42 : w <= 900 ? 26 : 54;
   const wraps = labels.slice(0, count).map(text => wrappedRows(text, choiceW - padding, choiceSize * .65));
   const desired = Array.from({ length: choiceRows }, (_, i) => {
@@ -233,9 +249,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const extra = p && count > 1 ? 30 : !p && w <= 900 && count > 1 ? 22 : 26;
     return n * Math.round(choiceSize * 1.12) + extra;
   });
-  const space = (p ? 128 : 72) - (choiceRows - 1) * 8;
+  const space = (stacked ? actionH - 4 : 72) - (choiceRows - 1) * 8;
   const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
-  let next = H - (p ? 72 : 36) - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
+  const buttonCentre = stacked ? footer / 2 : 36;
+  let next = H - buttonCentre - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
   const positions = desired.map(height => {
     const top = next;
     next += height * scale + 8;
@@ -251,15 +268,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const groupSize = Math.min(choiceSize, ...choices.map(slot => slot.type.sizePx));
   for (const slot of choices) slot.type.sizePx = groupSize;
   const artY = H * (p ? .05 : .04);
-  const reading = y - header - 4;
+  const reading = phone ? H : y - header - 4;
   const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
-  const sprite = screen === 'ending' ? Math.min(reading*.22, W*.28) : Math.min(artH, W * .7, 400);
+  const sprite = screen === 'ending' ? Math.min(reading*.22, artFrame.width*.28) : Math.min(artH, artFrame.width * .7, 400);
   const submenu = commands.includes('main');
   const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
   const short = H < 400;
-  const logFont = p ? 17.6 : phone ? 15 : Math.min(Math.max(17.6, w * .016), 25.6);
-  const logH = p ? 126.72 : logFont * 4.4;
-  const logEdge = Math.min(reading, H - logH - (p ? 113.4 : phone ? 94 : 123.4));
+  const logEdge = phone ? 0 : reading;
   const logY = submenu ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
   const commandTop = H - (p || phone ? 88 : 116);
@@ -343,7 +358,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       copy(rect(4, y + line + gap, width - 12, line), skillSize, 1, color),
     ];
   }) : undefined;
-  const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
+  const { quiz, panel, cards, spread, endingTitle } = overlays(screen === 'ending' ? artFrame.width : frame.width, H, p, screen, title, reading, advance, labels);
   const round = items ? label(rect(24, logY + 20, W - 48, 25), 16, '#f39c12')
     : label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
   const speechSize = p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
@@ -351,37 +366,39 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const speechWidth = Math.min(W - 8, naturalWidth);
   const speechRows = speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
   const speechHeight = Math.min(available - 8, short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
-  const { gauges, ...stats } = panels(p, W, H, logEdge);
+  const { gauges, ...stats } = panels(p, artFrame.width, H, phone ? H : logEdge);
   const hero = stats.hero;
   const speechY = centre - speechHeight / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 12, paddingY: 7 };
   const hitY = Math.min(stats.foe.y, hero.y) - 1.5 * logFont;
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
+  const locked = entry(5);
+  for (const slot of [story, ...choices, ...controls, ...log, round, taunt, ...dice, locked]) slot.x += column;
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
     hud: compact ? { ...base.hud, menu: { ...base.hud.menu, x: base.hud.menu.x - 32, width: 96, height: 96 } } : base.hud,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
-    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
+    spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: artFrame.width * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
-      skin: 'classic', frame, legacyStory,
-      crop: framing(frame, reading, logEdge, stats),
+      skin: 'classic', frame, artFrame, legacyStory,
+      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, stats, frame.width),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
+      variables: { column, 'button-centre': buttonCentre, 'files-width': fileWidth, 'files-side': (fileWidth - (p ? 1080 : 1920)) / 2, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
         'hit-y': hitY, 'compact-hit-y': stats.foe.y + stats.foe.height + 2,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
-        'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,
+        'reset-x': mobile ? 4 : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - 34) / 2 : p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
-        ...(items ? { inventory: rect(24, itemTop, W - 48, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
-        ...(submenu && labels[4] === '??? Locked' ? { locked: entry(5) } : {}),
+        ...(items ? { inventory: rect(column + 24, itemTop, W - 48, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
+        ...(submenu && labels[4] === '??? Locked' ? { locked } : {}),
         picture: rect(frame.x - border, frame.y - border, frame.width + 2 * border, frame.height + 2 * border),
-        reading: rect(0, y - header - 4, W, H - y + header + 4),
-        actions: rect(0, actionY, W, p ? 120 : 64),
-        shade: rect(0, 0, W, screen === 'ending' ? H * .7 : H),
-        combat: rect(0, logY, W, H - logY),
+        reading: phone ? rect(column, 0, W, H) : rect(0, reading, W, H - reading),
+        actions: rect(column, actionY, W, actionH),
+        shade: rect(0, 0, frame.width, screen === 'ending' ? reading : H),
+        combat: rect(column, logY, W, H - logY),
       },
       controls: p ? { normal: 'Play', auto: 'Auto', skip: 'Skip', advance: 'TAP TO CONTINUE' }
         : { normal: '▶', auto: '▶|', skip: '▶▶|', advance: compact ? 'TAP TO CONTINUE' : 'CONTINUE' },

@@ -33,7 +33,7 @@ it('reserves the heading and sprite spaces for every shared ending picture', () 
   }
 });
 
-it.each([[390,664],[390,844],[412,839],[839,412],[664,390],[844,390],[1280,720],[1920,1080]] as const)(
+it.each([[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const)(
   'frames all source pictures at %i by %i with centred black bars only for groups', (width,height) => {
     const base = LAYOUTS.dnd[width < height ? 'portrait' : 'landscape'];
     const layout = classic(base,{width,height},'manga','dnd',undefined,1,'',[],[],'',()=>0);
@@ -43,8 +43,9 @@ it.each([[390,664],[390,844],[412,839],[839,412],[664,390],[844,390],[1280,720],
       const crop = view.crop(source);
       if (!crop) throw Error('No safe crop for '+source);
       const {x,y,width:w,height:h} = crop;
-      const W = view.frame.width;
-      const H = source.endsWith('/THANKS.png') ? view.frame.height : view.parts.reading.y;
+      const credits = source.endsWith('/THANKS.png');
+      const W = credits ? view.frame.width : view.parts.reading.x || view.frame.width;
+      const H = credits || view.parts.reading.x ? view.frame.height : view.parts.reading.y;
       const [iw,ih,l,t,r,b] = bounds as [number,number,number,number,number,number];
       expect(w/h,source).toBeCloseTo(iw/ih);
       const gaps = [x,W-w-x,y,H-h-y].map(value=>Math.max(0,value));

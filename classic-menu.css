@@ -286,3 +286,11 @@ body:has([data-skin=classic]) {
 }
 
 @keyframes acquisition-pulse { from,to { opacity:.5; } 50% { opacity:1; } }
+
+@media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
+  body:has([data-skin=classic]) .sw-browser[open] {
+    inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    width:auto;
+    height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}

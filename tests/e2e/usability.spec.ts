@@ -62,7 +62,7 @@ test('phone opening reads the first paragraph in two-line pages',async({page})=>
   await page.setViewportSize({width:390,height:664});
   await openGame(page,{theme:'manga'});
   const pages = await page.evaluate(()=>{
-    const {game}=window.sceneweaver!;
+    const {game}=(window.sceneweaver as NonNullable<typeof window.sceneweaver>);
     return game.context.pages(game.state.run.blocks[0] ?? '').map(page=>page.lines.map(line=>line.glyphs.map(g=>g.char).join('')));
   });
   expect(Math.max(...pages.map(lines=>lines.length))).toBe(2);

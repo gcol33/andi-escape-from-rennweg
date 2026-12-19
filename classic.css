@@ -58,6 +58,7 @@
     text-shadow: 2px 2px var(--black), -1px -1px #3a3a3a;
   }
   & .sw-background {
+    width: var(--art-width);
     height: 100%;
     --paper: #000;
     background-color: var(--paper);
@@ -71,7 +72,7 @@
   & .sw-sprites {
     position: absolute;
     top: var(--art-y);
-    width: 100%;
+    width: var(--art-width);
     height: var(--art-h);
     pointer-events: none;
     z-index: 2;
@@ -127,10 +128,10 @@
     }
     & header {
       position: absolute;
-      left: 0;
+      left: var(--column);
       top: var(--header-y);
       height: var(--header);
-      width: 100%;
+      width: calc(100% - var(--column));
       background: var(--white);
       padding: 0 var(--edge-size);
       display: flex;
@@ -226,7 +227,7 @@
     position: absolute;
     z-index: 6;
     transform: none;
-    left: calc(50% - 90px);
+    left: calc((100% + var(--column)) / 2 - 90px);
     top: calc(100% - var(--advance) - var(--button-h) / 2);
     width: 180px;
     height: var(--button-h);
@@ -237,6 +238,26 @@
     box-shadow: var(--shadow);
   }
   &[data-orientation=portrait] .sw-reading-tools button.sw-continue { width: calc(9.75em + 42px); left: calc(50% - 4.875em - 21px); }
+  @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
+    &[data-orientation] {
+      --reset:34px;
+      --advance:var(--button-centre);
+      & .sw-game-title {
+        display:grid;
+        align-content:center;
+        top:0;
+        transform:translateX(-50%);
+        width:calc(100% - 84px);
+        height:var(--title-h);
+        padding:0;
+        font-size:clamp(16px,5vw,20px);
+        line-height:1;
+        letter-spacing:.12em;
+      }
+      & .sw-reading-tools header input { display:none; }
+    }
+    &[data-orientation=landscape] [data-part=reading] { border-top:0;border-left:3px solid black; }
+  }
   &:not([data-advance]) .sw-continue { visibility: hidden; }
   & [data-part=combat] { background: #171717; border-top: 3px solid rgba(255,255,255,.3); }
   & [data-slot=ac], & [data-slot=log-0] { opacity: .7; }
@@ -286,3 +307,18 @@
 }
 #app [data-skin][data-menu] :is([data-part],.sw-reading-tools),
 #app [data-skin=classic][data-menu] > .sw-slot[inert] { display:none; }
+
+#app {
+  contain:layout;
+  bottom:auto;
+  height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+@media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
+  #app [data-skin=classic][data-menu] {
+    width:var(--files-width) !important;
+    translate:calc(-1 * var(--sw-frame-left)) 0;
+    & .sw-menu > [data-slot] { translate:var(--files-side) 0; }
+    & .sw-menu > [data-slot=close] { translate:calc(2 * var(--files-side)) 0; }
+  }
+}

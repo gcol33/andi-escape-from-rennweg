@@ -6,6 +6,14 @@
 
 I keep the black page, title, framed picture, reading controls, text box, buttons, battle panels, proportions, colours and typefaces. I use readability and touch usability to judge adjustments to spacing and timing. I treat the tiny phone MENU and cropped subjects as live bugs. The comparison tables below describe earlier builds.
 
+## Phone layout and story pages
+
+I use the full safe area on phones. The host tracks 100dvh and the stage observes the host after safe-area insets. The title occupies up to 46 CSS pixels. Landscape phones put the picture beside the reading and combat controls. Files uses the full width of the virtual screen. The desktop frame keeps its dimensions.
+
+I set STORY_LINES in classic.ts to 2. Phone text uses 19 or 20 CSS pixels. printGeometry reconstructs the line count and metrics for saves that contain only a page number. Those saves have no record of the original viewport, so I use the current one. New saves record the source span. A height change preserves the reveal when the span stays the same.
+
+I run phone-viewport.py in the comparison repo with ANDI_BUILD_DIR pointing to the complete build. It compares against out/dist-delivery-d and updates out/improvements/index.html.
+
 ## Phone controls and picture framing
 
 I classified the tiny MENU and cropped people as “live bug, fixed”. On phones MENU uses 12 px bold Courier Prime, a 2 px border and the same 24 px height as the neighbouring controls. Its invisible touch extension gives it a 48 × 44 px target. The desktop header retains its own sizing. The Files overlay hides the inactive game controls underneath it. It uses the full virtual stage. SceneWeaver suspends the picture crop until Files closes.
@@ -14,9 +22,9 @@ I mark the subject in source pixels in subjects.json. The classic layout compute
 
 ## Phone playability
 
-I use a two-row menu in portrait and a single row in landscape. The default portrait text box has four lines and prefers sentence boundaries. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep floating damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.
+I use a two-row menu in portrait and a single row in landscape. Story pages prefer sentence boundaries and keep a short tail with the preceding line. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep floating damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.
 
-I pin SceneWeaver at 1be587d321ebd1914cd30b36735332edd3e6d466. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
+I pin SceneWeaver at 0fc0321f2f138df28612fd033e0f8718436c3185. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
 
 ### Battle and option text sizes
 

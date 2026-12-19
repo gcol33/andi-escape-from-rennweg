@@ -71,6 +71,9 @@ for (const [width, height] of [[412, 839], [390, 664], [1280, 720], [1920, 1080]
         });
       });
       expect.soft(await fits(), 'first box focused').toBe(true);
+      if (width < 1000) {
+        expect(await page.locator('#password-container').boundingBox()).toEqual({ x:0, y:0, width, height });
+      }
       await verify(page, 'gate', '#password-inputs input');
       const code = player.gate?.password ?? '';
       await page.keyboard.type(code.slice(0, -1));
