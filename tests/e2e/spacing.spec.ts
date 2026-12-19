@@ -77,6 +77,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       }
       load('start');
       const left=bounds('[data-part=reading]').left;
+      const edge=bounds('[data-part=reading]').top;
       check('toolbar',bounds('[data-part=menu]').height,32);
       check('reset side',bounds('[data-part=reset]').height,32);
       check('reset',bounds('[data-part=reset]').left);
@@ -85,6 +86,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       const advance=bounds('.sw-continue');
       check('Continue height',advance.height,38);
       check('Continue centre',(advance.left+advance.right+3)/2,(innerWidth+left)/2);
+      if (innerWidth<innerHeight) check('Continue whitespace', advance.top-bounds('[data-slot=story]').bottom,36);
       check('Continue gap',advance.top-bounds('[data-slot=story]').bottom,innerHeight-advance.bottom-3);
       const button=nodes('.sw-continue')[0];
       if(!button)throw Error('Missing Continue');
@@ -104,7 +106,8 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
           const h=el.getBoundingClientRect().height;
           if(h!==38&&(h<44||h>48))errors.add(id+' choice height '+h);
         }
-        check('story y',bounds('[data-slot=story]').y,y);
+        if (i<2) check('story y',bounds('[data-slot=story]').y,y);
+        else if(bounds('[data-slot=story]').y>=y)errors.add('third row missing');
       }
       load('stairs_1');
       check('stair choices', game.model.choices.length, 3);
@@ -112,6 +115,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       load('AGNES_battle');
       const hero=bounds('[data-slot=hero]'), foe=bounds('[data-slot=foe]');
       const image=bounds('.sw-background'), panel=bounds('[data-part=combat]');
+      check('battle edge',panel.top,edge);
       check('hero',hero.left);check('hero bottom',(panel.left?image.bottom:panel.top)-hero.bottom);
       check('enemy',image.right-foe.right);check('enemy top',foe.top-image.top);
       const intro=getComputedStyle(stage.element,'::after');

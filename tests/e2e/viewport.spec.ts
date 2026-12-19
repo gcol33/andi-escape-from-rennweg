@@ -144,3 +144,24 @@ test('a two-line bookmark opens on the three-line page containing its first word
   expect(result.second.text).toContain('without a jacket');
   expect(result.second.box).toEqual(result.first.box);
 });
+
+for (const [width,height] of [[1280,720],[1366,768],[1440,900],[1920,1080]] as const) {
+  test('desktop reading tools fit between picture and text at '+width,async({page})=>{
+    await page.setViewportSize({width,height});
+    await openGame(page,{theme:'manga'});
+    const band = await page.evaluate(()=>{
+      const bounds = (selector:string) => {
+        const node = document.querySelector(selector);
+        if (!node) throw Error(selector);
+        return node.getBoundingClientRect();
+      };
+      const top = bounds('[data-part=reading]').top;
+      const bottom = bounds('[data-slot=story]').top;
+      const tools = bounds('[data-part=menu]');
+      return {height:bottom-top, upper:tools.top-top, lower:bottom-tools.bottom};
+    });
+    expect(band.height).toBeGreaterThanOrEqual(36);
+    expect(band.height).toBeLessThanOrEqual(42);
+    expect(Math.min(band.upper,band.lower)).toBeGreaterThanOrEqual(2);
+  });
+}

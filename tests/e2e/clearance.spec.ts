@@ -48,6 +48,11 @@ for (const [width,height] of [[390,664],[375,667],[844,390],[390,583]] as const)
           if(Math.min(...gaps)<(compact?4:5))errors.add(id+' '+button.textContent+' '+gaps.map(n=>n.toFixed(2)).join('/'));
           if(glyphs.some(el=>parseFloat(getComputedStyle(el).fontSize)<font))errors.add(id+' font '+button.textContent);
         }
+        if (group==='skill'||group==='item') {
+          const back = stage.element.querySelector('[data-action=main][data-shown=true]')?.getBoundingClientRect();
+          if (!back) throw Error(id+' missing Back');
+          for (const [y,row] of rows) if (y+row.height>back.top-4) errors.add(id+' tile touches Back');
+        }
         if(group==='choice'){
           const boxes=[...buttons].map(button=>button.getBoundingClientRect());
           const lines=Math.max(...[...rows.values()].map(row=>row.lines));
@@ -67,17 +72,19 @@ for (const [width,height] of [[390,664],[375,667],[844,390],[390,583]] as const)
       // A shared text scene isolates choice layout from module and ending screens.
       const base=game.sceneState('charly');
       const clean=(label:string)=>label.toUpperCase().split(/\s+/).join('');
-      const positions=new Set<string>();
+      const positions=new Map<number,string>();
       for(const {id,count,flags,keyFlags,inventory} of sets){
         const scene=game.context.story.scenes[id];
         if(!scene)throw Error(id);
         game.load({...base,run:{...base.run,phase:'choices',presented:scene.choices,flags,keyFlags,inventory}});
         const rendered=check('choice',id,16);
-        positions.add(JSON.stringify(['[data-part=reading]','[data-part=menu]','[data-slot=story]'].map(selector=>{
+        const position=JSON.stringify(['[data-part=reading]','[data-part=menu]','[data-slot=story]'].map(selector=>{
           const node=document.querySelector(selector);
           if(!node)throw Error(selector);
           return node.getBoundingClientRect();
-        })));
+        }));
+        if (positions.has(count) && positions.get(count)!==position) errors.add(id+' story layout moved');
+        positions.set(count,position);
         for(const [i,entry] of game.model.choices.entries()){
           const button=rendered[i];
           if(clean(button?.textContent??'')!==clean(entry.label))errors.add(id+' clipped '+entry.label);
@@ -86,7 +93,7 @@ for (const [width,height] of [[390,664],[375,667],[844,390],[390,583]] as const)
         }
         if(rendered.length!==count)errors.add(id+' missing choices');
       }
-      if(positions.size!==1)errors.add('story layout moved');
+      if(positions.size!==3)errors.add('missing choice group');
       for(const id of ['quiz_excursion','quiz_excursion2']){
         game.load(game.sceneState(id));
         while(game.state.run.phase==='text')game.dispatch({type:'advance'});

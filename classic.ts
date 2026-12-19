@@ -314,7 +314,22 @@ function printGeometry(w: number, h: number, p: boolean, lines?: number) {
   return { frame, border, header, font, legacyStory: textBox(W, H, font, rows, p ? 140 : phone ? 72 : 76) };
 }
 
-export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance) => {
+function phoneRegion(rows: number, tight: number, count: number) {
+  const actionGap = ui.touch - ui.action - ui.shadow;
+  const actionRows = count === 3 ? 3 : 2;
+  const compact = actionRows === 3 ? tight : 0;
+  // Share the two-row allowance between leading and wrapped buttons, keeping the picture edge fixed.
+  const shared = actionRows === 2 ? ui.margin * (1 - tight) : 0;
+  const extra = count === 2 ? shared : 0;
+  const lineHeight = ui.line - compact * (ui.line - ui.compactLine) - extra / (rows + 1);
+  const storyH = rows * lineHeight + 2 * ui.textPadding - compact * ui.gap - extra / (rows + 1);
+  const actionsH = actionRows * (actionHeight(2, tight) + ui.shadow) + (actionRows - 1) * actionGap - shared + extra;
+  const rowGap = ui.gap - tight * (ui.gap - (ui.touch - ui.tool) / 2);
+  const blockH = ui.tool + 2 * rowGap + storyH + actionsH;
+  return { actionGap, actionsH, lineHeight, rowGap, storyH, blockH, extra };
+}
+
+export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance, entryChoices = count) => {
   if (theme !== 'manga') return base;
   const p = base.orientation === 'portrait';
   const print = printGeometry(w, h, p, lines);
@@ -324,7 +339,6 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const mobile = phone || (p && w <= 600);
   const tight = mobile ? Math.max(0, Math.min(1, p ? (664 - h) / 81 : (390 - h) / 48)) : 0;
   const titleH = ui.titleHeight - (p ? tight : 0) * (ui.titleHeight - ui.touch);
-  const rowGap = ui.gap - tight * (ui.gap - (ui.touch - ui.tool) / 2);
   const frame = mobile ? rect(0, titleH, w, h - titleH) : print.frame;
   const border = mobile ? 0 : print.border;
   const H = frame.height;
@@ -347,20 +361,22 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const frameType = W * 1.18 * .011;
   const font = mobile ? ui.story : print.font;
   const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
-  const actionGap = ui.touch - ui.action - ui.shadow;
-  const actionsH = 3 * (actionHeight(2, tight) + ui.shadow) + 2 * actionGap;
-  const lineHeight = ui.line - tight * (ui.line - ui.compactLine);
-  const storyH = rows * lineHeight + 2 * ui.textPadding - tight * ui.gap;
-  const blockH = ui.tool + 2 * rowGap + storyH + actionsH;
-  const outer = phone ? (H - blockH) / 2 : ui.margin;
+  const { actionGap, actionsH, lineHeight, rowGap, storyH, blockH, extra } = phoneRegion(rows, tight, entryChoices);
+  const balance = (H - blockH + ui.action + ui.shadow - actionsH + extra) / 2;
+  const outer = phone ? Math.min((H - blockH) / 2, Math.max(ui.margin, balance)) : ui.margin;
   const footer = mobile ? outer + rowGap + actionsH : p ? 140 : 76;
   const story = textBox(W, H, font, rows, footer);
   if (mobile) Object.assign(story, rect(ui.margin,H - footer - storyH,W - 2 * ui.margin,storyH), { paddingX: 12, paddingY: (storyH - rows * lineHeight) / 2 });
-  const y = story.y;
   const logFont = mobile ? ui.message : p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
-  // One picture edge keeps the same crop and symmetric group mattes going into combat.
   const logSpace = p ? 240.12 : logFont * 4.4 + 123.4;
-  const header = mobile ? ui.tool : Math.max(print.header, y - 4 - Math.min(portraitAspect * W, H - logSpace));
+  const header = mobile ? ui.tool : print.header;
+  // Align reading and combat so centred group pictures retain equal mattes.
+  if (!mobile) {
+    const top = Math.min(story.y, Math.min(portraitAspect * W, H - logSpace) + header + 4);
+    story.height += story.y - top;
+    story.y = top;
+  }
+  const y = story.y;
   const button = mobile ? ui.label : Math.max(font, compact ? 12 : 0);
   const buttonH = mobile ? ui.action : Math.round(button * 1.12) + (compact ? 25 : 26);
   const stacked = p || phone;
@@ -399,7 +415,12 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const groupSize = Math.min(choiceSize, ...choices.map(slot => slot.type.sizePx));
   for (const slot of choices) slot.type.sizePx = groupSize;
   const artY = H * (p ? .05 : .04);
-  const reading = phone ? H : mobile ? Math.min(y - rowGap - header - rowGap, portraitAspect * W) : y - header - 4;
+  const pictureHeight = (block: number) => Math.min(H - ui.margin - rowGap - block, portraitAspect * W);
+  const reading = phone ? H : mobile ? pictureHeight(blockH) : y - header - 4;
+  const range = mobile && p && !fullArt ? {
+    short: pictureHeight(phoneRegion(rows, tight, 3).blockH),
+    tall: pictureHeight(phoneRegion(rows, tight, 1).blockH),
+  } : undefined;
   const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
   const sprite = screen === 'ending' ? Math.min(reading*.22, artFrame.width*.28) : Math.min(artH, artFrame.width * .7, 400);
   const submenu = commands.includes('main');
@@ -411,8 +432,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const commandH = mobile ? ui.command : 48;
   const shadow = mobile ? ui.shadow : 0;
   const commandTop = H - (mobile ? 2 * (commandH + shadow) + ui.gap + ui.margin : p ? 88 : 116);
-  const logGap = mobile ? ui.gap : p ? 10 : 2;
   const available = commandTop - logEdge;
+  const lineFill = mobile ? .96 : .9;
+  const messageHeight = Math.max(...rollWidths.map(row => row.lines)) * ui.body / lineFill;
+  const logGap = mobile ? Math.max(ui.border, Math.min(ui.gap, Math.floor((available - 2 * messageHeight) / 3))) : p ? 10 : 2;
   const place = Math.min(mobile ? 84 : rowH * 2, (available - 3 * logGap) / 2);
   const centre = logEdge + available / 2;
   const insetX = mobile ? ui.margin : p ? 12 : 12 + .8 * logFont;
@@ -420,7 +443,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const cell = advance('0', { family: 'Courier Prime', weight: 400, sizePx: 1, color: white });
   const fit = (width: number, cells: number) => Math.floor(width * 100 / (cell * cells)) / 100;
   const message = rollWidths.map(({ lines, cells }) => ({
-    lines, size: Math.min(logFont, (mobile ? .96 : .9) * place / lines, fit(logWidth, cells)),
+    lines, size: Math.min(logFont, lineFill * place / lines, fit(logWidth, cells)),
   })).reduce((a,b) => a.size >= b.size ? a : b);
   const log = base.log.map((_, i) => {
     const top = i ? centre - logGap / 2 - place : centre + logGap / 2;
@@ -434,9 +457,6 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const backSize = mobile ? ui.label : Math.max(font, frameType);
   const backH = mobile ? ui.command : p ? 46 : Math.round(backSize * 1.12) + 18;
   const backLimit = H - (mobile ? ui.margin : p ? 20 : 24) - backH;
-  const menuGap = ui.gap * (1 - tight / 2);
-  const menuHeading = ui.story + 2 * menuGap;
-  const itemTop = logY + (mobile ? menuHeading : 50);
   const itemCount = commands.filter(action => action && action !== 'main').length;
   const entryX = mobile ? inset : 26;
   const entryW = W / 2 - entryX - ui.gap / 2;
@@ -449,7 +469,11 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const wrap = nameRows.slice(Math.max(0, start), start + 2).includes(2);
     return wrap ? actionHeight(3) : ui.tile;
   });
-  const gridH = tileRows.reduce((sum,h) => sum + h + menuGap, 0);
+  const tiles = tileRows.reduce((sum, height) => sum + height, 0);
+  const menuGap = Math.min(ui.gap, (backLimit - logY - ui.story - tiles) / (tileRows.length + 2));
+  const menuHeading = ui.story + 2 * menuGap;
+  const itemTop = logY + (mobile ? menuHeading : 50);
+  const gridH = tiles + tileRows.length * menuGap;
   const iconStart = 46.6;
   const itemDetail = 6 * ui.body * cell + 1;
   const nameSpace = W - 2 * inset - iconStart - itemDetail - ui.margin;
@@ -570,7 +594,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: artFrame.width * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
       skin: 'classic', frame, artFrame, legacyStory,
-      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact, playerHit }, frame.width, referenceBottom),
+      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact, playerHit }, frame.width, referenceBottom, range),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? 10 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': (footer + ui.shadow) / 2, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': playerHit.x, 'picture-height': phone ? H : logEdge, 'skill-size': skillSize,

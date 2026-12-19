@@ -36,7 +36,7 @@ export const portraitAspect = 1.3;
 
 const scaleLimit = (space: number, extent: number) => extent > 0 ? space / extent : Infinity;
 
-export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect; playerHit: Rect }, fullWidth = frame.width, referenceBottom = panels.foe.y + panels.foe.height) {
+export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect; playerHit: Rect }, fullWidth = frame.width, referenceBottom = panels.foe.y + panels.foe.height, range?: { short: number; tall: number }) {
   return (source: string): Rect | undefined => {
     const bounds = pictures[source];
     if (!bounds || bounds.length !== 6) return;
@@ -54,7 +54,11 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
     // Use the uncompressed panel to keep the crop on the same side as the browser bar moves.
     const preferMiddle = !art?.fighter || t * maxScale >= referenceBottom;
     const cover = Math.max(W / w, V / h);
-    const ideal = Math.max(cover, frame.height / h);
+    // Aim for one crop that fills the taller frame and keeps the subject above either set of choices.
+    const shared = range && !art?.fighter && !art?.group && !spriteArt.has(source) && !credits
+      ? { tall: range.tall, short: bannerArt.has(source) ? bannerTop(range.short) : range.short } : undefined;
+    const ideal = shared ? clamp(frame.height / h, shared.tall / h,
+      (shared.short - 2) / (b - t)) : Math.max(cover, frame.height / h);
     let best: Rect | undefined, cost = Infinity, fit = 0;
     for (const [left, top, right, bottom] of zones) {
       // The image outside the subject must extend past each reserved edge.
@@ -65,7 +69,10 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
         const scale = clamp(art?.fighter ? Math.min(ideal, bottom / b) : ideal, min, max);
         const width = w * scale, height = h * scale;
         const x = axis(W, width, l * scale, r * scale, left, right, W / 2);
-        const y = axis(V, height, t * scale, b * scale, top, bottom, art?.fighter ? (t + b) * scale / 2 : V * .42);
+        const focus = (t + b) * scale / 2;
+        const aim = shared ? focus + axis(shared.tall, height, t * scale, b * scale, top, shared.short - 1, shared.tall * .42)
+          : art?.fighter ? focus : V * .42;
+        const y = axis(V, height, t * scale, b * scale, top, bottom, aim);
         const preferred = left <= 1 && (right >= W - 1) === preferMiddle;
         const score = (preferred ? 0 : frame.height) + Math.abs(ideal - scale) * h + Math.abs(x + (l + r) * scale / 2 - W / 2) * .1;
         if (score < cost) { best = { x, y, width, height }; cost = score; }

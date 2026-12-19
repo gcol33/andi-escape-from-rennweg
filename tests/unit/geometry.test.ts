@@ -4,7 +4,9 @@ import subjects from '../../subjects.json';
 import { expect, it } from 'vitest';
 import { STAGE_SIZE } from 'sceneweaver/stage/geometry';
 import { battleFrame, LAYOUTS } from 'sceneweaver/view/layout';
-import { story } from '../support/modules.ts';
+import { story, context } from '../support/modules.ts';
+import { newGame } from 'sceneweaver/game/reducer';
+import { choiceSets } from '../support/choice-sets.ts';
 
 import { expectSeparate } from 'sceneweaver/testing/support/geometry';
 
@@ -33,7 +35,7 @@ it('reserves the heading and sprite spaces for every shared ending picture', () 
   }
 });
 
-it.each([[375,667],[390,583],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const)(
+it.each([[375,667],[390,583],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1366,768],[1440,900],[1920,1080]] as const)(
   'frames all source pictures at %i by %i with centred black bars only for groups', (width,height) => {
     const base = LAYOUTS.dnd[width < height ? 'portrait' : 'landscape'];
     const layout = classic(base,{width,height},'manga','dnd',undefined,1,'',[],[],'',()=>0);
@@ -87,4 +89,24 @@ it('keeps every picture continuous as the browser bar recedes', () => {
     }
   }
   expect(worst,location).toBeLessThan(5);
+});
+
+
+it('keeps the same crop in both phone layouts for pictures with a third choice', () => {
+  const sets = choiceSets(Object.values(story.scenes),newGame(context,1).run);
+  const pictures = new Set(sets.filter(set=>set.count===3).map(set=>story.scenes[set.id]?.background));
+  expect(pictures.size).toBeGreaterThan(0);
+  for (const width of [375,390,393,412,430]) {
+    for (let height=583; height<=Math.floor(width*2.18); height++) {
+      const crop = (count:number) => classic(LAYOUTS.dnd.portrait,{width,height},'manga','dnd',undefined,0,'text',[],[],'',()=>0,count).viewport?.crop;
+      const standard = crop(2), extended = crop(3);
+      for (const picture of pictures) {
+        if (!picture) throw Error('Missing picture');
+        const a = standard?.(picture), b = extended?.(picture);
+        if (!a || !b) throw Error(picture);
+        if (Math.max(Math.abs(a.x-b.x), Math.abs(a.y-b.y), Math.abs(a.width-b.width), Math.abs(a.height-b.height)) > .01)
+          throw Error(picture+' shifted at '+width+'x'+height);
+      }
+    }
+  }
 });
