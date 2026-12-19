@@ -36,7 +36,7 @@ export const portraitAspect = 1.3;
 
 const scaleLimit = (space: number, extent: number) => extent > 0 ? space / extent : Infinity;
 
-export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect }, fullWidth = frame.width) {
+export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect }, fullWidth = frame.width) {
   return (source: string): Rect | undefined => {
     const bounds = pictures[source];
     if (!bounds || bounds.length !== 6) return;
@@ -46,7 +46,7 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
     const W = credits ? fullWidth : frame.width;
     const V = credits ? frame.height : art?.fighter ? Math.max(reading, log) : reading;
     const limit = Math.min(bannerArt.has(source) ? bannerTop(reading) : V, art?.fighter ? Math.min(reading, log) : V);
-    const obstacles = art?.fighter ? [panels.hero, panels.foe] : [];
+    const obstacles = art?.fighter ? [panels.hero, panels.foe, panels.impact] : [];
     if (spriteArt.has(source)) obstacles.push({ x: W * .82, y: 0, width: W * .18, height: reading * .35 });
     const zones = clearZones([1, 1, W - 1, limit - 1], obstacles);
     const maxScale = portraitAspect * W / h;
@@ -60,10 +60,11 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
       const min = Math.max(cover, left / l, top / t, (W - right) / (w - r), (V - bottom) / (h - b));
       const max = Math.min((right - left) / (r - l), (bottom - top) / (b - t));
       if (min <= max && !fitGroup) {
-        const scale = clamp(ideal, min, max);
+        // Preserve the top of a fighter's head by using the full height above the lower panel.
+        const scale = clamp(art?.fighter ? Math.min(ideal, bottom / b) : ideal, min, max);
         const width = w * scale, height = h * scale;
         const x = axis(W, width, l * scale, r * scale, left, right, W / 2);
-        const y = axis(V, height, t * scale, b * scale, top, bottom, V * .42);
+        const y = axis(V, height, t * scale, b * scale, top, bottom, art?.fighter ? (t + b) * scale / 2 : V * .42);
         const preferred = left <= 1 && (right >= W - 1) === preferMiddle;
         const score = (preferred ? 0 : frame.height) + Math.abs(ideal - scale) * h + Math.abs(x + (l + r) * scale / 2 - W / 2) * .1;
         if (score < cost) { best = { x, y, width, height }; cost = score; }

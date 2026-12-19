@@ -20,6 +20,10 @@ I classified the tiny MENU and cropped people as “live bug, fixed”. On phone
 
 I mark the subject in source pixels in subjects.json. The classic layout computes the range of covering scales that keep those bounds inside the picture, above the story and clear of the status panels, ending banner and sprites. Pictures shared by several scenes keep one crop. I allow equal black bars when the outside faces of the D&D group, the dancing group, the rooftop party or the credits collage would be cut. I use the full height of the page for the credits. The source files are unchanged.
 
+## Battle corners
+
+I anchor the opponent at the upper right of the picture and Andi at the lower left. I reserve a separate strip left of the opponent for damage. The crop can overlap the hair of Johannes or Manu. Their eyes, noses and mouths stay clear. I check the marked rectangles against both panels and the damage strip. The geometry test also samples all source pictures at each height from 583 through 844 CSS pixels at width 390.
+
 ## Phone playability
 
 I use a two-row menu in portrait and a single row in landscape. Story pages prefer sentence boundaries and keep a short tail with the preceding line. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep floating damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.

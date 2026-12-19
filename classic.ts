@@ -21,21 +21,21 @@ function panels(p: boolean, W: number, H: number, bottom: number) {
   const inner = width - 2 * (x + 2);
   const number = p ? 56 : 59;
   const row = p ? 25.6 : 27.2;
-  const top = p ? 28.8 : 24.3;
+  const top = p ? 21 : 24.3;
   const size = p ? 12 : 13.6;
   const line = p ? 15 : 16;
   const amount = () => ({ ...label(rect(inner - number, p ? 2 : 3.6, number, line), p ? 13 : 14), align: 'end' as const });
   const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 11 : size, '#d0d0d0'), align: 'start' as const });
   const ac = p ? 43.7 : 57.1;
   return {
-    hero: label(rect(edge, Math.max(1, bottom - (p ? 93 : 90)), width, p ? 91.9 : 87.4), size),
-    foe: label(rect(narrow ? edge : W - edge - width, narrow ? edge : bottom - 69, width, p ? 66.3 : 60.2), size),
+    hero: label(rect(edge, Math.max(1, bottom - (p ? 77 : 90)), width, p ? 76 : 87.4), size),
+    foe: label(rect(W - 4 - width, 3, width, p ? 46 : 60.2), size),
     stats: {
       name: { ...label(rect(0, p ? 1.2 : 1.4, inner, size), size), align: 'start' as const },
       heroHP: amount(), heroMP: amount(), foeHP: amount(),
     },
     gauges: {
-      header: label(rect(x, p ? 8 : 4.8, inner, size * 1.2), size),
+      header: label(rect(x, p ? 3 : 4.8, inner, size * 1.2), size),
       health: label(rect(x, top, inner, p ? 20.8 : 24.8), size),
       mana: label(rect(x, top + row, inner, p ? 20.8 : 24.8), size),
       ac: label(rect(inner - ac, p ? 2 : 1.4, ac, p ? 10.4 : size), p ? 10.4 : size, white, 400),
@@ -371,7 +371,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const speechY = centre - speechHeight / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 12, paddingY: 7 };
-  const hitY = Math.min(stats.foe.y, hero.y) - 1.5 * logFont;
+  const hitY = hero.y - 1.5 * logFont;
+  const impact = rect(stats.foe.x - 104, stats.foe.y, 100, 24);
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   const locked = entry(5);
   for (const slot of [story, ...choices, ...controls, ...log, round, taunt, ...dice, locked]) slot.x += column;
@@ -383,11 +384,11 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: artFrame.width * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
       skin: 'classic', frame, artFrame, legacyStory,
-      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, stats, frame.width),
+      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact }, frame.width),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
       variables: { column, 'button-centre': buttonCentre, 'files-width': fileWidth, 'files-side': (fileWidth - (p ? 1080 : 1920)) / 2, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
-        'hit-y': hitY, 'compact-hit-y': stats.foe.y + stats.foe.height + 2,
+        'hit-y': hitY, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': mobile ? 4 : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - 34) / 2 : p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },

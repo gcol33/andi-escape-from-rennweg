@@ -47,6 +47,12 @@ it.each([[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[
       const W = credits ? view.frame.width : view.parts.reading.x || view.frame.width;
       const H = credits || view.parts.reading.x ? view.frame.height : view.parts.reading.y;
       const [iw,ih,l,t,r,b] = bounds as [number,number,number,number,number,number];
+      if (!credits && story.artwork?.[source]?.fighter) {
+        const impact = { ...layout.foe, x:view.variables['impact-x'] ?? 0, y:view.variables['impact-y'] ?? 0,
+          width:view.variables['impact-w'] ?? 0, height:24 };
+        const face = { ...layout.foe, x:x+l*w/iw, y:y+t*h/ih, width:(r-l)*w/iw, height:(b-t)*h/ih };
+        expectSeparate([[face,layout.hero,layout.foe,impact]]);
+      }
       expect(w/h,source).toBeCloseTo(iw/ih);
       const gaps = [x,W-w-x,y,H-h-y].map(value=>Math.max(0,value));
       if (Math.max(...gaps) > .001) {
@@ -57,3 +63,23 @@ it.each([[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[
       expect(Math.min(x+l*w/iw, W-x-r*w/iw, y+t*h/ih, H-y-b*h/ih),source).toBeGreaterThanOrEqual(0);
     }
   });
+
+it('keeps every picture continuous as the browser bar recedes', () => {
+  const prior = new Map<string, number[]>();
+  let worst = 0, location = '';
+  for (let height=583; height<=844; height++) {
+    const view = classic(LAYOUTS.dnd.portrait,{width:390,height},'manga','dnd',undefined,1,'',[],[],'',()=>0).viewport;
+    for (const source of Object.keys(subjects)) {
+      const crop = view?.crop?.(source);
+      if (!crop) throw Error(source);
+      const sample = [crop.x,crop.y,crop.width,crop.height];
+      const last = prior.get(source);
+      if (last) {
+        const jump = Math.max(...last.map((n,i)=>Math.abs(n-Number(sample[i]))));
+        if (jump>worst) { worst=jump; location=source+' at '+height; }
+      }
+      prior.set(source,sample);
+    }
+  }
+  expect(worst,location).toBeLessThan(5);
+});

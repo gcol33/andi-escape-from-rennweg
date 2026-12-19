@@ -47,7 +47,7 @@ for (const [width, height] of [[375,667],[390,664],[390,745],[390,844],[393,852]
         }
         const a = left+l*w/iw, z = left+r*w/iw, u = top+t*h/ih, v = top+b*h/ih;
         if (!(a>=0 && z<=width && u>=0 && v<=height)) errors.push(scene.id+' clipped');
-        const fixed = '[data-slot=hero],[data-slot=foe],[data-slot=taunt],[data-part=reading],[data-part=combat],[data-slot=endingTitle]';
+        const fixed = '.sw-change[data-target=foe],[data-slot=hero],[data-slot=foe],[data-slot=taunt],[data-part=reading],[data-part=combat],[data-slot=endingTitle]';
         for (const el of stage.element.querySelectorAll(fixed + (scene.ending ? ',.sw-sprite' : ''))) {
           const box = el.getBoundingClientRect();
           if (box.width && box.left<x+z && box.right>x+a && box.top<y+v && box.bottom>y+u)
