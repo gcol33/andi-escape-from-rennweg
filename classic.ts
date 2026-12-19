@@ -180,9 +180,15 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   return { quiz, panel, cards, spread, endingTitle };
 }
 
-export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance) => {
-  if (theme !== 'manga') return base;
-  const p = base.orientation === 'portrait';
+const STORY_LINES = 2;
+
+function textBox(W: number, H: number, font: number, rows: number, footer: number) {
+  const box = font * (1 + rows * 1.5) + 4;
+  return { ...rect(10, H - footer - box, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
+    align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
+}
+
+function printGeometry(w: number, h: number, p: boolean, lines?: number) {
   const border = p || h < 500 ? 3 : 4;
   const phone = !p && h <= 500;
   const width = p ? .95 * w - 20 : Math.min(.95 * w - 40, h * (phone ? .98 : 1.2));
@@ -196,10 +202,22 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const frameType = W * 1.18 * .011;
   const header = p ? w * .045 + 8 : Math.max(32, Math.round(frameType * 1.13) + 10 + frameType * .4);
   const rows = Math.max(1, Math.min(lines ?? (p ? 4 : phone ? 2 : 3), Math.floor(((H - header - (p ? 160 : 96)) / font - 1) / 1.5)));
-  const box = font * (1 + rows * 1.5) + 4;
-  const y = H - (p ? 140 : phone ? 72 : 76) - box;
-  const story = { ...rect(10, y, W - 20, box), paddingX: 18, paddingY: 2 + font * .5, lines: rows,
-    align: 'start' as const, type: { family: 'UprightSerif', weight: 400, color: ink, sizePx: font } };
+  return { frame, border, header, font, legacyStory: textBox(W, H, font, rows, p ? 140 : phone ? 72 : 76) };
+}
+
+export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _style, lines, count, screen, commands, labels, title, advance) => {
+  if (theme !== 'manga') return base;
+  const p = base.orientation === 'portrait';
+  const { frame, border, header, font: printSize, legacyStory } = printGeometry(w, h, p, lines);
+  const phone = !p && h <= 500;
+  const compact = !p && w <= 900;
+  const { width: W, height: H } = frame;
+  const frameType = W * 1.18 * .011;
+  const mobile = phone || (p && w <= 600);
+  const font = mobile ? (w < 400 || phone ? 19 : 20) : printSize;
+  const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
+  const story = textBox(W, H, font, rows, p ? 140 : phone ? 72 : 76);
+  const y = story.y;
   const button = p ? w * .035 : Math.max(compact ? 12 : 0, W * 1.18 * .012);
   const buttonH = Math.round(button * 1.12) + (compact ? 25 : 26);
   const actionY = H - (p ? 128 : 64);
@@ -347,7 +365,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: W * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
-      skin: 'classic', frame,
+      skin: 'classic', frame, legacyStory,
       crop: framing(frame, reading, logEdge, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
@@ -359,7 +377,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       parts: {
         ...(items ? { inventory: rect(24, itemTop, W - 48, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
         ...(submenu && labels[4] === '??? Locked' ? { locked: entry(5) } : {}),
-        picture: rect(frame.x - border, frame.y - border, width, height),
+        picture: rect(frame.x - border, frame.y - border, frame.width + 2 * border, frame.height + 2 * border),
         reading: rect(0, y - header - 4, W, H - y + header + 4),
         actions: rect(0, actionY, W, p ? 120 : 64),
         shade: rect(0, 0, W, screen === 'ending' ? H * .7 : H),

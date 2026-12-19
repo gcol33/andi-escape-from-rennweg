@@ -58,11 +58,16 @@ test('one tap completes the active battle line and consumes no command',async({p
   expect(overlap).toBe(false);
 });
 
-test('phone opening fits the entire first paragraph',async({page})=>{
+test('phone opening reads the first paragraph in two-line pages',async({page})=>{
   await page.setViewportSize({width:390,height:664});
   await openGame(page,{theme:'manga'});
-  await expect(page.locator('[data-slot=story] .sw-line')).toHaveCount(4);
-  await expect(page.locator('[data-slot=story]')).toHaveAttribute('aria-label',/without a jacket\.$/);
+  const pages = await page.evaluate(()=>{
+    const {game}=window.sceneweaver!;
+    return game.context.pages(game.state.run.blocks[0] ?? '').map(page=>page.lines.map(line=>line.glyphs.map(g=>g.char).join('')));
+  });
+  expect(Math.max(...pages.map(lines=>lines.length))).toBe(2);
+  expect(pages.flat().join(' ')).toMatch(/without a jacket\.$/);
+  expect(pages.at(-1)?.join(' ').split(' ').length).toBeGreaterThan(2);
 });
 
 test('card readings fit at a readable size on a landscape phone', async ({page}) => {

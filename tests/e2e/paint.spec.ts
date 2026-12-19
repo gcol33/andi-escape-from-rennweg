@@ -318,10 +318,14 @@ test('phone dialogue fits the opening paragraph in the theme face', async ({ pag
   await page.evaluate(() => window.sceneweaver?.clock.step(10000));
   await frame(page, 'opening');
   const copy = page.locator('[data-slot=story]');
-  await expect(copy.locator('.sw-line')).toHaveCount(4);
-  await expect(copy).toHaveAttribute('aria-label', "Your office. The familiar hum of monitors fills the air, punctuated by cooling fans cycling through their eternal duty. Colleagues learned long ago not to visit without a jacket.");
-  await page.locator('.sw-continue').tap();
-  await page.evaluate(() => window.sceneweaver?.clock.step(10000));
+  const pages = [];
+  while (await page.evaluate(() => window.sceneweaver?.game.state.run.block === 0)) {
+    expect(await copy.locator('.sw-line').count()).toBeLessThanOrEqual(2);
+    pages.push(await copy.getAttribute('aria-label'));
+    await page.locator('.sw-continue').tap();
+    await page.evaluate(() => window.sceneweaver?.clock.step(10000));
+  }
+  expect(pages.join(' ')).toBe("Your office. The familiar hum of monitors fills the air, punctuated by cooling fans cycling through their eternal duty. Colleagues learned long ago not to visit without a jacket.");
   await expect(copy).toHaveAttribute('aria-label', /^The screens glow with lines of code\./);
   const faces = await page.evaluate(() => [
     ...[...document.querySelectorAll('.sw-reading-tools button,.sw-game-title,.sw-status,.sw-prompt,.sw-notices')].map(e => getComputedStyle(e).fontFamily),
