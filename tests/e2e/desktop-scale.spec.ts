@@ -64,7 +64,7 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 108
         for (const [i, button] of buttons.entries()) {
           const rect = button.getBoundingClientRect();
           row.add(rect.top);
-          if (!box || rect.top < box.bottom || rect.bottom + 4 > frame.bottom + .1) failures.add(id + ' outside footer');
+          if (!box || rect.top < box.bottom || rect.bottom + 4 + 6 > frame.bottom + .1) failures.add(id + ' outside footer');
           if (clean(button.textContent ?? '') !== clean(game.model.choices[i]?.label ?? '')) failures.add(id + ' missing text');
           const glyphs = [...button.querySelectorAll('.sw-glyph')];
           if (!glyphs.length || glyphs.some(g => parseFloat(getComputedStyle(g).fontSize) < .8 * Number(game.layout.story.type?.sizePx) - .01))

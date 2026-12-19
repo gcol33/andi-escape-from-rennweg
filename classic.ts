@@ -364,7 +364,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const { actionGap, actionsH, lineHeight, rowGap, storyH, blockH, extra } = phoneRegion(rows, tight, entryChoices);
   const balance = (H - blockH + ui.action + ui.shadow - actionsH + extra) / 2;
   const outer = phone ? Math.min((H - blockH) / 2, Math.max(ui.margin, balance)) : ui.margin;
-  const footer = mobile ? outer + rowGap + actionsH : p ? 140 : 76;
+  const footer = mobile ? outer + rowGap + actionsH : p ? 140 : 80;
   const story = textBox(W, H, baseFont, rows, footer);
   if (mobile) Object.assign(story, rect(ui.margin,H - footer - storyH,W - 2 * ui.margin,storyH), { paddingX: 12, paddingY: (storyH - rows * lineHeight) / 2 });
   const logFont = mobile ? ui.message : p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
@@ -395,16 +395,16 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const captions = labels.slice(0, count);
   const padding = p ? count > 1 ? 34 : 42 : 20;
   const columnsNeeded = Math.max(1, ...captions.map(text => columnsFor(text, 2)));
-  const choiceSize = stacked ? count > 1 ? 16 : button : Math.min(button, (choiceW - padding - 1) / (.65 * columnsNeeded));
+  const choiceSize = stacked ? count > 1 ? 16 : button : Math.min(button, single ? button : (footer - 20 - 18) / (2 * 1.12), (choiceW - padding - 1) / (.65 * columnsNeeded));
   const wraps = captions.map(text => wrappedRows(text, choiceW - padding, choiceSize * .65));
   const desired = Array.from({ length: choiceRows }, (_, i) => {
     const n = Math.max(1, ...wraps.slice(i * columns, (i + 1) * columns));
-    const extra = p && count > 1 ? 30 : !p && w <= 900 && count > 1 ? 22 : 26;
+    const extra = count === 1 ? 26 : p ? 30 : 18;
     return n * Math.round(choiceSize * 1.12) + extra;
   });
   const space = (stacked ? actionH - 4 : actionH) - (choiceRows - 1) * 8;
   const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
-  const buttonCentre = mobile ? outer + actionsH / 2 : stacked ? footer / 2 : 36;
+  const buttonCentre = mobile ? outer + actionsH / 2 : footer / 2;
   let next = H - buttonCentre - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
   const positions = desired.map(height => {
     const top = next;
