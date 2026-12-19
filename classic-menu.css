@@ -84,6 +84,9 @@ body:has([data-skin=classic]) {
       &[data-tab=Stats] {
         & .sw-entry { -webkit-text-stroke:.023em #1e1e28; }
         & .sw-entry span { font:bold 14px var(--typewriter);-webkit-text-stroke:0; }
+        @media (orientation:landscape) and (height > 500px) {
+          & .sw-entry span { font-size:17px; }
+        }
         & h3, & .sw-stat { -webkit-text-stroke:.012em #1e1e28; }
       }
       & .sw-stat span { float:right; }

@@ -359,13 +359,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       blockAlign: 'center' as const };
   };
   const frameType = W * 1.18 * .011;
-  const font = mobile ? ui.story : print.font;
+  const baseFont = mobile ? ui.story : print.font;
   const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
   const { actionGap, actionsH, lineHeight, rowGap, storyH, blockH, extra } = phoneRegion(rows, tight, entryChoices);
   const balance = (H - blockH + ui.action + ui.shadow - actionsH + extra) / 2;
   const outer = phone ? Math.min((H - blockH) / 2, Math.max(ui.margin, balance)) : ui.margin;
   const footer = mobile ? outer + rowGap + actionsH : p ? 140 : 76;
-  const story = textBox(W, H, font, rows, footer);
+  const story = textBox(W, H, baseFont, rows, footer);
   if (mobile) Object.assign(story, rect(ui.margin,H - footer - storyH,W - 2 * ui.margin,storyH), { paddingX: 12, paddingY: (storyH - rows * lineHeight) / 2 });
   const logFont = mobile ? ui.message : p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   const logSpace = p ? 240.12 : logFont * 4.4 + 123.4;
@@ -375,7 +375,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const top = Math.min(story.y, Math.min(portraitAspect * W, H - logSpace) + header + 4);
     story.height += story.y - top;
     story.y = top;
+    if (!p) {
+      const leading = 1.48;
+      story.paddingY = 9;
+      story.type.sizePx = (story.height - 2 * story.paddingY) / (STORY_LINES * leading);
+    }
   }
+  const font = story.type.sizePx;
   const y = story.y;
   const button = mobile ? ui.label : Math.max(font, compact ? 12 : 0);
   const buttonH = mobile ? ui.action : Math.round(button * 1.12) + (compact ? 25 : 26);
@@ -386,15 +392,17 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const choiceRows = Math.max(1, Math.ceil(count / columns));
   const single = !stacked && count === 1;
   const choiceW = single ? Math.min(W - 16, Math.max(180, 54 + (labels[0]?.length ?? 0) * button * .65)) : (W - 8) / columns - 8;
-  const choiceSize = stacked && count > 1 ? 16 : button;
-  const padding = p ? count > 1 ? 34 : 42 : w <= 900 ? 26 : 54;
-  const wraps = labels.slice(0, count).map(text => wrappedRows(text, choiceW - padding, choiceSize * .65));
+  const captions = labels.slice(0, count);
+  const padding = p ? count > 1 ? 34 : 42 : 20;
+  const columnsNeeded = Math.max(1, ...captions.map(text => columnsFor(text, 2)));
+  const choiceSize = stacked ? count > 1 ? 16 : button : Math.min(button, (choiceW - padding - 1) / (.65 * columnsNeeded));
+  const wraps = captions.map(text => wrappedRows(text, choiceW - padding, choiceSize * .65));
   const desired = Array.from({ length: choiceRows }, (_, i) => {
     const n = Math.max(1, ...wraps.slice(i * columns, (i + 1) * columns));
     const extra = p && count > 1 ? 30 : !p && w <= 900 && count > 1 ? 22 : 26;
     return n * Math.round(choiceSize * 1.12) + extra;
   });
-  const space = (stacked ? actionH - 4 : 72) - (choiceRows - 1) * 8;
+  const space = (stacked ? actionH - 4 : actionH) - (choiceRows - 1) * 8;
   const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
   const buttonCentre = mobile ? outer + actionsH / 2 : stacked ? footer / 2 : 36;
   let next = H - buttonCentre - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
@@ -409,8 +417,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const row = positions[Math.floor(i / columns)] as { top: number; height: number };
     const x = single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8);
     const lines = wraps[i] ?? 1;
+    const wrap = columnsFor(captions[i] ?? '', lines) * choiceSize * .65 + 1;
+    const inset = stacked ? scale < 1 ? 6 : padding / 2 : Math.max(padding / 2, (choiceW - wrap) / 2);
     return { ...label(rect(x, row.top, choiceW, row.height), Math.min((row.height - 6) / lines * .9, choiceSize), ink, 700, .05),
-      paddingX: scale < 1 ? 6 : padding / 2, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
+      paddingX: inset, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
   });
   const groupSize = Math.min(choiceSize, ...choices.map(slot => slot.type.sizePx));
   for (const slot of choices) slot.type.sizePx = groupSize;

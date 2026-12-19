@@ -1,7 +1,7 @@
 import { expect,test } from '@playwright/test';
 import { openGame } from 'sceneweaver/testing/e2e/game';
 
-for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[1280,720]] as const) {
+for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[1280,720],[1366,768],[1440,900],[1920,1080]] as const) {
   test('classic screen and story at '+width+'x'+height,async({page})=>{
     await page.setViewportSize({width,height});
     await openGame(page,{theme:'manga'});

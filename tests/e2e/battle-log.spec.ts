@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openGame } from 'sceneweaver/testing/e2e/game';
 
 test.use({ hasTouch: true });
-for (const [width, height] of [[375,667],[390,664],[412,839],[839,412],[1280,720]] as const) {
+for (const [width, height] of [[375,667],[390,664],[412,839],[839,412],[1280,720],[1366,768],[1440,900],[1920,1080]] as const) {
   test('two fixed battle log places through every turn frame at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: width === 412 ? 'reduce' : 'no-preference' });

@@ -143,6 +143,7 @@
     & [data-part=menu] {
       font: max(var(--menu), var(--speed))/1.12 var(--mono);
       padding: .2em .5em;
+      @media (orientation:landscape) and (height > 500px) { padding-block: .15em; }
       border: 1px solid black;
       color: black;
       background: transparent;
