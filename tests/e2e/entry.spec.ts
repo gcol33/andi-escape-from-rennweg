@@ -30,6 +30,11 @@ test('choice space is fixed on every page from scene entry', async ({page}) => {
         const visited = new Set<string>();
         while (game.state.run.scene === first) {
           if (frame().some((v,i)=>v!==undefined && before[i]!==undefined && v!==before[i])) errors.add(scene.id+' moved');
+          const story = game.layout.story;
+          const lineHeight = (story.height - 2*story.paddingY) / story.lines;
+          for (const [i,line] of (game.model.page?.lines ?? []).entries()) {
+            if (Math.abs(line.y-i*lineHeight)>.01) errors.add(scene.id+' stale line height');
+          }
           const run = game.state.run;
           if (run.phase !== 'text') {
             const three = run.phase === 'choices' && game.model.choices.length === 3;
