@@ -89,6 +89,12 @@
     padding-left:calc(var(--phone-margin) - 4px);
     padding-right:calc(var(--phone-margin) - 4px);
     grid-template-columns:calc(100% - 4px);
+    @media (orientation:landscape) {
+      justify-content:center;
+      padding-right:var(--phone-margin);
+      grid-template-columns:min(100%, 96dvh + 5 * var(--phone-rowGap));
+      & .password-char { height:calc((100cqw - 5 * var(--gap)) / 6); }
+    }
     & .password-char.active { transform:none; }
     & #password-inputs {
       container-type:inline-size;
