@@ -290,6 +290,19 @@ body:has([data-skin=classic]) {
 @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
   body:has([data-skin=classic]) .sw-browser[open] {
     inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    & header { padding:var(--phone-gap) var(--phone-margin); }
+    & header button { width:var(--phone-touch);height:var(--phone-touch); }
+    & nav {
+      margin-inline:var(--phone-margin);
+      & button { min-height:var(--phone-touch);font-size:var(--phone-label); }
+    }
+    & section {
+      padding:var(--phone-margin);
+      font-size:var(--phone-body);
+      & .sw-empty { font-size:var(--phone-message);padding:var(--phone-margin); }
+      & .sw-ability div, &[data-tab=Stats] .sw-entry span { font-size:var(--phone-body); }
+      &[data-tab=Stats] .sw-entry { white-space:pre-wrap; }
+    }
     width:auto;
     height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
