@@ -474,11 +474,19 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const action = commands[i];
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
-    if (tiled && i > 0) {
-      const name = copy(rect(3, 1, width - 6, height - 23), itemSize, 2);
-      name.type.sizePx = itemSize;
-      return [{ ...name, blockAlign: 'center' as const },
-        copy(rect(28, height - 21, width - 32, 19), itemSize)];
+    if (mobile && (!items || (tiled && i > 0))) {
+      const field = width - (items ? 6 : 12);
+      const text = skillNames.get(action ?? '') ?? action ?? '';
+      const lines = Math.min(2, wrappedRows(text, field, ui.body * cell));
+      const line = Math.min(20, (height - 6) / (lines + 1));
+      const top = (height - (lines + 1) * line) / 2;
+      const fieldAt = (x: number, y: number, w: number, rows: number, color = white) => {
+        const part = copy(rect(x, y, w, rows * line), ui.body, rows, color);
+        part.type.sizePx = ui.body;
+        return part;
+      };
+      return [fieldAt(items ? 3 : 4, top, field, lines, action ? white : '#aaa'),
+        fieldAt(items ? 28 : 4, top + lines * line, items ? width - 32 : field, 1)];
     }
     if (items) {
       const start = action && itemIcons.has(action) ? 46.6 : 10;
@@ -490,12 +498,6 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     }
     const row = skillRows[i];
     if (!row) return;
-    if (mobile) {
-      const field = width - 12;
-      const name = copy(rect(4, 1, field, height - 23), skillSize, 2, action ? white : '#aaa');
-      name.type.sizePx = skillSize;
-      return [{ ...name, blockAlign:'center' as const }, copy(rect(4, height - 21, field, 19), skillSize)];
-    }
     const { y, line, gap } = row;
     const color = action ? white : '#808080';
     return [
@@ -535,7 +537,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact }, frame.width),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? rest / 2 - 12 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': (footer + ui.shadow) / 2, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
+      variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? 10 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': (footer + ui.shadow) / 2, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
         'hit-y': hitY, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width, 'impact-h': impact.height,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': mobile ? (y + (phone ? 0 : reading) - header) / 2 : y - header,
         'reset-x': mobile ? ui.margin : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - ui.touch) / 2 : p ? 10 : h - 56,
