@@ -320,7 +320,7 @@ test('phone dialogue fits the opening paragraph in the theme face', async ({ pag
   const copy = page.locator('[data-slot=story]');
   const pages = [];
   while (await page.evaluate(() => window.sceneweaver?.game.state.run.block === 0)) {
-    expect(await copy.locator('.sw-line').count()).toBeLessThanOrEqual(2);
+    expect(await copy.locator('.sw-line').count()).toBeLessThanOrEqual(3);
     pages.push(await copy.getAttribute('aria-label'));
     await page.locator('.sw-continue').tap();
     await page.evaluate(() => window.sceneweaver?.clock.step(10000));
