@@ -36,7 +36,7 @@ export const portraitAspect = 1.3;
 
 const scaleLimit = (space: number, extent: number) => extent > 0 ? space / extent : Infinity;
 
-export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect }, fullWidth = frame.width) {
+export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect; playerHit: Rect }, fullWidth = frame.width) {
   return (source: string): Rect | undefined => {
     const bounds = pictures[source];
     if (!bounds || bounds.length !== 6) return;
@@ -46,7 +46,7 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
     const W = credits ? fullWidth : frame.width;
     const V = credits ? frame.height : art?.fighter ? Math.max(reading, log) : reading;
     const limit = Math.min(bannerArt.has(source) ? bannerTop(reading) : V, art?.fighter ? Math.min(reading, log) : V);
-    const obstacles = art?.fighter ? [panels.hero, panels.foe, panels.impact] : [];
+    const obstacles = art?.fighter ? [panels.hero, panels.foe, panels.impact, panels.playerHit] : [];
     if (spriteArt.has(source)) obstacles.push({ x: W * .82, y: 0, width: W * .18, height: reading * .35 });
     const zones = clearZones([1, 1, W - 1, limit - 1], obstacles);
     const maxScale = portraitAspect * W / h;

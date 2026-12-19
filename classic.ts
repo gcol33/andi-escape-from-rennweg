@@ -519,8 +519,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 12, paddingY: 7 };
   if (mobile) taunt.type.sizePx = ui.body;
-  const hitY = hero.y - 1.5 * logFont;
-  const impact = mobile ? rect(stats.foe.x - 40, stats.foe.y, 36, 17) : rect(stats.foe.x - 104, stats.foe.y, 100, 24);
+  const damageWidth = mobile ? 68 : 146;
+  const damageHeight = 28;
+  const impact = rect(stats.foe.x - ui.rowGap - damageWidth, 5, damageWidth, damageHeight);
+  const playerHit = rect(hero.x + hero.width + ui.rowGap, hero.y + hero.height - damageHeight, damageWidth, damageHeight);
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   const locked = entry(5);
   for (const slot of [story, ...choices, ...controls, ...log, round, taunt, ...dice, locked]) slot.x += column;
@@ -534,11 +536,11 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: artFrame.width * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
     viewport: {
       skin: 'classic', frame, artFrame, legacyStory,
-      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact }, frame.width),
+      crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact, playerHit }, frame.width),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? 10 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': (footer + ui.shadow) / 2, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
-        'hit-y': hitY, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width, 'impact-h': impact.height,
+      variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? 10 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': (footer + ui.shadow) / 2, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': playerHit.x, 'picture-height': phone ? H : logEdge, 'skill-size': skillSize,
+        'hit-y': playerHit.y, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width, 'impact-h': impact.height,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': mobile ? (y + (phone ? 0 : reading) - header) / 2 : y - header,
         'reset-x': mobile ? ui.margin : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - ui.touch) / 2 : p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },

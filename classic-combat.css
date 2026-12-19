@@ -1,24 +1,13 @@
 #app [data-skin=classic][data-screen=battle]:not([data-menu]) {
   & .sw-change {
     position:absolute;z-index:8;pointer-events:none;left:var(--hit-player);top:var(--hit-y);
-    color:#ff4444;font:bold var(--hit-size)/1.38 "UprightSerif";
+    width:var(--impact-w);text-align:center;
+    color:#ff4444;font:bold 24px/var(--impact-h) "UprightSerif";
     text-shadow:2px 2px #000,-1px -1px #000,1px -1px #000,-1px 1px #000;
-    animation:damage-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age));
-  }
-
-  & .sw-change::before { content:attr(data-hit);position:absolute;top:0;left:50%;color:#ffd700;
-    animation:hit-float 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age)); }
-  & .sw-change[data-hit="CRIT!"]::before { color:#ff4444; }
-  @media (orientation:landscape) and (max-height:520px) {
-    & .sw-change[data-target=hero] {
-      font-size:14px;animation-name:hit-fade;
-      &::before { left:calc(100% + 6px);animation:none; }
-    }
-  }
-  & .sw-change[data-target=foe] {
-    top:var(--impact-y);left:var(--impact-x);width:var(--impact-w);
-    text-align:right;font-size:16px;animation-name:hit-fade;
-    &::before { position:static;animation:none;margin-right:6px; }
+    animation:hit-fade 4s ease-out forwards paused;animation-delay:calc(-1 * var(--age));
+    &::before { content:attr(data-hit);color:#ffd700;font-size:16px;margin-right:6px; }
+    &[data-hit="CRIT!"]::before { color:#ff4444; }
+    &[data-target=foe] { top:var(--impact-y);left:var(--impact-x); }
   }
   & .sw-change.miss { color:#888; }
   & [data-part=locked] {
@@ -28,10 +17,7 @@
     &::after { content:'Locked'; }
   }
   @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
-    & .sw-change[data-target=foe] {
-      line-height:var(--impact-h);
-      &::before { display:none; }
-    }
+    & .sw-change::before { display:none; }
   }
   & .sw-change.heal { color:#4caf50; }
   & [data-tone=hit] svg { color:#ffd700; }
@@ -154,8 +140,14 @@
   & .sw-outcome[data-outcome=flee] { background:#64646480; }
   &[data-intro]::after { background:#0009;font-size:clamp(20px,6vw,43px);text-shadow:0 0 20px red; }
   @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
-    & .sw-outcome, &[data-intro]::after {
+    &:is([data-result],[data-intro])::before {
+      width:var(--art-width);
+      height:var(--picture-height);
+      background:rgba(0,0,0,.8);
+    }
+    & .sw-outcome[data-outcome], &[data-intro]::after {
       position:absolute;
+      background:none;
       inset:var(--announcement-top) auto auto var(--phone-margin);
       width:calc(var(--art-width) - 2 * var(--phone-margin));
       height:var(--announcement-space);
@@ -166,6 +158,7 @@
       & strong { font-size:min(32px,var(--announcement-space) * .32); }
       & span { font-size:var(--phone-body); }
     }
+    & .sw-outcome[data-outcome=lose] { animation-name:result-fade; }
     &[data-speaking] [data-slot=taunt]:not([aria-label=""]) { box-shadow:none; }
   }
   &[data-turn]:not([data-result]) [data-slot^=control-] { opacity:.4; }
@@ -197,19 +190,4 @@
 @keyframes hit-fade {
   0%,50% { opacity:1; }
   100% { opacity:0; }
-}
-
-@keyframes hit-float {
-  0% { transform:translateY(-2em); }
-  10% { transform:translateY(calc(-2.5em + 8px)); }
-  50% { transform:translateY(calc(-4em + 40px)); }
-  100% { transform:translateY(calc(-6em + 80px)); }
-}
-
-@keyframes damage-float {
-  0% { opacity:1;transform:translate(-50%,0); }
-  8% { opacity:1;transform:translate(-50%,-5px); }
-  15% { transform:translate(-50%,-15px); }
-  50% { opacity:1;transform:translate(-50%,-40px); }
-  100% { opacity:0;transform:translate(-50%,-80px); }
 }
