@@ -18,6 +18,16 @@ The story size sets the scale. In a narrow pair of choice buttons I measure the 
 
 In the comparison repo I run spacing.py before with the previous build directory and spacing.py after with the staged build directory. The captures and gallery are in out/improvements. The four-choice sample uses two copies of the Charly choices. I run phone-audit.py with ANDI_BUILD_DIR pointing at the build and a report name to check rendered type against story size.
 
+## Phone actions and battle details
+
+I centre Continue in the fixed area below the story. Its 16 px label has 26 px of padding on each side. The button is 54 px high. I count the 4 px right and bottom shadows in the space for Continue, choices and battle commands. The outer edges of grouped actions stay 16 px inside the safe area.
+
+I dim the picture behind announcements and centre the words between the health panels. In the skills and tiled item lists I centre the name and cost or effect together. The landscape password row has six equal squares and 12 px gaps. I check these in spacing.spec.ts and the face clearances in geometry.test.ts and framing.spec.ts.
+
+In the comparison repo I set ANDI_BUILD_DIR to the corresponding build and run details.py with old, before or after. I call improvements.gallery() to assemble out/improvements/index.html. The gallery compares the live export, the preceding preview and the build with these adjustments at 390 × 664, 390 × 745, 412 × 839 and 844 × 390. I checked both sides of the same turn with a forced roll of 20 and a base damage roll of 4.
+
+I ran 111 Andi and 344 SceneWeaver unit tests. The selected browser checks passed in Chromium, Firefox and WebKit, with 88 distinct Andi checks and 8 SceneWeaver checks per browser. The six phone journeys passed.
+
 ## Phone controls and picture framing
 
 I classified the tiny MENU and cropped people as “live bug, fixed”. On phones MENU uses 16 px bold Courier Prime, a 2 px border and the same 44 px height as the neighbouring controls. The desktop header retains its own sizing. The Files overlay hides the inactive game controls underneath it. It uses the full virtual stage. SceneWeaver suspends the picture crop until Files closes.
@@ -26,11 +36,11 @@ I mark the subject in source pixels in subjects.json. The classic layout compute
 
 ## Battle corners
 
-I anchor the opponent at the upper right of the picture and Andi at the lower left. I reserve a separate strip left of the opponent for damage. The crop allows overlap at the hairline of Johannes, Anna, Stefan and Manu. Their eyes, noses and mouths stay clear. I check the marked rectangles against both panels and the damage strip. The geometry test also samples all source pictures at each height from 583 through 844 CSS pixels at width 390.
+I anchor the opponent at the upper right of the picture and Andi at the lower left. I reserve a 28 px high area for damage beside each health panel. Both amounts use 24 px text with a 12 px gap from the panel. The amount fades in place. The crop allows overlap at the hairline of Johannes, Anna, Stefan and Manu. Their eyes, noses and mouths stay clear. I check the marked rectangles against both panels and both damage areas. The geometry test also samples all source pictures at each height from 583 through 844 CSS pixels at width 390.
 
 ## Phone playability
 
-I use a two-row menu in portrait and a single row in landscape. Story pages prefer sentence boundaries and keep a short tail with the preceding line. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep floating damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.
+I use a two-row menu in portrait and a single row in landscape. Story pages prefer sentence boundaries and keep a short tail with the preceding line. A gold outline marks the acting panel. HP and MP have larger figures in their own columns. I keep damage clear of those columns. A tap during a rolling or typed message finishes that line on the game clock and stops at its hold. The tap cannot select a command. Short landscape screens give each tarot reading a third of the frame.
 
 I pin SceneWeaver at 0fc0321f2f138df28612fd033e0f8718436c3185. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I check touch targets with phone-audit.py and tests/e2e/spacing.spec.ts. The scan covers 139 scenes at nine phone sizes, including 13,197 page and screen samples. Player text uses a 70% floor and player buttons use 80%. The hidden developer tools retain their separate 10 px check. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
 
