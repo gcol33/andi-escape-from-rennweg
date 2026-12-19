@@ -8,8 +8,12 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
     const boxes=page.locator('.password-char');
     await expect(boxes).toHaveCount(6);
     const gate=await boxes.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
-    expect.soft(gate[0].left).toBeCloseTo(16,0);
-    expect.soft(width-gate[5].right).toBeCloseTo(20,0);
+    expect.soft(gate[0].left).toBeCloseTo(width-gate[5].right-4,0);
+    for(const [i,cell] of gate.entries()){
+      if(width>height)expect.soft(cell.width).toBeCloseTo(cell.height,0);
+      else expect.soft(gate[0].left).toBeCloseTo(16,0);
+      if(i)expect.soft(cell.left-gate[i-1].right).toBeCloseTo(12,0);
+    }
     await page.locator('#password-inputs input').fill(player.gate?.password ?? '');
     await page.waitForFunction(()=>!!window.sceneweaver);
     const failures=await page.evaluate(()=>{
@@ -41,6 +45,12 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         check(sel+' left',Math.min(...rects.map(([x])=>Number(x)))-left);
         check(sel+' right',right-Math.max(...rects.map(([,x])=>Number(x))));
       }
+      function shadow(sel:string){
+        for(const el of nodes(sel)) {
+          const value=getComputedStyle(el).boxShadow;
+          if(!value.endsWith(' 4px 4px 0px 0px'))errors.add(sel+' shadow '+value);
+        }
+      }
       function audit(){
         const size=game.layout.story.type?.sizePx??20;
         for(const el of nodes('.sw-glyph,button,.sw-reading-tools span,.sw-browser *,.sw-notices *,.sw-prompt *')){
@@ -63,7 +73,15 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       check('reset',bounds('[data-part=reset]').left);
       edges('header button:not([hidden])',left,innerWidth,true);
       edges('[data-slot=story]',left);
-      edges('.sw-continue',left,innerWidth,true);
+      const advance=bounds('.sw-continue');
+      check('Continue height',advance.height,54);
+      check('Continue centre',(advance.left+advance.right+4)/2,(innerWidth+left)/2);
+      check('Continue gap',advance.top-bounds('[data-slot=story]').bottom,innerHeight-advance.bottom-4);
+      const button=nodes('.sw-continue')[0];
+      if(!button)throw Error('Missing Continue');
+      check('Continue size',parseFloat(getComputedStyle(button).fontSize));
+      if(advance.width<195||advance.width>230)errors.add('Continue width '+advance.width);
+      shadow('.sw-continue');
       audit();
       const y=bounds('[data-slot=story]').y;
       if((game.layout.story.type?.sizePx??0)<20) errors.add('story size');
@@ -77,6 +95,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         audit();
         check(id+' count',game.model.choices.length,i+1);
         edges('[data-slot^=choice-][data-shown=true]',left,innerWidth,true);
+        shadow('[data-slot^=choice-][data-shown=true]');
         check('story y',bounds('[data-slot=story]').y,y);
       }
       load('stairs_1');
@@ -90,19 +109,29 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       const intro=getComputedStyle(stage.element,'::after');
       if(!stage.element.hasAttribute('data-intro')) errors.add('intro absent');
       check('intro centre',frame().top+parseFloat(intro.top)+parseFloat(intro.height)/2,(foe.bottom+hero.top)/2);
+      const shade=getComputedStyle(stage.element,'::before');
+      check('dim width',parseFloat(shade.width),image.width);
+      check('dim height',parseFloat(shade.height),(panel.left?image.bottom:panel.top)-image.top);
+      if(intro.backgroundColor!=='rgba(0, 0, 0, 0)'||shade.backgroundColor!=='rgba(0, 0, 0, 0.8)')errors.add('intro backdrop');
       clock.step(4000);
+      for(const who of ['hero','foe']){
+        const output=document.querySelector<HTMLOutputElement>('.sw-change[data-target='+who+']');
+        if(!output)throw Error(who+' damage missing');
+        output.hidden=false;
+        output.value='-22';
+        const r=output.getBoundingClientRect();
+        if(parseFloat(getComputedStyle(output).fontSize)<22||!r.width)errors.add(who+' damage size');
+        for(const box of [hero,foe])
+          if(Math.max(r.left-box.right,box.left-r.right,r.top-box.bottom,box.top-r.bottom)<10)errors.add(who+' damage clearance');
+        output.hidden=true;
+      }
       for(const el of nodes('[data-slot$="-hp"] .sw-glyph,[data-slot$="-mp"] .sw-glyph,[data-slot$="Label"] .sw-glyph')){
         if(parseFloat(getComputedStyle(el).fontSize)<14)errors.add('gauge '+getComputedStyle(el).fontSize);
       }
       edges('[data-slot^=control-][data-shown=true]',panel.left,innerWidth,true);
-      check('commands bottom',innerHeight-bounds('[data-slot=control-3]').bottom);
+      check('commands bottom',innerHeight-bounds('[data-slot=control-3]').bottom-4);
       for(const meter of nodes('.sw-meter'))check('meter height',meter.getBoundingClientRect().height,14);
-      const command=nodes('[data-slot=control-3]')[0];
-      if(command) {
-        const shadow=getComputedStyle(command).boxShadow;
-        if(!shadow.includes('inset') && shadow!=='none' && parseFloat(shadow.split(') ')[1]?.split(' ')[1]??'0')>0)
-          errors.add('command shadow inside bottom inset');
-      }
+      shadow('[data-slot^=control-][data-shown=true]');
       audit();
       for(const slot of [...game.layout.log,game.layout.taunt]){
         if((slot.type?.sizePx??0)<17) errors.add('message type '+slot.type?.sizePx);
@@ -116,6 +145,18 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         const fields=nodes('[data-slot^=field-control-] .sw-glyph');
         if(!fields.length || fields.some(el=>parseFloat(getComputedStyle(el).fontSize)<17))
           errors.add(action+' row font');
+        for(const entry of nodes('[data-slot^=control-][data-shown=true]')){
+          const rows=[...entry.querySelectorAll('.sw-line')].filter(el=>el.querySelector('.sw-glyph'));
+          if(rows.length<2)continue;
+          const box=entry.getBoundingClientRect();
+          const centres=rows.map(el=>{
+            const line=el.getBoundingClientRect();
+            return (line.top+line.bottom)/2;
+          });
+          const top=Math.min(...centres)-box.top;
+          const bottom=box.bottom-Math.max(...centres);
+          if(Math.abs(top-bottom)>3||Math.min(top,bottom)<10)errors.add(action+' padding '+top+' '+bottom);
+        }
         for(const icon of nodes('.sw-control-icon')){
           const box=icon.getBoundingClientRect();
           for(const glyph of fields){
