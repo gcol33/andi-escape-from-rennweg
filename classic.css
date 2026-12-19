@@ -300,6 +300,7 @@
     }
     & .sw-reading-tools header button[data-part] { position:relative; }
     &[data-orientation=landscape] [data-part=reading] { border-top:0;border-left:3px solid black; }
+    &[data-orientation=landscape] .sw-reading-tools header { background:transparent; }
   }
   &:not([data-advance]) .sw-continue { visibility: hidden; }
   & [data-part=combat] { background: #171717; border-top: 3px solid rgba(255,255,255,.3); }
