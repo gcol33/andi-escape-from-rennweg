@@ -24,7 +24,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[393,852],
       expect.soft(frame.picture.left).toBe(0);
       expect.soft(frame.picture.right).toBe(width);
       expect.soft(frame.picture.bottom).toBe(height);
-      expect.soft(frame.picture.top).toBeLessThanOrEqual(48);
+      expect.soft(frame.picture.top).toBe(60);
       expect.soft(frame.title.top).toBeGreaterThanOrEqual(0);
       expect.soft(frame.title.bottom).toBeLessThanOrEqual(frame.picture.top);
       expect.soft(frame.reset.right).toBeLessThanOrEqual(frame.title.left);
@@ -114,9 +114,9 @@ test('insets bound the title and frame independently of the browser window',asyn
   await page.setViewportSize({width:390,height:745});
   await openGame(page,{theme:'manga'});
   await page.addStyleTag({content:'#app{top:47px;height:calc(100dvh - 81px)}'});
-  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:0,y:93,width:390,height:618});
+  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:0,y:107,width:390,height:604});
   expect((await page.locator('.sw-game-title').boundingBox())?.y).toBe(47);
   await page.setViewportSize({width:844,height:390});
   await page.addStyleTag({content:'#app{inset:0 47px 21px;height:auto}'});
-  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:47,y:40,width:750,height:329});
+  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:47,y:60,width:750,height:309});
 });

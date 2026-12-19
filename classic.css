@@ -5,7 +5,7 @@
   --mono: "Courier Prime", var(--sw-ui);
   --shadow: 4px 4px var(--black);
   --edge-size: 12px;
-  --speed: 12px;
+  --speed: max(12px, var(--button) * .8);
   --speed-h: 24px;
   --advance: 38px;
   --reset: 44px;
@@ -141,7 +141,7 @@
     }
     & [data-part=spacer] { display: flex; }
     & [data-part=menu] {
-      font: var(--menu)/1.12 var(--mono);
+      font: max(var(--menu), var(--speed))/1.12 var(--mono);
       padding: .2em .5em;
       border: 1px solid black;
       color: black;
@@ -173,9 +173,10 @@
     & [data-part=volume]:is(:hover,:focus-within) input { opacity: 1; }
   }
   &[data-orientation=landscape] [data-part=speeds] {
+    & button { padding:0; }
     & [data-part=normal] { width: 28.72px; }
     & [data-part=auto] { width: 35.92px; }
-    & [data-part=skip] { width: 46.25px; }
+    & [data-part=skip] { width: max(46.25px, 3.4em); }
   }
   &[data-orientation=portrait] [data-part=speeds] {
     & button { padding: 0; width: calc(3.2em + 4px); }
@@ -240,19 +241,52 @@
   &[data-orientation=portrait] .sw-reading-tools button.sw-continue { width: calc(9.75em + 42px); left: calc(50% - 4.875em - 21px); }
   @media (orientation:portrait) and (max-width:600px), (orientation:landscape) and (max-height:500px) {
     &[data-orientation] {
-      --reset:34px;
+      --reset:var(--phone-touch);
+      --edge-size:var(--phone-margin);
+      --shadow:0 2px var(--black);
+      --action-shadow:var(--shadow);
+      & .sw-reading-tools [data-part=reset] {
+        box-shadow:var(--shadow);
+        &::before { width:calc(var(--reset) / 2); }
+      }
+      &:not([data-screen=quiz],[data-screen=tarot],[data-screen=memory],[data-screen=battle],[data-caption],[data-art]) .sw-reading-tools header {
+        --speed:var(--phone-label);
+        --speed-h:var(--phone-touch);
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:var(--phone-gap);
+        &:has([data-part=undo]:not([hidden])) { grid-template-columns:repeat(6,minmax(0,1fr)); }
+        & :is([data-part=spacer],[data-part=speeds],[data-part=volume]) { display:contents; }
+        & button[data-part] {
+          width:100% !important;
+          min-width:0;
+          height:var(--speed-h);
+          padding:0;
+          font:bold var(--speed)/1 var(--mono);
+          border:2px solid var(--black);
+          &::after { display:none; }
+        }
+        & button[data-part=sound] { font-size:0; }
+        & [data-part=speaker] { width:22px;height:22px; }
+      }
+      & .sw-reading-tools button.sw-continue {
+        left:calc(var(--column) + var(--edge-size));
+        width:calc(100% - var(--column) - 2 * var(--edge-size));
+      }
+      & .sw-meter { left:24px;right:72px;top:3px;height:14px; }
       --advance:var(--button-centre);
       & .sw-game-title {
         display:grid;
         align-content:center;
         top:0;
-        transform:translateX(-50%);
-        width:calc(100% - 84px);
+        left:calc(var(--edge-size) + var(--reset) + var(--phone-rowGap));
+        transform:none;
+        width:calc(100% - 2 * var(--edge-size) - var(--reset) - var(--phone-rowGap));
         height:var(--title-h);
         padding:0;
-        font-size:clamp(16px,5vw,20px);
+        font-size:min(6.6vw,var(--phone-title));
         line-height:1;
-        letter-spacing:.12em;
+        letter-spacing:.07em;
       }
       & .sw-reading-tools header input { display:none; }
     }
@@ -281,7 +315,7 @@
     box-shadow: none;
     border-radius: 4.6px;
     left: 25.5px;
-    right: 64px;
+    right: max(64px, var(--button) * 3.7);
     height: 9.2px;
     top: 7.3px;
     & span { display: block; height: 100%; width: var(--level); border-radius: 3px; }
@@ -318,7 +352,7 @@
   #app [data-skin=classic][data-menu] {
     width:var(--files-width) !important;
     translate:calc(-1 * var(--sw-frame-left)) 0;
-    & .sw-menu > [data-slot] { translate:var(--files-side) 0; }
-    & .sw-menu > [data-slot=close] { translate:calc(2 * var(--files-side)) 0; }
+    & .sw-menu > [data-slot] { box-shadow:none; }
+    &::after { display:none; }
   }
 }

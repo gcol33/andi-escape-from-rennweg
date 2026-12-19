@@ -25,7 +25,6 @@ for (const [width, height] of [[375,667],[390,664],[390,745],[390,844],[393,852]
     });
     expect(corners).toHaveLength(13);
     expect(new Set(corners.map(row=>row.join(','))).size).toBe(1);
-    expect(Math.max(...corners.flat())).toBeLessThanOrEqual(13);
-    expect(Math.min(...corners.flat())).toBeGreaterThanOrEqual(0);
+    for (const inset of corners.flat()) expect(inset).toBeCloseTo(width<1000 ? 16 : 12, 1);
   });
 }

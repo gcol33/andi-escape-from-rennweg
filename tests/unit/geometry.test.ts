@@ -49,7 +49,7 @@ it.each([[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[
       const [iw,ih,l,t,r,b] = bounds as [number,number,number,number,number,number];
       if (!credits && story.artwork?.[source]?.fighter) {
         const impact = { ...layout.foe, x:view.variables['impact-x'] ?? 0, y:view.variables['impact-y'] ?? 0,
-          width:view.variables['impact-w'] ?? 0, height:24 };
+          width:view.variables['impact-w'] ?? 0, height:view.variables['impact-h'] ?? 0 };
         const face = { ...layout.foe, x:x+l*w/iw, y:y+t*h/ih, width:(r-l)*w/iw, height:(b-t)*h/ih };
         expectSeparate([[face,layout.hero,layout.foe,impact]]);
       }

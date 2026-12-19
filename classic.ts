@@ -8,37 +8,46 @@ const snap = (px: number) => Math.round(px * 32) / 32;
 const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
 const ink = '#0a0a0a';
 const white = '#fff';
+
+const storySize = 20;
+export const phoneUI = {
+  margin: 16, gap: 8, rowGap: 12, touch: 44, titleHeight: 60,
+  story: storySize, label: storySize * .8, secondary: storySize * .7,
+  body: storySize * .85, message: storySize * .9, title: storySize * 1.3,
+};
+const ui = phoneUI;
 function label(box: Rect, sizePx: number, color = white, weight = 700, tracking = 0) {
   return { ...box, typeScale: 1, paddingX: 0, paddingY: 0, lines: 1, align: 'center' as const,
     type: { family: 'Courier Prime', weight, sizePx, color, uppercase: true, tracking } };
 }
 
-function panels(p: boolean, W: number, H: number, bottom: number) {
-  const narrow = !p && H < 400;
-  const edge = narrow ? 4 : p ? 8 : 12;
-  const width = narrow ? Math.max(120, W * .31) : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
-  const x = p ? 9.6 : 8;
+function panels(p: boolean, W: number, bottom: number, mobile: boolean, font: number) {
+  const edge = mobile ? ui.margin : 12;
+  const width = mobile ? 156 : p ? (W - 25.6) / 2 : Math.min(256, (W - 32) / 2);
+  const x = mobile ? 6 : 8;
   const inner = width - 2 * (x + 2);
-  const number = p ? 56 : 59;
-  const row = p ? 25.6 : 27.2;
-  const top = p ? 21 : 24.3;
-  const size = p ? 12 : 13.6;
-  const line = p ? 15 : 16;
-  const amount = () => ({ ...label(rect(inner - number, p ? 2 : 3.6, number, line), p ? 13 : 14), align: 'end' as const });
-  const unit = () => ({ ...label(rect(0, 3.2, p ? 24 : 16.4, line + 1), p ? 11 : size, '#d0d0d0'), align: 'start' as const });
-  const ac = p ? 43.7 : 57.1;
+  const number = mobile ? 69 : Math.max(60, font * 3.5);
+  const row = mobile ? 24 : 27.2;
+  const top = mobile ? 22 : 24.3;
+  const size = mobile ? ui.label : Math.max(13.6, font * .8);
+  const line = mobile ? 18 : Math.max(16, size);
+  const secondary = mobile ? ui.secondary : Math.max(13.6, font * .7);
+  const amount = () => ({ ...label(rect(inner - number, mobile ? 1 : 3.6, number, line), Math.max(14, size)), align: 'end' as const });
+  const unit = () => ({ ...label(rect(0, 2, 22, line + 1), secondary, '#d0d0d0'), align: 'start' as const });
+  const ac = 4.3 * secondary;
+  const heroH = mobile ? 72 : 87.4;
   return {
-    hero: label(rect(edge, Math.max(1, bottom - (p ? 77 : 90)), width, p ? 76 : 87.4), size),
-    foe: label(rect(W - 4 - width, 3, width, p ? 46 : 60.2), size),
+    hero: label(rect(edge, bottom - edge - heroH, width, heroH), size),
+    foe: label(rect(W - edge - width, edge, width, mobile ? 48 : 60.2), size),
     stats: {
-      name: { ...label(rect(0, p ? 1.2 : 1.4, inner, size), size), align: 'start' as const },
+      name: { ...label(rect(0, mobile ? 0 : 1.4, inner, size), size), align: 'start' as const },
       heroHP: amount(), heroMP: amount(), foeHP: amount(),
     },
     gauges: {
-      header: label(rect(x, p ? 3 : 4.8, inner, size * 1.2), size),
-      health: label(rect(x, top, inner, p ? 20.8 : 24.8), size),
-      mana: label(rect(x, top + row, inner, p ? 20.8 : 24.8), size),
-      ac: label(rect(inner - ac, p ? 2 : 1.4, ac, p ? 10.4 : size), p ? 10.4 : size, white, 400),
+      header: label(rect(x, mobile ? 2 : 4.8, inner, size * 1.2), size),
+      health: label(rect(x, top, inner, mobile ? 21 : 24.8), size),
+      mana: label(rect(x, top + row, inner, mobile ? 21 : 24.8), size),
+      ac: label(rect(inner - ac, 1.4, ac, secondary), secondary, white, 400),
       hpLabel: unit(), mpLabel: unit() },
   };
 }
@@ -49,7 +58,7 @@ function copy(box: Rect, size: number, lines = 1, color = white, weight = 400) {
   return { ...slot, lines };
 }
 
-function endingBox(title: string, W: number, reading: number, advance: Measure) {
+function endingBox(title: string, W: number, reading: number, advance: Measure, mobile: boolean) {
   const maxHeight = reading - bannerTop(reading) - 8;
   const paddingY = Math.min(10, maxHeight * .11);
   const paddingX = Math.min(20, W * .04);
@@ -58,7 +67,7 @@ function endingBox(title: string, W: number, reading: number, advance: Measure) 
     const type = { family: 'UprightSerif', weight: 700, sizePx, color: ink, tracking: .1, uppercase: true };
     const widths = words.map(word => advance(word, type));
     const space = advance(' ', type);
-    const limit = W - 20 - 2 * paddingX;
+    const limit = W - (mobile ? 2 * ui.margin + 4 : 20) - 2 * paddingX;
     let rows = 1, line = 0;
     for (const word of widths) {
       if (line && line + space + word > limit) { rows++; line = 0; }
@@ -66,7 +75,7 @@ function endingBox(title: string, W: number, reading: number, advance: Measure) 
     }
     const height = rows * sizePx * 1.15 + 2 * paddingY;
     if (sizePx > 10 && (height > maxHeight || Math.max(...widths) > limit)) continue;
-    const width = (rows === 1 ? line : limit) + 2 * paddingX + 4;
+    const width = mobile ? W - 2 * ui.margin : (rows === 1 ? line : limit) + 2 * paddingX + 4;
     const box = rect((W - width) / 2, reading - height - 8, width, height);
     return { ...label(box, sizePx), lines: rows, paddingX, paddingY, type };
   }
@@ -95,8 +104,31 @@ function columnsFor(text: string, lines: number) {
 
 // Botanical Lecture can inflict confusion, a goulash burn and a stagger stun on one critical roll.
 const longestRoll = content.playerConfig.name + ' rolled 23 CRITICAL HIT! deals 16 DAMAGE Inflicted Confusion! Inflicted Burn! Inflicted Stun!';
-const rollWidths = [2, 3].map(lines => ({ lines, cells: columnsFor(longestRoll, lines) }));
+const rollWidths = [2, 3, 4].map(lines => ({ lines, cells: columnsFor(longestRoll, lines) }));
 const skillNames = new Map(content.playerConfig.skills.map(skill => [skill.id, skill.name]));
+
+function phoneQuiz(width: number, height: number, question: string, answers: readonly string[]) {
+  const x = ui.margin;
+  const inner = width - 2 * x;
+  const lines = wrappedRows(question, inner, ui.story * .601);
+  const rows = Math.max(1, ...answers.map(text => wrappedRows(text, inner - 16, ui.message * .601)));
+  const answerH = Math.max(ui.touch, rows * 21 + ui.gap);
+  const promptH = lines * 24;
+  const total = 24 + 36 + promptH + 3 * answerH + 5 * ui.gap;
+  let y = (height - total) / 2;
+  function take(h: number) {
+    const box = rect(x, y, inner, h);
+    y += h + ui.gap;
+    return box;
+  }
+  const progress = label(take(24), ui.body, '#ddd', 400, .05);
+  const timer = copy(take(36), 30, 1, white, 700);
+  const prompt = copy(take(promptH), ui.story, lines);
+  const controls = Array.from({ length: 3 }, () => ({
+    ...copy(take(answerH), ui.message, rows), paddingX: 8, blockAlign: 'center' as const,
+  }));
+  return { progress, controls, log: [prompt, timer] };
+}
 
 function questionPanel(W: number, H: number, p: boolean, question: string, answers: readonly string[]) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
@@ -131,9 +163,9 @@ function questionPanel(W: number, H: number, p: boolean, question: string, answe
   return { progress, controls, log: [prompt, timer] };
 }
 
-function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure, labels: readonly string[]) {
+function overlays(W: number, H: number, p: boolean, screen: string, title: string, reading: number, advance: Measure, labels: readonly string[], mobile: boolean) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
-  const quiz = questionPanel(W, H, p, screen === 'quiz' ? title : '', screen === 'quiz' ? labels : []);
+  const quiz = mobile ? phoneQuiz(W, H, screen === 'quiz' ? title : '', screen === 'quiz' ? labels : []) : questionPanel(W, H, p, screen === 'quiz' ? title : '', screen === 'quiz' ? labels : []);
   const size = p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
   const continueH = 26 + Math.round(size * 1.14);
   const button = Math.min(continueH, H * .13);
@@ -175,8 +207,56 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
       readingHint ? copy(centre(width, hintY, height), size, rows, '#ffd700') :
         copy(centre(W - 40, H * .65, H - button - H * .65 - 8), 22, 4, white)],
   };
-  const endingTitle = screen === 'ending' && title ? endingBox(title, W, reading, advance)
+  const endingTitle = screen === 'ending' && title ? endingBox(title, W, reading, advance, mobile)
     : screen === 'quiz' ? quiz.progress : label(centre(W, 4, 33), 28.8, '#ddd', 400, .05);
+  if (mobile && screen === 'memory') {
+    const { margin, gap, body, touch } = ui;
+    const inner = W - 2 * margin;
+    const bottom = H - margin - touch;
+    const firstH = p ? 100 : 60;
+    const imageH = Math.min(196, bottom - margin - 36 - gap - 8 * gap - firstH);
+    const imageW = imageH * .7;
+    const content = [
+      copy(centre(inner, bottom - 8 * gap - firstH, firstH), body, p ? 5 : 3),
+      copy(centre(inner, bottom - 7 * gap, 48), body, 2),
+    ];
+    const recap = {
+      controls: [copy(centre(inner, bottom, touch), ui.label)],
+      log: content,
+    };
+    return { quiz, panel: recap, cards: cards.map(() => centre(imageW, margin + 36, imageH)),
+      spread, endingTitle: label(centre(inner, margin, 28), ui.message) };
+  }
+  if (mobile && tarot) {
+    const { margin, gap, body, touch } = ui;
+    const inner = W - 2 * margin;
+    const bottom = H - margin - touch;
+    const area = bottom - margin - gap;
+    const across = p ? inner : (inner - 2 * gap) / 3;
+    const down = p ? (area - 2 * gap) / 3 : area;
+    const imageH = p ? Math.min(120, down) : Math.min(100, Math.max(44, down - 170));
+    const imageW = imageH * .7;
+    const deck = cards.map((_, i) => rect(margin + (p ? 0 : (across - imageW) / 2 + i * (across + gap)),
+      margin + (p ? i * (down + gap) : 0), imageW, imageH));
+    const fields = deck.slice(0, 3).map((card,i) => {
+      const x = p ? card.x + imageW + gap : margin + i * (across + gap);
+      const width = p ? W - margin - x : across;
+      const y = p ? card.y : card.y + imageH + gap;
+      const space = down - (p ? 0 : imageH + gap);
+      const name = label(rect(x, y, width, 38), body);
+      const detailH = space - 38;
+      const detail = copy(rect(x, y + 38, width, detailH), body, Math.floor(detailH / 19), '#ededed');
+      return { name:{ ...name, lines:2 }, detail };
+    });
+    const textRows = Math.max(1, wrappedRows(title, inner, ui.message * .601));
+    const textHeight = textRows * 23;
+    const top = readingHint ? (H - textHeight - 30 - touch) / 2 : margin;
+    const phonePanel = {
+      controls:[copy(rect(margin, readingHint ? top + textHeight + 30 : bottom, inner, touch), body)],
+      log: [copy(centre(inner, margin, 28), ui.body), copy(rect(margin, top, inner, textHeight), ui.message, textRows, '#ffd700')],
+    };
+    return { quiz, panel:phonePanel, cards:deck, spread:fields, endingTitle };
+  }
   return { quiz, panel, cards, spread, endingTitle };
 }
 
@@ -213,30 +293,49 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const phone = !p && h <= 500;
   const compact = !p && w <= 900;
   const mobile = phone || (p && w <= 600);
-  const titleH = phone ? 40 : Math.min(46, Math.max(38, h - 560));
+  const tight = mobile && p ? Math.max(0, Math.min(1, (648 - h) / 65)) : 0;
+  const titleH = ui.titleHeight - tight * ui.gap;
+  const rowGap = ui.rowGap - tight * (ui.rowGap - ui.gap);
   const frame = mobile ? rect(0, titleH, w, h - titleH) : print.frame;
   const border = mobile ? 0 : print.border;
   const H = frame.height;
-  const column = phone ? Math.min(Math.floor(w * .54), w - 308) : 0;
+  const column = phone ? Math.max(342, Math.min(Math.floor(w * .53), w - 354)) : 0;
   const W = frame.width - column;
   const fullArt = ['quiz', 'tarot', 'memory'].includes(screen);
   const artFrame = fullArt ? frame : { ...frame, width: column || frame.width };
-  const fileWidth = Math.max(p ? 1080 : 1920, w * (p ? 1920 : 1080) / h);
+  const fileScale = Math.min(w / (p ? 1080 : 1920), h / (p ? 1920 : 1080));
+  const fileWidth = w / fileScale;
+  const fileBox = (x: number, y: number, width: number, height: number) =>
+    rect(x / fileScale, y / fileScale, width / fileScale, height / fileScale);
+  const fileCell = (i: number) => {
+    const stride = (w - 2 * ui.margin + ui.gap) / 3;
+    const height = p ? 64 : ui.touch;
+    const y = h / 2 - 2 * height - ui.gap + Math.floor(i / 3) * (height + ui.gap);
+    return { ...copy(fileBox(ui.margin + i % 3 * stride, y, stride - ui.gap, height), ui.label / fileScale, 2, ink),
+      paddingY: (height - 36) / (2 * fileScale),
+      blockAlign: 'center' as const };
+  };
   const frameType = W * 1.18 * .011;
-  const font = mobile ? (w < 400 || phone ? 19 : 20) : print.font;
+  const font = mobile ? ui.story : print.font;
   const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
-  const footer = mobile && p ? Math.min(140, Math.max(116, H - 430)) : phone || p ? 140 : 76;
+  const cellH = ui.touch + 2 * ui.gap * (1 - tight);
+  const actionsH = 2 * cellH + ui.gap;
+  const storyH = rows * 28 + 20 - tight * ui.gap;
+  const blockH = ui.touch + 2 * rowGap + storyH + actionsH;
+  const outer = phone ? (H - blockH) / 2 : ui.margin;
+  const footer = mobile ? outer + rowGap + actionsH : p ? 140 : 76;
   const story = textBox(W, H, font, rows, footer);
+  if (mobile) Object.assign(story, rect(ui.margin,H - footer - storyH,W - 2 * ui.margin,storyH), { paddingX: 12, paddingY: (storyH - rows * 28) / 2 });
   const y = story.y;
-  const logFont = p ? 17.6 : phone ? 15 : Math.min(Math.max(17.6, w * .016), 25.6);
+  const logFont = mobile ? ui.message : p ? 17.6 : Math.min(Math.max(17.6, w * .016), 25.6);
   // One picture edge keeps the same crop and symmetric group mattes going into combat.
   const logSpace = p ? 240.12 : logFont * 4.4 + 123.4;
-  const header = phone ? y : Math.max(mobile ? 42 : print.header, y - 4 - Math.min(portraitAspect * W, H - logSpace));
-  const button = p ? w * .035 : Math.max(compact ? 12 : 0, W * 1.18 * .012);
-  const buttonH = Math.round(button * 1.12) + (compact ? 25 : 26);
+  const header = mobile ? ui.touch : Math.max(print.header, y - 4 - Math.min(portraitAspect * W, H - logSpace));
+  const button = mobile ? ui.label : Math.max(font, compact ? 12 : 0);
+  const buttonH = mobile ? Math.min(96, actionsH) : Math.round(button * 1.12) + (compact ? 25 : 26);
   const stacked = p || phone;
-  const actionH = stacked ? footer - 8 : 64;
-  const actionY = H - actionH;
+  const actionH = mobile ? actionsH : stacked ? footer - 8 : 64;
+  const actionY = H - actionH - (mobile ? outer : 0);
   const columns = stacked ? (count > 3 ? 2 : 1) : Math.max(1, Math.min(3, count));
   const choiceRows = Math.max(1, Math.ceil(count / columns));
   const single = !stacked && count === 1;
@@ -251,7 +350,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   });
   const space = (stacked ? actionH - 4 : 72) - (choiceRows - 1) * 8;
   const scale = Math.min(1, space / desired.reduce((a, b) => a + b));
-  const buttonCentre = stacked ? footer / 2 : 36;
+  const buttonCentre = mobile ? outer + actionsH / 2 : stacked ? footer / 2 : 36;
   let next = H - buttonCentre - ((choiceRows - 1) * 8 + desired.reduce((a, b) => a + b) * scale) / 2;
   const positions = desired.map(height => {
     const top = next;
@@ -259,6 +358,18 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     return { top, height: height * scale };
   });
   const choices = base.choices.slice(0, count).map((_, i) => {
+    if (mobile) {
+      const pair = count === 4 || (count === 3 && i > 0);
+      const full = W - 2 * ui.margin;
+      const width = pair ? (full - ui.gap) / 2 : full;
+      const right = pair && (count === 3 ? i === 2 : i % 2 === 1);
+      const second = count === 4 ? i > 1 : i > 0;
+      const height = count === 1 ? buttonH : cellH;
+      const top = count === 1 ? H - buttonCentre - height / 2 : actionY + (second ? cellH + ui.gap : 0);
+      const slot = label(rect(ui.margin + (right ? width + ui.gap : 0), top, width, height), ui.label, ink);
+      const lines = pair ? 3 : 2;
+      return { ...slot, paddingX: 6, paddingY: Math.max(0, (height - lines * 17) / 2), lines, blockAlign: 'center' as const };
+    }
     const row = positions[Math.floor(i / columns)] as { top: number; height: number };
     const x = single ? (W - choiceW) / 2 : 8 + i % columns * (choiceW + 8);
     const lines = wraps[i] ?? 1;
@@ -268,71 +379,83 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const groupSize = Math.min(choiceSize, ...choices.map(slot => slot.type.sizePx));
   for (const slot of choices) slot.type.sizePx = groupSize;
   const artY = H * (p ? .05 : .04);
-  const reading = phone ? H : y - header - 4;
+  const reading = phone ? H : mobile ? Math.min(y - rowGap - header - rowGap, portraitAspect * W) : y - header - 4;
   const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
   const sprite = screen === 'ending' ? Math.min(reading*.22, artFrame.width*.28) : Math.min(artH, artFrame.width * .7, 400);
   const submenu = commands.includes('main');
   const items = submenu && (commands[0] === 'main' || commands.some(input => itemIcons.has(input)));
   const short = H < 400;
   const logEdge = phone ? 0 : reading;
-  const logY = submenu ? Math.max(0, H - 352) : logEdge;
+  const logY = submenu && !mobile ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
-  const commandTop = H - (p || phone ? 88 : 116);
-  const logGap = p ? 10 : phone ? 4 : 2;
+  const commandH = mobile ? ui.touch : 48;
+  const commandTop = H - (mobile ? 2 * commandH + ui.gap + ui.margin : p ? 88 : 116);
+  const logGap = mobile ? ui.gap : p ? 10 : 2;
   const available = commandTop - logEdge;
-  const place = Math.min(rowH * 2, (available - 3 * logGap) / 2);
+  const place = Math.min(mobile ? 84 : rowH * 2, (available - 3 * logGap) / 2);
   const centre = logEdge + available / 2;
-  const insetX = phone ? 10 : p ? 12 : 12 + .8 * logFont;
+  const insetX = mobile ? ui.margin : p ? 12 : 12 + .8 * logFont;
   const logWidth = W - 2 * insetX;
   const cell = advance('0', { family: 'Courier Prime', weight: 400, sizePx: 1, color: white });
   const fit = (width: number, cells: number) => Math.floor(width * 100 / (cell * cells)) / 100;
   const message = rollWidths.map(({ lines, cells }) => ({
-    lines, size: Math.min(logFont, .9 * place / lines, fit(logWidth, cells)),
+    lines, size: Math.min(logFont, (mobile ? .96 : .9) * place / lines, fit(logWidth, cells)),
   })).reduce((a,b) => a.size >= b.size ? a : b);
   const log = base.log.map((_, i) => {
     const top = i ? centre - logGap / 2 - place : centre + logGap / 2;
     const slot = copy(rect(insetX, top, logWidth, place), message.size, message.lines, i ? '#bcbcbc' : white);
+    if (mobile) slot.type.sizePx = message.size;
     return { ...slot, align: 'start' as const, blockAlign: i ? 'end' as const : 'start' as const };
   });
-  const commandW = W / 2 - (p ? 24 : 20);
-  const commandH = p || phone ? 36 : 48;
-  const backSize = p ? 17.6 : Math.max(compact ? 13 : 0, frameType);
-  const backH = p ? 46 : Math.round(backSize * 1.12) + 18;
-  const backY = H - (p ? 20 : 24) - backH + (items ? 4 : 0);
-  const itemTop = logY + 50;
-  const itemH = Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
-  const entryW = W / 2 - 30;
+  const inset = mobile ? ui.margin : 24;
+  const commandX = mobile ? inset : p ? 20 : 16;
+  const commandW = W / 2 - commandX - 4;
+  const backSize = mobile ? ui.label : Math.max(font, frameType);
+  const backH = mobile ? ui.touch : p ? 46 : Math.round(backSize * 1.12) + 18;
+  const backY = H - (mobile ? ui.margin : p ? 20 : 24) - backH;
+  const menuHeading = 20 + 2 * ui.gap;
+  const itemTop = logY + (mobile ? menuHeading : 50);
+  const itemCount = commands.filter(action => action && action !== 'main').length;
+  const tiled = mobile && items && itemCount * (ui.touch + ui.gap) > backY - itemTop;
+  const itemH = mobile ? Math.min(56, (backY - itemTop) / Math.max(1, itemCount))
+    : Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
+  const entryX = mobile ? inset : 26;
+  const entryW = W / 2 - entryX - 4;
   const skillLine = Math.round(logFont * 1.125);
-  const listTop = logY + (short ? 43 : 33 + skillLine);
+  const listTop = logY + (mobile ? menuHeading : short ? 43 : 33 + skillLine);
   const listH = backY - listTop - 2;
-  const first = Math.min(33.6 + 2 * skillLine, listH / 3 + 18);
-  const rest = Math.min(Math.max(59.2, skillLine + 32), (listH - first - 12) / 2);
-  const gap = Math.min(16, (listH - first - rest * 2) / 2);
+  const first = mobile ? (listH - 3 * ui.gap) / 3 : Math.min(33.6 + 2 * skillLine, listH / 3 + 18);
+  const rest = mobile ? first : Math.min(Math.max(59.2, skillLine + 32), (listH - first - 12) / 2);
+  const gap = mobile ? ui.gap : Math.min(16, (listH - first - rest * 2) / 2);
   const entry = (i: number) => {
     const row = Math.floor(i / 2);
-    return rect(26 + i % 2 * (entryW + 8), listTop + (row ? first + gap + (row - 1) * (rest + gap) : 0), entryW, row ? rest : first);
+    return rect(entryX + i % 2 * (entryW + 8), listTop + (row ? first + gap + (row - 1) * (rest + gap) : 0), entryW, row ? rest : first);
   };
   const controls = base.controls.map((_, i) => {
     const action = commands[i];
-    if (action === 'main') return copy(rect(24, backY, W - 48, backH), backSize);
+    if (action === 'main') return copy(rect(inset, backY, W - 2 * inset, backH), backSize);
     if (items) {
-      return { ...copy(rect(24, itemTop + i * itemH, W - 48, itemH - 4), 17.6), paddingX: 12, align: 'start' as const };
+      const index = mobile ? Math.min(i, Math.max(0, itemCount - 1)) : i;
+      const full = W - 2 * inset;
+      const box = tiled ? index ? entry(index + 1) : rect(inset, itemTop, full, first)
+        : rect(inset, itemTop + index * itemH, full, itemH - (mobile ? ui.gap : 4));
+      return { ...copy(box, mobile ? ui.body : 17.6), paddingX: 12, align: 'start' as const };
     }
     if (submenu) {
       return copy(entry(i), logFont, 2, action ? white : '#888');
     }
     const row = i < 4 ? Math.floor(i / 2) : -1;
-    return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), commandTop + row * (commandH + 8),
-      commandW, commandH), p ? 12 : phone ? 15 : 19.2, white, 700, .05), paddingX: 6 };
+    return { ...label(rect(commandX + i % 2 * (commandW + 8), commandTop + row * (commandH + 8),
+      commandW, commandH), mobile ? ui.label : 19.2, white, 700, .05), paddingX: 6 };
   });
-  const itemSize = Math.min(17.6, .9 * (itemH - 4) / 2);
+  const itemSize = mobile ? ui.body : Math.min(17.6, .9 * (itemH - 4) / 2);
   const skillRows = commands.map((action, i) => {
     const { height } = entry(i);
     const gap = action ? Math.min(18, height * .24) : 2;
     const line = Math.min(skillLine, (height - gap - 4) / 2);
     return { gap, line, y: (height - 2 * line - gap) / 2 };
   });
-  const skillSize = Math.min(logFont, ...skillRows.flatMap(({ line }, i) => {
+  const skillSize = mobile ? ui.body : Math.min(logFont, ...skillRows.flatMap(({ line }, i) => {
     const action = commands[i] ?? '';
     if (items || action === 'main' || action === 'more') return [];
     return [fit(entryW - 12, (skillNames.get(action) ?? 'Locked').length), .9 * line];
@@ -341,6 +464,12 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     const action = commands[i];
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
+    if (tiled && i > 0) {
+      const name = copy(rect(3, 2, width - 6, height - 23), itemSize, 2);
+      name.type.sizePx = itemSize;
+      return [{ ...name, blockAlign: 'center' as const },
+        copy(rect(28, height - 21, width - 32, 19), itemSize)];
+    }
     if (items) {
       const start = action && itemIcons.has(action) ? 46.6 : 10;
       const benefit = Math.min(6 * itemSize * cell + 1, width * .32);
@@ -351,6 +480,12 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     }
     const row = skillRows[i];
     if (!row) return;
+    if (mobile) {
+      const field = width - 12;
+      const name = copy(rect(4, 2, field, height - 23), skillSize, 2, action ? white : '#aaa');
+      name.type.sizePx = skillSize;
+      return [{ ...name, blockAlign:'center' as const }, copy(rect(4, height - 21, field, 19), skillSize)];
+    }
     const { y, line, gap } = row;
     const color = action ? white : '#808080';
     return [
@@ -358,27 +493,30 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       copy(rect(4, y + line + gap, width - 12, line), skillSize, 1, color),
     ];
   }) : undefined;
-  const { quiz, panel, cards, spread, endingTitle } = overlays(screen === 'ending' ? artFrame.width : frame.width, H, p, screen, title, reading, advance, labels);
-  const round = items ? label(rect(24, logY + 20, W - 48, 25), 16, '#f39c12')
+  const { quiz, panel, cards, spread, endingTitle } = overlays(screen === 'ending' ? artFrame.width : frame.width, H, p, screen, title, reading, advance, labels, mobile);
+  const round = mobile ? label(rect(ui.margin, logY + ui.gap, W - 2 * ui.margin, 20), ui.body, items ? '#f39c12' : '#ffd700') : items ? label(rect(24, logY + 20, W - 48, 25), 16, '#f39c12')
     : label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
-  const speechSize = p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
+  const speechSize = mobile ? ui.body : p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
   const naturalWidth = Math.max(120, title.length * .6 * speechSize + 40);
-  const speechWidth = Math.min(W - 8, naturalWidth);
-  const speechRows = speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
-  const speechHeight = Math.min(available - 8, short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
-  const { gauges, ...stats } = panels(p, artFrame.width, H, phone ? H : logEdge);
+  const speechWidth = mobile ? W - 2 * ui.margin : Math.min(W - 8, naturalWidth);
+  const speechRows = mobile ? Math.max(1, wrappedRows(title,speechWidth-24,speechSize*.601)) : speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
+  const speechHeight = Math.min(available - 8, mobile ? available : short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
+  const { gauges, ...stats } = panels(p, artFrame.width, phone ? H : logEdge, mobile, font);
   const hero = stats.hero;
   const speechY = centre - speechHeight / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
     speechSize, speechRows, '#333'), paddingX: 12, paddingY: 7 };
+  if (mobile) taunt.type.sizePx = ui.body;
   const hitY = hero.y - 1.5 * logFont;
-  const impact = rect(stats.foe.x - 104, stats.foe.y, 100, 24);
+  const impact = mobile ? rect(stats.foe.x - 40, stats.foe.y, 36, 17) : rect(stats.foe.x - 104, stats.foe.y, 100, 24);
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   const locked = entry(5);
   for (const slot of [story, ...choices, ...controls, ...log, round, taunt, ...dice, locked]) slot.x += column;
   return {
     ...base, ...stats, story, choices, controls, log, endingTitle, round, taunt, dice,
-    hud: compact ? { ...base.hud, menu: { ...base.hud.menu, x: base.hud.menu.x - 32, width: 96, height: 96 } } : base.hud,
+    files: mobile ? base.files.map((_, i) => fileCell(i)) : base.files,
+    modes: mobile ? base.modes.map((_, i) => fileCell(i + base.files.length)) : base.modes,
+    hud: mobile ? { ...base.hud, menu: { ...base.hud.menu, ...fileBox(w - ui.margin - ui.touch, ui.margin, ui.touch, ui.touch) } } : compact ? { ...base.hud, menu: { ...base.hud.menu, x: base.hud.menu.x - 32, width: 96, height: 96 } } : base.hud,
     caption: copy(rect(0, 0, W, 18), 16, 1, ink), notice: story,
     panels: { cards: panel, quiz, battle: { controls, log } },
     spriteBox: { width: sprite / 2, height: sprite }, spriteAnchor: { x: artFrame.width * (screen === 'ending' ? .9 : .5), y: screen === 'ending' ? sprite : artH },
@@ -387,13 +525,13 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       crop: framing(artFrame, fullArt ? H : reading, fullArt || phone ? H : logEdge, { ...stats, impact }, frame.width),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { column, 'button-centre': buttonCentre, 'files-width': fileWidth, 'files-side': (fileWidth - (p ? 1080 : 1920)) / 2, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
-        'hit-y': hitY, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width,
-        border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
-        'reset-x': mobile ? 4 : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - 34) / 2 : p ? 10 : h - 56,
+      variables: { column, 'item-icon-size': tiled ? 18 : 28, 'item-icon-offset': tiled ? rest / 2 - 12 : 0, 'announcement-top': stats.foe.y + stats.foe.height, 'announcement-space': hero.y - stats.foe.y - stats.foe.height, 'button-centre': buttonCentre, 'files-width': fileWidth, 'art-width': artFrame.width, 'title-h': titleH, 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
+        'hit-y': hitY, 'impact-x': impact.x, 'impact-y': impact.y, 'impact-w': impact.width, 'impact-h': impact.height,
+        border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': mobile ? (y + (phone ? 0 : reading) - header) / 2 : y - header,
+        'reset-x': mobile ? ui.margin : p ? 12 : w - 56, 'reset-y': mobile ? (titleH - ui.touch) / 2 : p ? 10 : h - 56,
         'art-y': artY, 'art-h': artH },
       parts: {
-        ...(items ? { inventory: rect(column + 24, itemTop, W - 48, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
+        ...(items ? { inventory: rect(column + inset, itemTop, W - 2 * inset, commands[0] === 'main' ? 30 : backY - itemTop) } : {}),
         ...(submenu && labels[4] === '??? Locked' ? { locked } : {}),
         picture: rect(frame.x - border, frame.y - border, frame.width + 2 * border, frame.height + 2 * border),
         reading: phone ? rect(column, 0, W, H) : rect(0, reading, W, H - reading),
