@@ -83,7 +83,7 @@ body:has([data-skin=classic]) {
       & .sw-stat { text-transform:uppercase;color:#d0d0d0;font-weight:700; }
       &[data-tab=Stats] {
         & .sw-entry { -webkit-text-stroke:.023em #1e1e28; }
-        & .sw-entry span { font:bold 13.6px var(--typewriter);-webkit-text-stroke:0; }
+        & .sw-entry span { font:bold 14px var(--typewriter);-webkit-text-stroke:0; }
         & h3, & .sw-stat { -webkit-text-stroke:.012em #1e1e28; }
       }
       & .sw-stat span { float:right; }

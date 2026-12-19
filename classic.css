@@ -5,7 +5,7 @@
   --mono: "Courier Prime", var(--sw-ui);
   --shadow: 4px 4px var(--black);
   --edge-size: 12px;
-  --speed: max(12px, var(--button) * .8);
+  --speed: max(12px, round(up, var(--button) * .8, 1px));
   --speed-h: 24px;
   --advance: 38px;
   --reset: 44px;
