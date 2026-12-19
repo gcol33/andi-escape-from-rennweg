@@ -1,4 +1,5 @@
 import { bannerTop, framing } from './framing.ts';
+import content from './content.json' with { type: 'json' };
 import { itemIcons } from './item-icons.ts';
 import type { LayoutProvider, Measure, Rect } from 'sceneweaver/view/layout';
 
@@ -79,6 +80,23 @@ function wrappedRows(text: string, width: number, step: number) {
   }
   return row;
 }
+
+// Courier Prime uses a single advance. Find the narrowest whole-word wrap in columns.
+function columnsFor(text: string, lines: number) {
+  let lo = Math.max(Math.ceil(text.length / lines), ...text.split(' ').map(word => word.length));
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (wrappedRows(text, mid, 1) <= lines) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+// Botanical Lecture can inflict confusion, a goulash burn and a stagger stun on one critical roll.
+const longestRoll = content.playerConfig.name + ' rolled 23 CRITICAL HIT! deals 16 DAMAGE Inflicted Confusion! Inflicted Burn! Inflicted Stun!';
+const rollWidths = [2, 3].map(lines => ({ lines, cells: columnsFor(longestRoll, lines) }));
+const skillNames = new Map(content.playerConfig.skills.map(skill => [skill.id, skill.name]));
 
 function questionPanel(W: number, H: number, p: boolean, question: string, answers: readonly string[]) {
   const centre = (width: number, top: number, height: number) => rect((W - width) / 2, top, width, height);
@@ -212,6 +230,8 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     return { ...label(rect(x, row.top, choiceW, row.height), Math.min((row.height - 6) / lines * .9, choiceSize), ink, 700, .05),
       paddingX: scale < 1 ? 6 : padding / 2, paddingY: Math.max(0, (row.height - lines * Math.round(choiceSize * 1.12)) / 2), lines };
   });
+  const groupSize = Math.min(choiceSize, ...choices.map(slot => slot.type.sizePx));
+  for (const slot of choices) slot.type.sizePx = groupSize;
   const artY = H * (p ? .05 : .04);
   const reading = y - header - 4;
   const artH = Math.min(H * (p ? .55 : w <= 900 ? .60 : .56), (screen === 'ending' ? bannerTop(reading) : reading) - 4 - artY);
@@ -225,14 +245,20 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const logY = submenu ? Math.max(0, H - 352) : logEdge;
   const rowH = logFont * (p ? 1.6 : 1.8);
   const commandTop = H - (p || phone ? 88 : 116);
-  const logGap = p ? 10 : 4;
+  const logGap = p ? 10 : phone ? 4 : 2;
   const available = commandTop - logEdge;
   const place = Math.min(rowH * 2, (available - 3 * logGap) / 2);
   const centre = logEdge + available / 2;
-  const insetX = phone ? 12 : 12 + .8 * logFont;
+  const insetX = phone ? 10 : p ? 12 : 12 + .8 * logFont;
+  const logWidth = W - 2 * insetX;
+  const cell = advance('0', { family: 'Courier Prime', weight: 400, sizePx: 1, color: white });
+  const fit = (width: number, cells: number) => Math.floor(width * 100 / (cell * cells)) / 100;
+  const message = rollWidths.map(({ lines, cells }) => ({
+    lines, size: Math.min(logFont, .9 * place / lines, fit(logWidth, cells)),
+  })).reduce((a,b) => a.size >= b.size ? a : b);
   const log = base.log.map((_, i) => {
     const top = i ? centre - logGap / 2 - place : centre + logGap / 2;
-    const slot = copy(rect(insetX, top, W - 2 * insetX, place), logFont, 2, i ? '#bcbcbc' : white);
+    const slot = copy(rect(insetX, top, logWidth, place), message.size, message.lines, i ? '#bcbcbc' : white);
     return { ...slot, align: 'start' as const, blockAlign: i ? 'end' as const : 'start' as const };
   });
   const commandW = W / 2 - (p ? 24 : 20);
@@ -266,26 +292,37 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     return { ...label(rect((p ? 20 : 16) + i % 2 * (commandW + 8), commandTop + row * (commandH + 8),
       commandW, commandH), p ? 12 : phone ? 15 : 19.2, white, 700, .05), paddingX: 6 };
   });
+  const itemSize = Math.min(17.6, .9 * (itemH - 4) / 2);
+  const skillRows = commands.map((action, i) => {
+    const { height } = entry(i);
+    const gap = action ? Math.min(18, height * .24) : 2;
+    const line = Math.min(skillLine, (height - gap - 4) / 2);
+    return { gap, line, y: (height - 2 * line - gap) / 2 };
+  });
+  const skillSize = Math.min(logFont, ...skillRows.flatMap(({ line }, i) => {
+    const action = commands[i] ?? '';
+    if (items || action === 'main' || action === 'more') return [];
+    return [fit(entryW - 12, (skillNames.get(action) ?? 'Locked').length), .9 * line];
+  }));
   const controlFields = submenu ? controls.map((slot, i) => {
     const action = commands[i];
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
     if (items) {
       const start = action && itemIcons.has(action) ? 46.6 : 10;
-      const benefit = Math.min(92, width * .32);
+      const benefit = Math.min(6 * itemSize * cell + 1, width * .32);
       return [
-        { ...copy(rect(start, 0, width - start - benefit - 16, height), 17.6), align: 'start' as const },
-        { ...copy(rect(width - benefit - 10, 0, benefit, height), 16, 1, '#d0d0d0'), align: 'end' as const },
+        { ...copy(rect(start, 0, width - start - benefit - 16, height), itemSize, 2), align: 'start' as const, blockAlign: 'center' as const },
+        { ...copy(rect(width - benefit - 10, 0, benefit, height), itemSize, 1, '#d0d0d0'), align: 'end' as const },
       ];
     }
-    const gap = action ? Math.min(18, height * .24) : 2;
-    const nameHeight = Math.min(skillLine, (height - gap - 4) / 2);
-    const costHeight = action ? nameHeight : Math.min(12, nameHeight);
-    const y = (height - nameHeight - costHeight - gap) / 2;
+    const row = skillRows[i];
+    if (!row) return;
+    const { y, line, gap } = row;
     const color = action ? white : '#808080';
     return [
-      copy(rect(4, y, width - 12, nameHeight), logFont, 1, color),
-      copy(rect(4, y + nameHeight + gap, width - 12, costHeight), action ? logFont : 10.4, 1, color),
+      copy(rect(4, y, width - 12, line), skillSize, 1, color),
+      copy(rect(4, y + line + gap, width - 12, line), skillSize, 1, color),
     ];
   }) : undefined;
   const { quiz, panel, cards, spread, endingTitle } = overlays(W, H, p, screen, title, y - header - 4, advance, labels);
@@ -293,14 +330,14 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     : label(rect(24, logY + 24, W - 48, Math.round(logFont * 1.125)), logFont, '#ffd700');
   const speechSize = p ? 20 : Math.min(28.8, Math.max(19.2, W * .02286));
   const naturalWidth = Math.max(120, title.length * .6 * speechSize + 40);
-  const speechWidth = Math.min(.95 * W, naturalWidth);
+  const speechWidth = Math.min(W - 8, naturalWidth);
   const speechRows = speechWidth === naturalWidth ? 1 : Math.min(3, wrappedRows(title, speechWidth - 40, speechSize * .6));
   const speechHeight = Math.min(available - 8, short ? 72 : 98, 20 + speechRows * Math.round(speechSize * 1.14));
   const { gauges, ...stats } = panels(p, W, H, logEdge);
   const hero = stats.hero;
   const speechY = centre - speechHeight / 2;
   const taunt = { ...copy(rect((W - speechWidth) / 2, speechY, speechWidth, speechHeight),
-    speechSize, speechRows, '#333'), paddingX: 16, paddingY: 7 };
+    speechSize, speechRows, '#333'), paddingX: 12, paddingY: 7 };
   const hitY = Math.min(stats.foe.y, hero.y) - 1.5 * logFont;
   const dice = [0, 1].map(i => label(rect((W - 72) / 2, logY + 10 + i * 2, 72, rowH * 1.6), logFont * 1.3, white));
   return {
@@ -314,7 +351,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       crop: framing(frame, reading, logEdge, stats),
       cards, spread, controlFields, controlIcons: commands.map(action => items ? itemIcons.get(action) : undefined),
       timing: { dice: 1800, interval: 70, speech: 2500, damage: 4000, intro: 1500 }, preferSentences: true, developerTools: true, choicesOnReveal: true, endingOrnament: '†', quietBattleStart: true, gauges,
-      variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont,
+      variables: { 'hit-player': hero.x + hero.width / 2, 'hit-size': logFont, 'skill-size': skillSize,
         'hit-y': hitY, 'compact-hit-y': stats.foe.y + stats.foe.height + 2,
         border, header, menu: frameType, button, 'back-size': backSize, 'combat-font': Math.min(28.8, p ? 20 : speechSize), 'button-h': buttonH, 'header-y': y - header,
         'reset-x': p ? 12 : w - 56, 'reset-y': p ? 10 : h - 56,

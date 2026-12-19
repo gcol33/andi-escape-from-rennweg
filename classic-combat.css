@@ -19,9 +19,9 @@
   & .sw-change.miss { color:#888; }
   & [data-part=locked] {
     display:grid;place-content:center;border:1px dashed #fff3;border-radius:4px;background:#ffffff08;
-    font:16px/1.2 var(--mono);color:#888;text-align:center;z-index:7;opacity:.5;
+    font:var(--skill-size)/1.2 var(--mono);color:#888;text-align:center;z-index:7;opacity:.5;
     &::before { content:'???'; }
-    &::after { content:'Locked';font-size:11px; }
+    &::after { content:'Locked'; }
   }
   & .sw-change.heal { color:#4caf50; }
   & [data-tone=hit] svg { color:#ffd700; }

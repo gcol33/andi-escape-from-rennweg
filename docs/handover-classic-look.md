@@ -18,6 +18,12 @@ I use a two-row menu in portrait and a single row in landscape. The default port
 
 I pin SceneWeaver at 1be587d321ebd1914cd30b36735332edd3e6d466. In the comparison repo I point ANDI_BUILD_DIR at a staged game and editor build. I run phone-audit.py with an output label to check for text under 10 CSS px and targets under 32 px. I run phone-art.py on the staged copy to check subjects and save out/framing-*.jpg. It temporarily adds unused pictures to that copy. The credits collage uses its own full-frame screen. I run journey.py for the six touch routes. I run improvements.py before and improvements.py after with the corresponding builds for out/improvements/index.html. The landscape tarot pair isolates the column adjustment within the phone frame.
 
+### Battle and option text sizes
+
+I size both battle messages once per viewport in the classic layout. Courier Prime has a fixed advance. I measure the columns needed for a two-digit critical roll with confusion, burn and stun, and choose the larger fit across two or three lines. At 390 × 664 and 412 × 839 each place holds three lines at 15.72 and 16.74 CSS px respectively. At 839 × 412 and 1280 × 720 each holds two lines at 12.11 and 20.48 px. The previous message keeps the same size as the running message.
+
+I use one size within a choice group, including the third row that Break Room Snacks unlocks in Jen’s scene. Skill names, costs and locked entries share the size of the tightest row. Item labels can wrap to two lines. Manu’s longer dialogue uses more of the available bubble width.
+
 ### Delivery C battle messages
 
 I reserve two places between the picture and the original commands. Each can hold two lines. The running message uses the lower place. The previous result appears above it in #bcbcbc on #171717 (9.44:1 contrast). The reducer advances this history when a message starts, including chained enemy replies. A tap completes the active message. A live region announces each completion once. Reduced motion keeps the die value steady.
