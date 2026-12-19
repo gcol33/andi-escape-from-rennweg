@@ -13,7 +13,7 @@ const storySize = 20;
 export const phoneUI = {
   margin: 16, shadow: 3, border: 2, gap: 8, rowGap: 12, touch: 44, titleHeight: 48,
   tool: 32, action: 38, command: 36, tile: 48, buttonPadding: 18, icon: 18,
-  line: 28, textPadding: 8, choiceLine: 16, choicePadding: 4,
+  line: 28, textPadding: 8, choiceLine: 16, labelInset: 8, tileInset: 6, compactLine: 21,
   story: storySize, label: storySize * .8, secondary: storySize * .7,
   body: storySize * .85, message: storySize * .9, title: storySize * 1.3,
 };
@@ -109,12 +109,17 @@ const longestRoll = content.playerConfig.name + ' rolled 23 CRITICAL HIT! deals 
 const rollWidths = [2, 3, 4].map(lines => ({ lines, cells: columnsFor(longestRoll, lines) }));
 const skillNames = new Map(content.playerConfig.skills.map(skill => [skill.id, skill.name]));
 
+function actionHeight(lines: number, tight = 0, lineHeight = ui.choiceLine) {
+  const inset = ui.labelInset - tight * (lines - 1);
+  return Math.max(ui.action, lines * lineHeight + 2 * inset);
+}
+
 function phoneQuiz(width: number, height: number, question: string, answers: readonly string[]) {
   const x = ui.margin;
   const inner = width - 2 * x;
   const lines = wrappedRows(question, inner, ui.story * .601);
-  const rows = Math.max(1, ...answers.map(text => wrappedRows(text, inner - 16, ui.message * .601)));
-  const answerH = Math.max(ui.action, rows * 20 + ui.choicePadding);
+  const rows = Math.max(1, ...answers.map(text => wrappedRows(text, inner - 2 * ui.labelInset, ui.message * .601)));
+  const answerH = actionHeight(rows, 0, ui.story);
   const promptH = lines * 24;
   const total = 24 + 36 + promptH + 3 * answerH + 5 * ui.gap;
   let y = (height - total) / 2;
@@ -127,7 +132,8 @@ function phoneQuiz(width: number, height: number, question: string, answers: rea
   const timer = copy(take(36), 30, 1, white, 700);
   const prompt = copy(take(promptH), ui.story, lines);
   const controls = Array.from({ length: 3 }, () => ({
-    ...copy(take(answerH), ui.message, rows), paddingX: 8, blockAlign: 'center' as const,
+    ...copy(take(answerH), ui.message, rows), paddingX: ui.labelInset,
+    paddingY: (answerH - rows * ui.story) / 2, blockAlign: 'center' as const,
   }));
   return { progress, controls, log: [prompt, timer] };
 }
@@ -262,7 +268,7 @@ function overlays(W: number, H: number, p: boolean, screen: string, title: strin
   return { quiz, panel, cards, spread, endingTitle };
 }
 
-function phoneChoices(width: number, labels: readonly string[], measure: Measure, tall: number, gap: number) {
+function phoneChoices(width: number, labels: readonly string[], measure: Measure, tight: number, gap: number) {
   const full = width - 2 * ui.margin - ui.shadow;
   const half = (full - ui.shadow - ui.gap) / 2;
   const step = measure('0', { family: 'Courier Prime', weight: 700, sizePx: 1, color: ink });
@@ -271,21 +277,21 @@ function phoneChoices(width: number, labels: readonly string[], measure: Measure
     const row: 0 | 1 = i < (labels.length === 4 ? 2 : 1) ? 0 : 1;
     const right = paired && (labels.length === 3 ? i === 2 : i % 2 === 1);
     const x = ui.margin + (right ? half + ui.shadow + ui.gap : 0);
-    const paddingX = paired ? ui.gap / 2 : ui.rowGap / 2;
+    const paddingX = ui.labelInset;
     const w = paired ? half : full;
     const inner = w - 2 * paddingX;
     const columns = columnsFor(text, paired ? 3 : 2);
     return { text, row, x, w, inner, paddingX, advance: (inner - 1) / columns };
   });
   const advance = Math.min(step * ui.label, ...cells.map(c => c.advance));
-  const heights: [number, number] = [ui.action, ui.action];
+  const rowLines: [number, number] = [1, 1];
   for (const c of cells) {
-    if (wrappedRows(c.text, c.inner, advance) > 2) heights[c.row] = tall;
+    rowLines[c.row] = Math.max(rowLines[c.row], wrappedRows(c.text, c.inner, advance));
   }
   return cells.map(({ row, x, w, paddingX }) => {
-    const height = heights[row];
-    const y = row ? heights[0] + ui.shadow + gap : 0;
-    const lines = height > ui.action ? 3 : 2;
+    const lines = rowLines[row];
+    const height = actionHeight(lines, tight);
+    const y = row ? actionHeight(rowLines[0], tight) + ui.shadow + gap : 0;
     return { ...label(rect(x, y, w, height), ui.label, ink, 700, advance / ui.label - step),
       paddingX, paddingY: (height - lines * ui.choiceLine) / 2, lines, blockAlign: 'center' as const };
   });
@@ -326,7 +332,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const mobile = phone || (p && w <= 600);
   const tight = mobile && p ? Math.max(0, Math.min(1, (648 - h) / 65)) : 0;
   const titleH = ui.titleHeight;
-  const rowGap = ui.rowGap - tight * (ui.rowGap - ui.gap);
+  const rowGap = ui.gap - tight * (ui.gap - (ui.touch - ui.tool) / 2);
   const frame = mobile ? rect(0, titleH, w, h - titleH) : print.frame;
   const border = mobile ? 0 : print.border;
   const H = frame.height;
@@ -349,10 +355,10 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const frameType = W * 1.18 * .011;
   const font = mobile ? ui.story : print.font;
   const rows = Math.min(STORY_LINES, lines ?? STORY_LINES);
-  const actionGap = ui.gap - tight * ui.choicePadding;
-  const tallChoice = ui.choiceLine * 3 + ui.choicePadding * (1 - tight);
-  const actionsH = ui.action + tallChoice + 2 * ui.shadow + actionGap;
-  const lineHeight = ui.line - tight * ui.choicePadding;
+  const actionGap = ui.gap - ui.shadow - tight * ui.border;
+  // Reserve a full-width pair of lines above a split row of three-line choices.
+  const actionsH = actionHeight(2, tight) + actionHeight(3, tight) + 2 * ui.shadow + actionGap;
+  const lineHeight = ui.line - tight * (ui.line - ui.compactLine);
   const storyH = rows * lineHeight + 2 * ui.textPadding - tight * ui.gap;
   const blockH = ui.tool + 2 * rowGap + storyH + actionsH;
   const outer = phone ? (H - blockH) / 2 : ui.margin;
@@ -390,7 +396,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     next += height * scale + 8;
     return { top, height: height * scale };
   });
-  const choices = mobile ? phoneChoices(W, labels.slice(0, count), advance, tallChoice, actionGap).map(slot => ({
+  const choices = mobile ? phoneChoices(W, labels.slice(0, count), advance, tight, actionGap).map(slot => ({
     ...slot, y: count === 1 ? H - (footer + slot.height + ui.shadow) / 2 : actionY + slot.y,
   })) : base.choices.slice(0, count).map((_, i) => {
     const row = positions[Math.floor(i / columns)] as { top: number; height: number };
@@ -437,25 +443,30 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
   const backSize = mobile ? ui.label : Math.max(font, frameType);
   const backH = mobile ? ui.command : p ? 46 : Math.round(backSize * 1.12) + 18;
   const backLimit = H - (mobile ? ui.margin : p ? 20 : 24) - backH;
-  const menuGap = ui.gap - tight * ui.choicePadding;
+  const menuGap = ui.gap * (1 - tight / 2);
   const menuHeading = ui.story + 2 * menuGap;
   const itemTop = logY + (mobile ? menuHeading : 50);
   const itemCount = commands.filter(action => action && action !== 'main').length;
   const entryX = mobile ? inset : 26;
   const entryW = W / 2 - entryX - ui.gap / 2;
+  const fieldWidth = entryW - 2 * ui.labelInset;
   const nameRows = commands.map(action => Math.min(2,
-    wrappedRows(skillNames.get(action) ?? action, entryW - (items ? 6 : 12), ui.body * cell)));
+    wrappedRows(skillNames.get(action) ?? action, fieldWidth, ui.body * cell)));
   const tiled = mobile && items && itemCount > 3;
   const tileRows = [0, 1, 2].map(row => {
     const start = 2 * row - Number(tiled);
     const wrap = nameRows.slice(Math.max(0, start), start + 2).includes(2);
-    return ui.tile + (wrap ? ui.gap : 0);
+    return wrap ? actionHeight(3) : ui.tile;
   });
   const gridH = tileRows.reduce((sum,h) => sum + h + menuGap, 0);
-  const stackH = items && !tiled ? Math.max(itemCount, 1) * (ui.action + ui.gap) : gridH;
+  const iconStart = 46.6;
+  const itemDetail = 6 * ui.body * cell + 1;
+  const nameSpace = W - 2 * inset - iconStart - itemDetail - ui.margin;
+  const itemStride = (labels.some(text => text.length * ui.body * cell > nameSpace) ? ui.tile : ui.action) + ui.gap;
+  const stackH = items && !tiled ? Math.max(itemCount, 1) * itemStride : gridH;
   const offset = mobile ? Math.max(0, (backLimit - itemTop - stackH) / 2) : 0;
   const backY = mobile ? Math.min(backLimit, itemTop + offset + stackH) : backLimit;
-  const itemH = mobile ? ui.action + ui.gap
+  const itemH = mobile ? itemStride
     : Math.min(44, (backY - itemTop) / Math.max(1, commands.length - 1));
   const skillLine = Math.round(logFont * 1.125);
   const listTop = logY + offset + (mobile ? menuHeading : short ? 43 : 33 + skillLine);
@@ -480,7 +491,7 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
       const full = W - 2 * inset;
       const box = tiled ? index ? entry(index + 1) : rect(inset, listTop, full, tileRows[0] ?? ui.tile)
         : rect(inset, itemTop + offset + index * itemH, full, itemH - (mobile ? ui.gap : 4));
-      return { ...copy(box, mobile ? ui.body : 17.6), paddingX: 12, align: 'start' as const };
+      return { ...copy(box, mobile ? ui.body : 17.6), paddingX: 12, paddingY: mobile ? ui.tileInset : 0, align: 'start' as const };
     }
     if (submenu) {
       return copy(entry(i), logFont, 2, action ? white : '#888');
@@ -506,24 +517,25 @@ export const classic: LayoutProvider = (base, { width: w, height: h }, theme, _s
     if (action === 'main' || action === 'more') return;
     const { width, height } = slot;
     if (mobile && (!items || (tiled && i > 0))) {
-      const field = width - (items ? 6 : 12);
       const lines = nameRows[i] ?? 1;
-      const line = Math.min(ui.story, (height - ui.choicePadding) / (lines + 1));
-      const top = (height - (lines + 1) * line) / 2;
+      const line = (height - 2 * ui.tileInset) / (lines + 1);
+      const top = ui.tileInset;
       const fieldAt = (x: number, y: number, w: number, rows: number, color = white) => {
         const part = copy(rect(x, y, w, rows * line), ui.body, rows, color);
         part.type.sizePx = ui.body;
         return part;
       };
-      return [fieldAt(items ? 3 : 4, top, field, lines, action ? white : '#aaa'),
-        fieldAt(items ? 28 : 4, top + lines * line, items ? width - 32 : field, 1)];
+      return [fieldAt(ui.labelInset, top, fieldWidth, lines, action ? white : '#aaa'),
+        fieldAt(items ? 28 : ui.labelInset, top + lines * line, items ? width - 28 - ui.labelInset : fieldWidth, 1)];
     }
     if (items) {
-      const start = action && itemIcons.has(action) ? 46.6 : 10;
-      const benefit = Math.min(6 * itemSize * cell + 1, width * .32);
+      const start = action && itemIcons.has(action) ? iconStart : 10;
+      const benefit = Math.min(mobile ? itemDetail : 6 * itemSize * cell + 1, width * .32);
+      const lines = mobile && height === ui.action ? 1 : 2;
+      const paddingY = mobile ? ui.tileInset : 0;
       return [
-        { ...copy(rect(start, 0, width - start - benefit - 16, height), itemSize, 2), align: 'start' as const, blockAlign: 'center' as const },
-        { ...copy(rect(width - benefit - 10, 0, benefit, height), itemSize, 1, '#d0d0d0'), align: 'end' as const },
+        { ...copy(rect(start, 0, width - start - benefit - ui.margin, height), itemSize, lines), paddingY, align: 'start' as const, blockAlign: 'center' as const },
+        { ...copy(rect(width - benefit - 10, 0, benefit, height), itemSize, 1, '#d0d0d0'), paddingY, align: 'end' as const },
       ];
     }
     const row = skillRows[i];

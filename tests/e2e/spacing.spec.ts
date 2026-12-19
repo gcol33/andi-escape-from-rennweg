@@ -107,7 +107,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         shadow('[data-slot^=choice-][data-shown=true]');
         for(const el of nodes('[data-slot^=choice-][data-shown=true]')){
           const h=el.getBoundingClientRect().height;
-          if(h<38||h>52)errors.add(id+' choice height '+h);
+          if(![38,48,64].includes(h))errors.add(id+' choice height '+h);
         }
         check('story y',bounds('[data-slot=story]').y,y);
       }
