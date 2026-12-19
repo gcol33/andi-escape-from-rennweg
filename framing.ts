@@ -36,7 +36,7 @@ export const portraitAspect = 1.3;
 
 const scaleLimit = (space: number, extent: number) => extent > 0 ? space / extent : Infinity;
 
-export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect; playerHit: Rect }, fullWidth = frame.width) {
+export function framing(frame: Rect, reading: number, log: number, panels: { hero: Rect; foe: Rect; impact: Rect; playerHit: Rect }, fullWidth = frame.width, referenceBottom = panels.foe.y + panels.foe.height) {
   return (source: string): Rect | undefined => {
     const bounds = pictures[source];
     if (!bounds || bounds.length !== 6) return;
@@ -51,7 +51,8 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
     const zones = clearZones([1, 1, W - 1, limit - 1], obstacles);
     const maxScale = portraitAspect * W / h;
     const fitGroup = art?.group && frame.height > W && (r - l) * maxScale > W;
-    const preferMiddle = !art?.fighter || t * maxScale >= panels.foe.y + panels.foe.height;
+    // Use the uncompressed panel to keep the crop on the same side as the browser bar moves.
+    const preferMiddle = !art?.fighter || t * maxScale >= referenceBottom;
     const cover = Math.max(W / w, V / h);
     const ideal = Math.max(cover, frame.height / h);
     let best: Rect | undefined, cost = Infinity, fit = 0;
@@ -72,8 +73,9 @@ export function framing(frame: Rect, reading: number, log: number, panels: { her
         const scale = Math.min(W / w, V / h,
           scaleLimit(W / 2 - left, w / 2 - l), scaleLimit(right - W / 2, r - w / 2),
           scaleLimit(V / 2 - top, h / 2 - t), scaleLimit(bottom - V / 2, b - h / 2));
-        if (W / 2 + (l - w / 2) * scale >= left && W / 2 + (r - w / 2) * scale <= right &&
-            V / 2 + (t - h / 2) * scale >= top && V / 2 + (b - h / 2) * scale <= bottom)
+        const tolerance = 8 * Number.EPSILON * Math.max(W, V);
+        if (W / 2 + (l - w / 2) * scale >= left - tolerance && W / 2 + (r - w / 2) * scale <= right + tolerance &&
+            V / 2 + (t - h / 2) * scale >= top - tolerance && V / 2 + (b - h / 2) * scale <= bottom + tolerance)
           fit = Math.max(fit, scale);
       }
     }

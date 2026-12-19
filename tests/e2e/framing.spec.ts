@@ -3,7 +3,7 @@ import { openGame } from 'sceneweaver/testing/e2e/game';
 
 import subjects from '../../subjects.json' with { type: 'json' };
 
-for (const [width, height] of [[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const) {
+for (const [width, height] of [[375,667],[390,583],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const) {
   test('subjects clear the frame, status panels and speech at ' + width + 'x' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openGame(page, { theme:'manga', seed:3 });

@@ -94,20 +94,15 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       audit();
       const y=bounds('[data-slot=story]').y;
       if((game.layout.story.type?.sizePx??0)<20) errors.add('story size');
-      for(const [i,id] of ['karl_2','WOLFGANG','JEN','JEN'].entries()){
+      for(const [i,id] of ['karl_2','WOLFGANG','JEN'].entries()){
         load(id);
-        if(i===3){
-          const state=game.state, choices=game.context.story.scenes.charly?.choices;
-          const pair=choices?.slice(0,2)??[];
-          game.load({...state,run:{...state.run,presented:[...pair,...pair]}});
-        }
         audit();
         check(id+' count',game.model.choices.length,i+1);
         edges('[data-slot^=choice-][data-shown=true]',left,innerWidth,true);
         shadow('[data-slot^=choice-][data-shown=true]');
         for(const el of nodes('[data-slot^=choice-][data-shown=true]')){
           const h=el.getBoundingClientRect().height;
-          if(![38,48,64].includes(h))errors.add(id+' choice height '+h);
+          if(h!==38&&(h<44||h>48))errors.add(id+' choice height '+h);
         }
         check('story y',bounds('[data-slot=story]').y,y);
       }

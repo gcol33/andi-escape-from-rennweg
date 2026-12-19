@@ -33,7 +33,7 @@ it('reserves the heading and sprite spaces for every shared ending picture', () 
   }
 });
 
-it.each([[375,667],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const)(
+it.each([[375,667],[390,583],[390,664],[390,745],[390,844],[393,852],[412,839],[430,932],[667,375],[839,412],[844,390],[664,390],[1280,720],[1920,1080]] as const)(
   'frames all source pictures at %i by %i with centred black bars only for groups', (width,height) => {
     const base = LAYOUTS.dnd[width < height ? 'portrait' : 'landscape'];
     const layout = classic(base,{width,height},'manga','dnd',undefined,1,'',[],[],'',()=>0);
