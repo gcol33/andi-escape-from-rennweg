@@ -36,8 +36,15 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         const rects=list.map(el=>{
           const rect=el.getBoundingClientRect();
           const type=getComputedStyle(el.querySelector('.sw-glyph')??el);
-          if(controls && (rect.height<44 || (el.dataset.part!=='sound' && parseFloat(type.fontSize)<16)))
+          if(controls && (rect.height<32 || (el.dataset.part!=='sound' && parseFloat(type.fontSize)<16)))
             errors.add(sel+' '+el.dataset.slot+' small '+rect.height+' '+type.fontSize);
+          if(controls && el.matches('button,[role=button]') && !el.matches(':disabled,[aria-disabled=true]')){
+            const x=rect.left+rect.width/2, y=rect.top+rect.height/2;
+            for(const dy of [-21,21]){
+              const hit=document.elementFromPoint(x,y+dy);
+              if(!el.contains(hit))errors.add('hit area '+(el.dataset.slot??el.textContent)+' at '+dy+' found '+hit?.className);
+            }
+          }
           const shadow=getComputedStyle(el).boxShadow;
           const dx=shadow==='none'||shadow.includes('inset')?0:parseFloat(shadow.split(') ')[1]??'0');
           return [rect.left,rect.right+dx];
@@ -48,7 +55,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       function shadow(sel:string){
         for(const el of nodes(sel)) {
           const value=getComputedStyle(el).boxShadow;
-          if(!value.endsWith(' 4px 4px 0px 0px'))errors.add(sel+' shadow '+value);
+          if(!value.endsWith(' 3px 3px 0px 0px'))errors.add(sel+' shadow '+value);
         }
       }
       function audit(){
@@ -70,17 +77,19 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       }
       load('start');
       const left=bounds('[data-part=reading]').left;
+      check('toolbar',bounds('[data-part=menu]').height,32);
+      check('reset side',bounds('[data-part=reset]').height,32);
       check('reset',bounds('[data-part=reset]').left);
       edges('header button:not([hidden])',left,innerWidth,true);
       edges('[data-slot=story]',left);
       const advance=bounds('.sw-continue');
-      check('Continue height',advance.height,54);
-      check('Continue centre',(advance.left+advance.right+4)/2,(innerWidth+left)/2);
-      check('Continue gap',advance.top-bounds('[data-slot=story]').bottom,innerHeight-advance.bottom-4);
+      check('Continue height',advance.height,38);
+      check('Continue centre',(advance.left+advance.right+3)/2,(innerWidth+left)/2);
+      check('Continue gap',advance.top-bounds('[data-slot=story]').bottom,innerHeight-advance.bottom-3);
       const button=nodes('.sw-continue')[0];
       if(!button)throw Error('Missing Continue');
       check('Continue size',parseFloat(getComputedStyle(button).fontSize));
-      if(advance.width<195||advance.width>230)errors.add('Continue width '+advance.width);
+      if(advance.width<185||advance.width>205)errors.add('Continue width '+advance.width);
       shadow('.sw-continue');
       audit();
       const y=bounds('[data-slot=story]').y;
@@ -96,6 +105,10 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         check(id+' count',game.model.choices.length,i+1);
         edges('[data-slot^=choice-][data-shown=true]',left,innerWidth,true);
         shadow('[data-slot^=choice-][data-shown=true]');
+        for(const el of nodes('[data-slot^=choice-][data-shown=true]')){
+          const h=el.getBoundingClientRect().height;
+          if(h<38||h>52)errors.add(id+' choice height '+h);
+        }
         check('story y',bounds('[data-slot=story]').y,y);
       }
       load('stairs_1');
@@ -129,9 +142,10 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
         if(parseFloat(getComputedStyle(el).fontSize)<14)errors.add('gauge '+getComputedStyle(el).fontSize);
       }
       edges('[data-slot^=control-][data-shown=true]',panel.left,innerWidth,true);
-      check('commands bottom',innerHeight-bounds('[data-slot=control-3]').bottom-4);
+      check('commands bottom',innerHeight-bounds('[data-slot=control-3]').bottom-3);
       for(const meter of nodes('.sw-meter'))check('meter height',meter.getBoundingClientRect().height,14);
       shadow('[data-slot^=control-][data-shown=true]');
+      check('attack',bounds('[data-action=attack]').height,36);
       audit();
       for(const slot of [...game.layout.log,game.layout.taunt]){
         if((slot.type?.sizePx??0)<17) errors.add('message type '+slot.type?.sizePx);
@@ -204,6 +218,8 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[430,932],
       load('start');
       nodes('[data-part=menu]')[0]?.click();
       edges('.sw-browser nav button',0,innerWidth,true);
+      check('tab',bounds('.sw-browser nav button').height,32);
+      check('close',bounds('.sw-browser header button').height,32);
       for(const tab of nodes('.sw-browser nav button')) {tab.click();audit();}
       return [...errors];
     });

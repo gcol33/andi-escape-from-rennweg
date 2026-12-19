@@ -8,9 +8,9 @@ I keep the black page, title, framed picture, reading controls, text box, button
 
 ## Phone layout and story pages
 
-I use the full safe area on phones. The host tracks 100dvh and the stage observes the host after safe-area insets. The title and reset control share a 60 CSS pixel row, which contracts on short portrait screens. Landscape phones put the picture beside the reading and combat controls. Files uses the full width of the virtual screen. The desktop frame keeps its dimensions. Desktop reading controls round up to a whole pixel at 80% of story size. Secondary figures on the Stats tab use 14 px. I check desktop type at 1280 × 720 and 1920 × 1080 in desktop-scale.spec.ts.
+I use the full safe area on phones. The host tracks 100dvh and the stage observes the host after safe-area insets. The title and reset control share a 48 CSS pixel row, which contracts on short portrait screens. Landscape phones put the picture beside the reading and combat controls. Files uses the full width of the virtual screen. The desktop frame keeps its dimensions. Desktop reading controls round up to a whole pixel at 80% of story size. Secondary figures on the Stats tab use 14 px. I check desktop type at 1280 × 720 and 1920 × 1080 in desktop-scale.spec.ts.
 
-I set STORY_LINES in classic.ts to 2. Phone text uses 20 CSS pixels. printGeometry reconstructs the line count and metrics for saves that contain only a page number. Those saves have no record of the original viewport, so I use the current one. New saves record the source span. A height change preserves the reveal when the span stays the same.
+I set STORY_LINES in classic.ts to 3. The text box reserves all three lines on every page. Phone text uses 20 CSS pixels. printGeometry reconstructs the line count and metrics for saves that contain only a page number. Those saves have no record of the original viewport, so I use the current one. New saves record the source span. A height change preserves the reveal when the span stays the same.
 
 I set phoneUI in classic.ts. The phone inset is 16 CSS pixels inside the safe area. Landscape applies the inset inside each column. The picture fills its column. Adjacent controls have 8 px gaps, with 12 px between reading rows. The story box and the two rows reserved for choices keep their positions as text appears. One action uses a single centred button. Three choices use a full first row and a split second row.
 
@@ -20,13 +20,13 @@ In the comparison repo I run spacing.py before with the previous build directory
 
 ## Phone actions and battle details
 
-I centre Continue in the fixed area below the story. Its 16 px label has 26 px of padding on each side. The button is 54 px high. I count the 4 px right and bottom shadows in the space for Continue, choices and battle commands. The outer edges of grouped actions stay 16 px inside the safe area.
+I centre Continue in the fixed area below the story. Its 16 px label has 18 px of padding on each side. Continue and choices are 38 px high. A row grows to fit a three-line label. Reading tools, reset, menu tabs and close are 32 px high. Battle commands and Back are 36 px high. I reserve at least 44 px for taps with centred hit areas in classic.css. I count the 3 px right and bottom shadows in the space for Continue, choices and battle commands. The outer edges of grouped actions stay 16 px inside the safe area.
 
 I dim the picture behind announcements and centre the words between the health panels. In the skills and tiled item lists I centre the name and cost or effect together. The landscape password row has six equal squares and 12 px gaps. I check these in spacing.spec.ts and the face clearances in geometry.test.ts and framing.spec.ts.
 
 In the comparison repo I set ANDI_BUILD_DIR to the corresponding build and run details.py with old, before or after. I call improvements.gallery() to assemble out/improvements/index.html. The gallery compares the live export, the preceding preview and the build with these adjustments at 390 × 664, 390 × 745, 412 × 839 and 844 × 390. I checked both sides of the same turn with a forced roll of 20 and a base damage roll of 4.
 
-I ran 111 Andi and 344 SceneWeaver unit tests. The selected browser checks passed in Chromium, Firefox and WebKit, with 88 distinct Andi checks and 8 SceneWeaver checks per browser. The six phone journeys passed.
+In the comparison repo I run compact.py with ANDI_BUILD_DIR set to the build. It checks WebKit touch controls and restores two-line-save.json from the two-line preview. The phone and desktop screenshots and measurements go to out/compact.
 
 ## Phone controls and picture framing
 

@@ -58,14 +58,14 @@ test('one tap completes the active battle line and consumes no command',async({p
   expect(overlap).toBe(false);
 });
 
-test('phone opening reads the first paragraph in two-line pages',async({page})=>{
+test('phone opening reads the first paragraph in three-line pages',async({page})=>{
   await page.setViewportSize({width:390,height:664});
   await openGame(page,{theme:'manga'});
   const pages = await page.evaluate(()=>{
     const {game}=(window.sceneweaver as NonNullable<typeof window.sceneweaver>);
     return game.context.pages(game.state.run.blocks[0] ?? '').map(page=>page.lines.map(line=>line.glyphs.map(g=>g.char).join('')));
   });
-  expect(Math.max(...pages.map(lines=>lines.length))).toBe(2);
+  expect(Math.max(...pages.map(lines=>lines.length))).toBe(3);
   expect(pages.flat().join(' ')).toMatch(/without a jacket\.$/);
   expect(pages.at(-1)?.join(' ').split(' ').length).toBeGreaterThan(2);
 });

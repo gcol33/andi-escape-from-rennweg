@@ -24,7 +24,7 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[393,852],
       expect.soft(frame.picture.left).toBe(0);
       expect.soft(frame.picture.right).toBe(width);
       expect.soft(frame.picture.bottom).toBe(height);
-      expect.soft(frame.picture.top).toBe(60);
+      expect.soft(frame.picture.top).toBe(48);
       expect.soft(frame.title.top).toBeGreaterThanOrEqual(0);
       expect.soft(frame.title.bottom).toBeLessThanOrEqual(frame.picture.top);
       expect.soft(frame.reset.right).toBeLessThanOrEqual(frame.title.left);
@@ -45,8 +45,8 @@ for (const [width,height] of [[375,667],[390,664],[390,745],[390,844],[393,852],
       await bounds('.sw-menu');
       await page.locator('[data-slot=close]').click();
     }
-    expect.soft(frame.lines).toBe(2);
-    expect(Math.max(...frame.pages)).toBeLessThanOrEqual(2);
+    expect.soft(frame.lines).toBe(3);
+    expect(Math.max(...frame.pages)).toBe(3);
   });
 }
 
@@ -114,9 +114,33 @@ test('insets bound the title and frame independently of the browser window',asyn
   await page.setViewportSize({width:390,height:745});
   await openGame(page,{theme:'manga'});
   await page.addStyleTag({content:'#app{top:47px;height:calc(100dvh - 81px)}'});
-  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:0,y:107,width:390,height:604});
+  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:0,y:95,width:390,height:616});
   expect((await page.locator('.sw-game-title').boundingBox())?.y).toBe(47);
   await page.setViewportSize({width:844,height:390});
   await page.addStyleTag({content:'#app{inset:0 47px 21px;height:auto}'});
-  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:47,y:60,width:750,height:309});
+  await expect.poll(()=>page.locator('[data-part=picture]').boundingBox()).toEqual({x:47,y:48,width:750,height:321});
+});
+
+test('a two-line bookmark opens on the three-line page containing its first word',async({page})=>{
+  await page.setViewportSize({width:390,height:664});
+  await openGame(page,{theme:'manga'});
+  const result=await page.evaluate(()=>{
+    const {game,clock}=window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    clock.pause();
+    const base=game.sceneState('start');
+    game.load({...base,run:{...base.run,page:1,bookmark:{start:70,end:119}}});
+    const snapshot=()=>{
+      const story=document.querySelector('[data-slot=story]');
+      return {page:game.state.run.page,box:story?.getBoundingClientRect().toJSON(),text:story?.getAttribute('aria-label')};
+    };
+    const first=snapshot();
+    game.dispatch({type:'advance'});
+    if (game.state.run.page===first.page) game.dispatch({type:'advance'});
+    return {first,second:snapshot()};
+  });
+  expect(result.first.page).toBe(0);
+  expect(result.first.text).toContain('cooling fans');
+  expect(result.second.page).toBe(1);
+  expect(result.second.text).toContain('without a jacket');
+  expect(result.second.box).toEqual(result.first.box);
 });
